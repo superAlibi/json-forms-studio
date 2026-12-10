@@ -127,6 +127,23 @@ export {
 } from "./serialize.js"
 
 export type {
+  InspectorFieldControl,
+  InspectorFieldDef,
+  InspectorFieldId,
+  InspectorGroupId,
+  InspectorGroupKind,
+  InspectorPropertyGroup,
+  ControlInspectorContext,
+} from "./inspector/index.js"
+export {
+  buildControlInspectorGroups,
+  buildControlInspectorGroupsFromDoc,
+  controlIsArrayControl,
+  patchFromInspectorField,
+  readControlInspectorField,
+} from "./inspector/index.js"
+
+export type {
   DesignerRenderSlot,
   DesignerRenderContext,
   RankedTester,

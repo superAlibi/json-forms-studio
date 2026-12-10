@@ -9,5 +9,7 @@ Authoritative ADR markdown is mirrored in the repository:
 - [ADR-0006](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0006-vue-nuxt-ui-host.md) — Vue + Nuxt UI
 - [ADR-0007](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0007-multi-framework-preview.md) — preview only in demos
 - [ADR-0008](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0008-define-render-slots.md) — `defineRender` slots
+- [ADR-0009](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0009-array-detail-canvas-editing.md) — array `options.detail` canvas editing
+- [ADR-0010](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0010-inspector-property-groups.md) — Inspector scalars-first + `options`/`rule` groups
 
 This Starlight app may later embed ADR bodies via content collections without changing the package layout.

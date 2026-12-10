@@ -1,0 +1,57 @@
+/**
+ * Framework-agnostic Inspector property-group metadata (ADR-0010).
+ *
+ * Layout rule: top-level scalar Control fields first; deep objects such as
+ * `options` and `rule` each become their own group below.
+ */
+
+export type InspectorGroupId = "basic" | "options" | "rule"
+
+/** `scalars` = top-level non-object fields; `object` = nested Control object. */
+export type InspectorGroupKind = "scalars" | "object"
+
+export type InspectorFieldControl =
+  | "text"
+  | "textarea"
+  | "checkbox"
+  | "readonly-text"
+  | "hint"
+
+/**
+ * Stable field ids consumed by designer hosts.
+ * `options.*` and `rule.*` map into their object groups.
+ */
+export type InspectorFieldId =
+  | "scope"
+  | "label"
+  | "description"
+  | "path"
+  | "array-item-hint"
+  | "options.readonly"
+  | "options.showUnfocusedDescription"
+  | "options.showSortButtons"
+  | "options.elementLabelProp"
+  | "options.detail"
+  | "rule.hide"
+
+export type InspectorFieldDef = {
+  id: InspectorFieldId
+  label: string
+  control: InspectorFieldControl
+  description?: string
+  /** Parent deep object on the Control (`options` / `rule`). */
+  objectKey?: "options" | "rule"
+  /** Placeholder / empty hint for text inputs. */
+  placeholder?: string
+  testId?: string
+}
+
+export type InspectorPropertyGroup = {
+  id: InspectorGroupId
+  title: string
+  kind: InspectorGroupKind
+  /** JSON Forms / Control object key for object groups. */
+  objectKey?: "options" | "rule"
+  description?: string
+  fields: InspectorFieldDef[]
+}

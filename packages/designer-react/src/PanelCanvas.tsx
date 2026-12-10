@@ -79,87 +79,92 @@ export function PanelCanvas(props: DesignAreaSlotProps) {
       {panel.elements.length === 0 ? (
         <p className="jfs-react-muted">Drop controls here (Vue demo has full DnD).</p>
       ) : (
-        panel.elements.map((node, index) => {
-          const path = `root/${index}`
-          const selected = props.selection === path
-          if (isControlNode(node)) {
-            const detail = getControlDetail(node)
-            return (
-              <div
-                key={path}
-                className="jfs-react-node"
-                data-selected={selected ? "true" : "false"}
-                data-array-control={detail ? "true" : undefined}
-                onClick={() => props.onSelect(path)}
-              >
-                {detail ? "Array · " : "Control · "}
-                {controlCaption(node)}
-                <div className="jfs-react-muted" style={{ fontSize: "0.7rem" }}>
-                  {node.scope}
+        <div className="jfs-react-canvas__nodes" data-testid="panel-root-list">
+          {panel.elements.map((node, index) => {
+            const path = `root/${index}`
+            const selected = props.selection === path
+            if (isControlNode(node)) {
+              const detail = getControlDetail(node)
+              return (
+                <div
+                  key={path}
+                  className="jfs-react-node"
+                  data-selected={selected ? "true" : "false"}
+                  data-array-control={detail ? "true" : undefined}
+                  onClick={() => props.onSelect(path)}
+                >
+                  {detail ? "Array · " : "Control · "}
+                  {controlCaption(node)}
+                  <div className="jfs-react-muted" style={{ fontSize: "0.7rem" }}>
+                    {node.scope}
+                  </div>
+                  {detail ? (
+                    <ArrayDetailBlock
+                      control={node}
+                      controlPath={path}
+                      selection={props.selection}
+                      onSelect={props.onSelect}
+                    />
+                  ) : null}
                 </div>
-                {detail ? (
-                  <ArrayDetailBlock
-                    control={node}
-                    controlPath={path}
-                    selection={props.selection}
-                    onSelect={props.onSelect}
-                  />
-                ) : null}
-              </div>
-            )
-          }
-          if (isContainerNode(node)) {
-            return (
-              <div
-                key={path}
-                className="jfs-react-node"
-                data-selected={selected ? "true" : "false"}
-                onClick={() => props.onSelect(path)}
-              >
-                {node.type}
-                <div style={{ marginTop: "0.5rem" }}>
-                  {node.elements.map((child, j) => {
-                    const childPath = `${path}/elements/${j}`
-                    if (!isControlNode(child)) return null
-                    const childDetail = getControlDetail(child)
-                    return (
-                      <div
-                        key={childPath}
-                        className="jfs-react-node"
-                        data-selected={
-                          props.selection === childPath ? "true" : "false"
-                        }
-                        data-array-control={childDetail ? "true" : undefined}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          props.onSelect(childPath)
-                        }}
-                      >
-                        {childDetail ? "Array · " : ""}
-                        {controlCaption(child)}
+              )
+            }
+            if (isContainerNode(node)) {
+              return (
+                <div
+                  key={path}
+                  className="jfs-react-node"
+                  data-selected={selected ? "true" : "false"}
+                  onClick={() => props.onSelect(path)}
+                >
+                  {node.type}
+                  <div
+                    className="jfs-react-canvas__nodes"
+                    style={{ marginTop: "0.5rem" }}
+                  >
+                    {node.elements.map((child, j) => {
+                      const childPath = `${path}/elements/${j}`
+                      if (!isControlNode(child)) return null
+                      const childDetail = getControlDetail(child)
+                      return (
                         <div
-                          className="jfs-react-muted"
-                          style={{ fontSize: "0.7rem" }}
+                          key={childPath}
+                          className="jfs-react-node"
+                          data-selected={
+                            props.selection === childPath ? "true" : "false"
+                          }
+                          data-array-control={childDetail ? "true" : undefined}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            props.onSelect(childPath)
+                          }}
                         >
-                          {child.scope}
+                          {childDetail ? "Array · " : ""}
+                          {controlCaption(child)}
+                          <div
+                            className="jfs-react-muted"
+                            style={{ fontSize: "0.7rem" }}
+                          >
+                            {child.scope}
+                          </div>
+                          {childDetail ? (
+                            <ArrayDetailBlock
+                              control={child}
+                              controlPath={childPath}
+                              selection={props.selection}
+                              onSelect={props.onSelect}
+                            />
+                          ) : null}
                         </div>
-                        {childDetail ? (
-                          <ArrayDetailBlock
-                            control={child}
-                            controlPath={childPath}
-                            selection={props.selection}
-                            onSelect={props.onSelect}
-                          />
-                        ) : null}
-                      </div>
-                    )
-                  })}
+                      )
+                    })}
+                  </div>
                 </div>
-              </div>
-            )
-          }
-          return null
-        })
+              )
+            }
+            return null
+          })}
+        </div>
       )}
     </div>
   )

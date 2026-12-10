@@ -21,8 +21,15 @@ export type ArrayDetailLayout = {
 export type ControlOptions = {
   readonly?: boolean
   showUnfocusedDescription?: boolean
-  /** Array-of-object item layout (JSON Forms default array renderer). */
-  detail?: ArrayDetailLayout
+  /** Array renderer: show up/down reorder buttons. */
+  showSortButtons?: boolean
+  /** Array renderer: property path used as each item's label. */
+  elementLabelProp?: string | string[]
+  /**
+   * Array-of-object item layout (JSON Forms default array renderer),
+   * or a detail mode string (`DEFAULT` / `GENERATED` / `REGISTERED`).
+   */
+  detail?: ArrayDetailLayout | string
   [key: string]: unknown
 }
 

@@ -51,8 +51,8 @@ v1 交付物是 monorepo **`json-forms-studio`** 中的 **`@jfs/designer-vue`**�
 ```
 
 - **左侧**：Containers + json-schema 属性树（可拖入中栏）。
-- **中栏**：Tabs + 当前步骤 panel；点击节点选中。
-- **右侧**：选中节点的 JSON Forms 选项检查器（无选中时可编辑 panel 根）。
+- **中栏**：Tabs + 当前步骤 panel；点击节点选中。Panel **根**默认铺满父容器高度；根内子节点默认**内容高度 / start 对齐**，不拉伸填满（与 Inspector 分组无关的画布布局约定）。
+- **右侧**：选中节点的 JSON Forms 选项检查器（无选中时可编辑 panel 根）。Control：**顶层标量字段置顶**；深层对象 `options` / `rule` **各自独立成组**列于下方（ADR-0010）；array Control 的 `options` 组含 `showSortButtons` / `elementLabelProp` / `detail` 摘要。
 - **非目标**：`@jfs/designer-vue` 内 Form preview / `@jfs/preview-*` 包。playground 本地预览演示允许。
 - 移动端：调色板 / 画布 / 检查器纵向堆叠。
 
@@ -183,3 +183,4 @@ array **items** 下的属性行只读浏览，不可拖入 panel。已放入 pan
 - 2026-12-10：画布同级节点可通过带 index 的插入槽拖拽重排；导出 ui-schema 顺序同步。
 - 2026-12-10：object → Group（± 子 Control）与 array → Control（`options.detail`）可从调色板拖入。
 - 2026-12-10：画布展开 array `options.detail` 子字段（选中 / 检查器 / 同 detail 重排）；见 ADR-0009。
+- 2026-12-10：Inspector Control 属性分组 — scalars 置顶，`options`/`rule` 独立对象组（含 array options）；见 ADR-0010。

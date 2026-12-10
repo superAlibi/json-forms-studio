@@ -188,8 +188,8 @@ function slotClass(target: DropTarget, horizontal: boolean) {
 
     <template v-else>
       <div
-        class="flex flex-1 gap-1"
-        :class="isHorizontalRoot ? 'flex-row flex-wrap items-start' : 'flex-col'"
+        class="flex flex-1 gap-1 items-start justify-start content-start"
+        :class="isHorizontalRoot ? 'flex-row flex-wrap' : 'flex-col'"
         data-testid="panel-root-list"
       >
         <!-- Insert before first root sibling -->
@@ -206,7 +206,7 @@ function slotClass(target: DropTarget, horizontal: boolean) {
           <!-- Leaf Control (no array detail) -->
           <div
             v-if="isControlNode(el) && !hasArrayDetail(el)"
-            class="group flex items-center gap-2 rounded-md border bg-default px-3 py-2 text-sm cursor-grab"
+            class="group flex items-center gap-2 rounded-md border bg-default px-3 py-2 text-sm cursor-grab shrink-0 self-start max-w-full"
             :class="[
               isSelected(`root/${index}`)
                 ? 'border-primary ring-2 ring-primary/30'
@@ -255,7 +255,7 @@ function slotClass(target: DropTarget, horizontal: boolean) {
           <!-- Array Control with expandable options.detail children (ADR-0009) -->
           <div
             v-else-if="isControlNode(el) && hasArrayDetail(el)"
-            class="rounded-md border bg-default p-2 min-w-48 flex-1"
+            class="rounded-md border bg-default p-2 min-w-48 max-w-full shrink-0 self-start"
             :class="[
               isSelected(`root/${index}`)
                 ? 'border-primary ring-2 ring-primary/30'
@@ -458,7 +458,7 @@ function slotClass(target: DropTarget, horizontal: boolean) {
 
           <div
             v-else-if="isContainerNode(el)"
-            class="rounded-md border bg-default/80 p-2 min-w-48 flex-1"
+            class="rounded-md border bg-default/80 p-2 min-w-48 max-w-full shrink-0 self-start"
             :class="[
               isActive({ location: 'container', containerIndex: index })
                 ? 'ring-2 ring-primary'
@@ -542,10 +542,10 @@ function slotClass(target: DropTarget, horizontal: boolean) {
             </div>
             <ul
               v-else
-              class="gap-1"
+              class="gap-1 items-start justify-start content-start"
               :class="
                 el.type === 'HorizontalLayout'
-                  ? 'flex flex-row flex-wrap items-stretch'
+                  ? 'flex flex-row flex-wrap'
                   : 'flex flex-col'
               "
               data-testid="container-children"
@@ -598,7 +598,7 @@ function slotClass(target: DropTarget, horizontal: boolean) {
                     isSelected(`root/${index}/elements/${childIndex}`)
                       ? 'border-primary ring-2 ring-primary/30'
                       : 'border-default',
-                    el.type === 'HorizontalLayout' ? 'flex-1 basis-40' : '',
+                    el.type === 'HorizontalLayout' ? 'basis-40 shrink-0' : '',
                     draggingPath === `root/${index}/elements/${childIndex}`
                       ? 'opacity-50'
                       : '',
@@ -803,7 +803,7 @@ function slotClass(target: DropTarget, horizontal: boolean) {
                     isSelected(`root/${index}/elements/${childIndex}`)
                       ? 'border-primary ring-2 ring-primary/30'
                       : 'border-default',
-                    el.type === 'HorizontalLayout' ? 'flex-1 basis-40' : '',
+                    el.type === 'HorizontalLayout' ? 'basis-40 shrink-0' : '',
                     draggingPath === `root/${index}/elements/${childIndex}`
                       ? 'opacity-50'
                       : '',
