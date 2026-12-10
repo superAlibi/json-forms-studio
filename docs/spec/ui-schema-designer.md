@@ -75,10 +75,12 @@ v1 交付物是 monorepo **`json-forms-studio`** 中的 **`@jfs/designer-vue`**�
 | 拖拽源 | 可放置目标 | 结果 |
 | --- | --- | --- |
 | Container | Panel 根子槽 | 新增一层容器；若目标已在容器内 → 拒绝 |
-| Property leaf | Panel 根或一层容器内 | `Control` + `scope`（允许重复 scope） |
+| Property leaf | Panel 根或一层容器内 | `Control` + `scope`（允许重复 scope；默认 **warn**） |
 | 已有节点 | 同级重排 / 合法父级间移动 | `moveNode`；违反嵌套则拒绝 |
 
 object/array 中间节点不可拖。
+
+**已用属性：** 调色板根据全文档（所有 steps）Control `scope` 派生 used 状态并高亮（`Used ×N`）。重复拖入默认 toast 警告仍允许；`ScopePolicy=block` 可硬拒绝（见 ADR-0004）。
 
 ### 4.4 空状态
 

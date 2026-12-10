@@ -6,6 +6,7 @@ import PropertyTree from "./PropertyTree.vue"
 defineProps<{
   propertyTree: SchemaPropertyNode[]
   hasSchema: boolean
+  usedScopeCounts?: Map<string, number>
 }>()
 
 const containers: Array<{
@@ -32,6 +33,7 @@ function onContainerDragStart(
 <template>
   <aside
     class="w-80 shrink-0 flex flex-col gap-5 p-4 overflow-y-auto border-l border-default"
+    data-testid="palette-panel"
   >
     <div>
       <h2 class="text-sm font-semibold mb-2">Containers</h2>
@@ -39,18 +41,24 @@ function onContainerDragStart(
         <li
           v-for="item in containers"
           :key="item.type"
-          class="rounded-md border border-default px-3 py-2 text-sm cursor-grab bg-default hover:bg-elevated"
+          class="rounded-md border border-default px-3 py-2 text-sm cursor-grab bg-default hover:bg-elevated select-none"
           draggable="true"
+          :data-testid="`palette-container-${item.type}`"
           @dragstart="onContainerDragStart($event, item)"
         >
-          <span class="font-medium">{{ item.label }}</span>
-          <span class="ml-2 text-xs text-muted">{{ item.type }}</span>
+          <span class="font-medium pointer-events-none">{{ item.label }}</span>
+          <span class="ml-2 text-xs text-muted pointer-events-none">{{
+            item.type
+          }}</span>
         </li>
       </ul>
     </div>
 
     <div class="flex-1 min-h-0">
-      <h2 class="text-sm font-semibold mb-2">Properties</h2>
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <h2 class="text-sm font-semibold">Properties</h2>
+        <span class="text-[11px] text-muted">Used = in any step</span>
+      </div>
       <div
         v-if="!hasSchema"
         class="rounded-md border border-dashed border-default px-3 py-6 text-center text-sm text-muted"
@@ -58,7 +66,11 @@ function onContainerDragStart(
         Import a json-schema to populate the property tree. Containers remain
         available.
       </div>
-      <PropertyTree v-else-if="propertyTree.length" :nodes="propertyTree" />
+      <PropertyTree
+        v-else-if="propertyTree.length"
+        :nodes="propertyTree"
+        :used-scope-counts="usedScopeCounts"
+      />
       <div
         v-else
         class="rounded-md border border-dashed border-default px-3 py-6 text-center text-sm text-muted"

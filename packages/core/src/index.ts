@@ -44,6 +44,17 @@ export {
 
 export { validateDocument } from "./validate.js"
 
+export type { ScopePolicy } from "./scopes.js"
+export {
+  collectUsedScopes,
+  collectUsedScopeSet,
+  countScopeUsage,
+  isScopeUsed,
+  findDuplicateScopes,
+  evaluateScopePlacement,
+  validateDuplicateScopes,
+} from "./scopes.js"
+
 export type { CommandResult } from "./commands.js"
 export {
   setActiveStep,

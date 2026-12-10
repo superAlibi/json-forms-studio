@@ -4,7 +4,9 @@ import {
   addStep,
   applyDrop,
   buildPropertyTree,
+  countScopeUsage,
   createEmptyDocument,
+  evaluateScopePlacement,
   exportJsonFormsBundle,
   isStepEmpty,
   parseDocument,
@@ -20,6 +22,7 @@ import {
   type DragPayload,
   type DropTarget,
   type JsonSchema,
+  type ScopePolicy,
 } from "@jfs/core"
 import PanelCanvas from "./PanelCanvas.vue"
 import PropertyPalette from "./PropertyPalette.vue"
@@ -78,6 +81,9 @@ const orientation = computed(
 
 const propertyTree = computed(() => buildPropertyTree(doc.value.jsonSchema))
 const hasSchema = computed(() => schemaHasProperties(doc.value.jsonSchema))
+/** Global used scopes across all steps (ADR-0004: duplicates allowed; UI warns). */
+const usedScopeCounts = computed(() => countScopeUsage(doc.value))
+const scopePolicy: ScopePolicy = "warn"
 
 function applyResult(
   result: { doc: DesignerDocument; issues: { code: string; message: string }[] },
@@ -144,6 +150,28 @@ function toggleOrientation() {
 }
 
 function onCanvasDrop(payload: DragPayload, target: DropTarget) {
+  if (payload.kind === "palette-property") {
+    const placement = evaluateScopePlacement(
+      doc.value,
+      payload.scope,
+      scopePolicy,
+    )
+    if (!placement.ok) {
+      toast.add({
+        title: "Scope already used",
+        description: placement.issue?.message,
+        color: "error",
+      })
+      return
+    }
+    if (placement.issue?.code === "SCOPE_ALREADY_USED") {
+      toast.add({
+        title: "Property already placed",
+        description: placement.issue.message,
+        color: "warning",
+      })
+    }
+  }
   applyResult(applyDrop(doc.value, payload, target))
 }
 
@@ -347,7 +375,11 @@ function exportFormsBundle() {
         </section>
       </main>
 
-      <PropertyPalette :property-tree="propertyTree" :has-schema="hasSchema" />
+      <PropertyPalette
+        :property-tree="propertyTree"
+        :has-schema="hasSchema"
+        :used-scope-counts="usedScopeCounts"
+      />
     </div>
 
     <UModal v-model:open="importOpen">
