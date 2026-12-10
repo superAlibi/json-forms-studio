@@ -8,13 +8,14 @@ description: Customize palette, design area, and inspector via @jfs/core.
 [json-schema-editor](https://github.com/superAlibi/json-schema-editor) exposes `defineRendererEntry` in `@jse/ui-schema`.  
 **JSON Forms Studio** uses the same extension pattern under the preferred name **`defineRender`** (alias: `defineRendererEntry`).
 
-v1 **designer component slots** (via `defineRender` + `DesignerShell` `renderers`) are coarse chrome panes — **not** Astro/`<slot>` layout slots:
+**Designer component slots** (via `defineRender` + `DesignerShell` `renderers`) — **not** Astro/`<slot>` layout slots:
 
 - `palette` (left)
 - `designArea` (center)
-- `inspector` (right)
+- `inspector` (right, whole panel)
+- `options` / `rule` (granular groups inside the **default** inspector)
 
-Custom left/right demos register replacements with `defineRender({ tester: rankWith(..., isSlot("palette"|"inspector")), renderer })`. `DesignerShell` dispatches and passes the slot props below into that renderer.
+Custom left/right demos register replacements with `defineRender({ tester: rankWith(..., isSlot("palette"|"inspector")), renderer })`. `DesignerShell` dispatches and passes the slot props below into that renderer. Selection-scoped slots always include **`uiSchema` + resolved `jsonSchema`** on both the tester context and renderer props (ADR-0013).
 
 Packages still **only edit ui-schema**. Replacing a designer slot customizes chrome; it does not add JSON Forms runtime features. For custom JSON Forms control renderers, see [Custom JSON Forms renderers](/guides/custom-json-forms-renderers/).
 
@@ -24,21 +25,42 @@ Packages still **only edit ui-schema**. Replacing a designer slot customizes chr
 
 | Prop | Purpose |
 | --- | --- |
-| `jsonSchema` | Original document json-schema (not mutated by the designer) |
+| `jsonSchema` | Original **document root** json-schema (not mutated by the designer) |
 | `containers` | Available grouping containers + allowed drop targets |
 | `dnd` | How DnD should work (`summary`, `rules`, MIME, payload kinds) |
 | `propertyTree` / `hasSchema` / `usedScopeCounts` | Schema property tree + used-scope badges |
 
-### Right · `inspector` (`InspectorSlotProps`)
+### Right · `inspector` / `options` / `rule` (`SelectionScopedSlotProps`)
 
 | Prop | Purpose |
 | --- | --- |
+| `uiSchema` | Selected ui-schema node (`type`, Control `scope` / `options` / `rule`, …); `null` if none |
+| `jsonSchema` | Schema fragment resolved from Control `scope` (detail → array `items`); explicit `null` if N/A or unresolved |
 | `selectionHierarchy` | Hierarchy levels from panel root → selection in the UI edit area |
 | `selectionType` | Selected node `type` (`VerticalLayout`, `Group`, `Control`, …) |
 | `availablePropertiesSchema` | JSON Schema of properties editable for that type |
 | `doc` / `selection` + update callbacks | Document + patches |
 
-Helpers: `buildSelectionHierarchy`, `selectionTypeOf`, `buildAvailablePropertiesSchema`, `DEFAULT_PALETTE_CONTAINERS`, `DEFAULT_PALETTE_DND_GUIDE`.
+Helpers: `buildSelectionHierarchy`, `selectionTypeOf`, `buildAvailablePropertiesSchema`, `resolveSelectedUiSchema`, `resolveSelectedJsonSchema`, `buildSelectionRenderContext`, `DEFAULT_PALETTE_CONTAINERS`, `DEFAULT_PALETTE_DND_GUIDE`.
+
+Tester helpers for ranking: `uiSchemaIsControl`, `uiSchemaTypeIs`, `schemaFormatIs`, `schemaTypeIs`.
+
+### Granular options override (file-ref example)
+
+```ts
+defineRender({
+  name: "file-ref-options",
+  tester: rankWith(
+    10,
+    isSlot("options"),
+    uiSchemaIsControl(),
+    schemaFormatIs("file-ref"),
+  ),
+  renderer: FileRefOptions, // edit options.maxUploads, etc.
+})
+```
+
+Whole-panel `inspector` override still wins when its rank matches; use `options`/`rule` when you only need to replace one advanced group.
 
 ## API shape
 

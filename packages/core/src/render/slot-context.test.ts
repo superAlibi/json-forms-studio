@@ -5,8 +5,11 @@ import { createEmptyDocument } from "../document.js"
 import {
   buildAvailablePropertiesSchema,
   buildSelectionHierarchy,
+  buildSelectionRenderContext,
   DEFAULT_PALETTE_CONTAINERS,
   DEFAULT_PALETTE_DND_GUIDE,
+  resolveSelectedJsonSchema,
+  resolveSelectedUiSchema,
   selectionTypeOf,
 } from "./slot-context.js"
 
@@ -74,6 +77,77 @@ describe("slot-context helpers", () => {
     assert.equal(props.scope?.const, "#/properties/name")
     assert.ok(props.inspector?.properties?.label)
     assert.equal(buildAvailablePropertiesSchema(doc, null), null)
+  })
+
+  it("resolves uiSchema + jsonSchema pair for Control selection", () => {
+    let doc = createEmptyDocument({
+      type: "object",
+      properties: {
+        avatar: { type: "string", format: "file-ref", title: "Avatar" },
+        missing: { type: "string" },
+      },
+    })
+    doc = addControl(doc, "#/properties/avatar", { label: "Photo" }).doc
+
+    assert.equal(resolveSelectedUiSchema(doc, null), null)
+    assert.equal(resolveSelectedJsonSchema(doc, null), null)
+
+    const panelUi = resolveSelectedUiSchema(doc, "panel")
+    assert.equal(panelUi?.type, "VerticalLayout")
+    assert.equal(resolveSelectedJsonSchema(doc, "panel"), null)
+
+    const ui = resolveSelectedUiSchema(doc, "root/0")
+    assert.equal(ui?.type, "Control")
+    assert.ok(ui && "scope" in ui)
+    assert.equal(ui.scope, "#/properties/avatar")
+    assert.equal(
+      (ui as { label?: string }).label,
+      "Photo",
+    )
+
+    const schema = resolveSelectedJsonSchema(doc, "root/0")
+    assert.equal(schema?.type, "string")
+    assert.equal(schema?.format, "file-ref")
+
+    const ctx = buildSelectionRenderContext("options", doc, "root/0")
+    assert.equal(ctx.slot, "options")
+    assert.equal(ctx.uiSchema?.type, "Control")
+    assert.equal(ctx.jsonSchema?.format, "file-ref")
+  })
+
+  it("returns explicit null when Control scope cannot resolve", () => {
+    let doc = createEmptyDocument({
+      type: "object",
+      properties: { name: { type: "string" } },
+    })
+    doc = addControl(doc, "#/properties/gone").doc
+    assert.equal(resolveSelectedUiSchema(doc, "root/0")?.type, "Control")
+    assert.equal(resolveSelectedJsonSchema(doc, "root/0"), null)
+
+    const ctx = buildSelectionRenderContext("inspector", doc, "root/0")
+    assert.equal(ctx.jsonSchema, null)
+    assert.ok("jsonSchema" in ctx)
+  })
+
+  it("resolves detail Control jsonSchema against array items", () => {
+    let doc = createEmptyDocument({
+      type: "object",
+      properties: {
+        comments: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              message: { type: "string", format: "file-ref" },
+            },
+          },
+        },
+      },
+    })
+    doc = addControl(doc, "#/properties/comments").doc
+    const schema = resolveSelectedJsonSchema(doc, "root/0/detail/0")
+    assert.equal(schema?.type, "string")
+    assert.equal(schema?.format, "file-ref")
   })
 })
 

@@ -27,7 +27,7 @@
 | v1 chrome | **Vue 3** headless `@jfs/vue` + **Nuxt UI** `@jfs/vue-nuxt-ui`（Tailwind + `cn`）；shadcn 骨架 `@jfs/vue-shadcn`；**React** `@jfs/designer-react` |
 | 可运行应用 | **`apps/docs`** Astro Starlight（文档 + demos） |
 | 表单预览 | 设计器包**不提供**；嵌套在 Vue/React demo island（ADR-0007） |
-| 扩展 | **`defineRender`** 三栏槽位（ADR-0008）；左右槽提供 schema/DnD/selection 上下文 |
+| 扩展 | **`defineRender`** 三栏 + `options`/`rule`（ADR-0008/0013）；选中槽携带 uiSchema + resolved jsonSchema |
 | 产品边界 | 包只编辑 **ui-schema**；JSON Forms 自定义 renderer 仅 demos/docs 教程 |
 | 文档位置 | Project Library `docs/` 与仓库 `docs/` 同步镜像 |
 
@@ -56,6 +56,7 @@
 | [ADR-0010](./adr/0010-inspector-property-groups.md) | Inspector：scalars 置顶；options/rule 可折叠高级组 | **Accepted** |
 | [ADR-0011](./adr/0011-designer-i18n.md) | Designer i18n：locale + messages 外部注入（对齐 jse） | **Accepted** |
 | [ADR-0012](./adr/0012-vue-uiless-and-ui-packages.md) | Vue uiless `@jfs/vue` + 皮肤包（Tailwind/`cn`）+ `@jfs/jsonforms-*` | **Accepted** |
+| [ADR-0013](./adr/0013-define-render-selection-context.md) | defineRender 选中上下文：uiSchema + resolved jsonSchema；options/rule 槽 | **Accepted** |
 
 ### Changelog（决策）
 

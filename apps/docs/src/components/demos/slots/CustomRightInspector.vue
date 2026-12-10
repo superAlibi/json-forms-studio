@@ -12,8 +12,9 @@ defineProps<InspectorSlotProps>()
     <div>
       <h2>Custom right inspector</h2>
       <p class="jfs-muted">
-        <code>defineRender</code> · <code>isSlot("inspector")</code> — selection
-        hierarchy, type, and available-property schema for the UI edit area.
+        <code>defineRender</code> · <code>isSlot("inspector")</code> — receives
+        selected <code>uiSchema</code> + resolved <code>jsonSchema</code> (plus
+        hierarchy / available-property schema).
       </p>
     </div>
 
@@ -24,6 +25,20 @@ defineProps<InspectorSlotProps>()
         <span v-if="selection" class="jfs-muted"> · path {{ selection }}</span>
       </p>
       <p v-else class="jfs-muted">Nothing selected — click a node in the canvas.</p>
+    </div>
+
+    <div>
+      <h3>uiSchema (selected node)</h3>
+      <pre v-if="uiSchema">{{ JSON.stringify(uiSchema, null, 2) }}</pre>
+      <p v-else class="jfs-muted">null until a canvas selection exists.</p>
+    </div>
+
+    <div>
+      <h3>jsonSchema (resolved from scope)</h3>
+      <pre v-if="jsonSchema">{{ JSON.stringify(jsonSchema, null, 2) }}</pre>
+      <p v-else class="jfs-muted">
+        Explicit <code>null</code> when not a Control or scope cannot resolve.
+      </p>
     </div>
 
     <div>

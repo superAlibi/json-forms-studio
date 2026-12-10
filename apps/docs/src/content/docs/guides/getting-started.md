@@ -57,9 +57,9 @@ Open `http://127.0.0.1:4330` (preferred local docs port).
 
 - Designer packages **do not** ship JSON Forms form preview.
 - `DesignerShell` is **palette / canvas / inspector** only — Sample schema / Import / Export live in the **demo app shell** outside the package component.
-- Customize palette / design area / inspector via `defineRender` (see [defineRender](/guides/define-render/)).
-- Left slot props include original `jsonSchema`, `containers`, and `dnd` guidance.
-- Right slot props include `selectionHierarchy`, `selectionType`, and `availablePropertiesSchema`.
+- Customize palette / design area / inspector (and granular `options`/`rule`) via `defineRender` (see [defineRender](/guides/define-render/)).
+- Left slot props include original document `jsonSchema`, `containers`, and `dnd` guidance.
+- Right / selection-scoped slots include `uiSchema` + resolved `jsonSchema`, plus `selectionHierarchy` / `selectionType` / `availablePropertiesSchema`.
 - Hosts may pass controlled `document` / `v-model:document` so app chrome can load schemas and export.
 
 ## Locale (i18n)
