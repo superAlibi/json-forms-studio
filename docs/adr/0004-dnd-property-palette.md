@@ -18,8 +18,9 @@
    - 属性叶子 → 可落在 panel 根或已存在的那一层容器内，生成 `Control` + `scope`（JSON Pointer，如 `#/properties/name`）。
    - object/array **中间节点不可拖**；「整 object 作为 Group 作用域」延期。
 3. **绑定**：设计器不修改源 json-schema；只引用。删除/重命名 schema 属性时，悬空 `scope` 标记为 invalid（v1 最小：视觉警告 + 导出前校验）。
-4. **同一属性多次拖入**：**允许**重复 `scope`（便于重复展示/只读副本）。日后若需唯一约束，在 `@jfs/core` 加策略开关。
+4. **同一属性多次拖入**：**允许**重复 `scope`（便于重复展示/只读副本）。`@jfs/core` 提供 `ScopePolicy`: `allow` | `warn` | `block`；默认产品 UX 为 **warn**（仍写入），调色板根据全文档（所有 steps）used-scope 状态标记已用属性。
 5. DnD 引擎：在 `@jfs/designer-vue` 内选型；**适配逻辑**将指针事件映射到 `@jfs/core` 命令式 API（`addControl`, `addContainer`, `moveNode`, `removeNode`），避免框架状态成为源真相。
+6. **已用 scope 源真相**：从 `DesignerDocument` 全 steps 收集 Control `scope`（`collectUsedScopes` / `countScopeUsage`），供校验与调色板展示；非独立 UI 缓存。
 
 ## Consequences
 
@@ -37,3 +38,4 @@
 ## Changelog
 
 - 2026-12-10：Accepted；允许重复 scope；仅叶子可拖；命令 API 落在 `@jfs/core`。
+- 2026-12-10：调色板标记全局已用 scope；默认 `warn` 策略（可切 `block`）；状态由文档派生。

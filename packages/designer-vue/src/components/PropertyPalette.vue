@@ -6,6 +6,7 @@ import PropertyTree from "./PropertyTree.vue"
 defineProps<{
   propertyTree: SchemaPropertyNode[]
   hasSchema: boolean
+  usedScopeCounts?: Map<string, number>
 }>()
 
 const containers: Array<{
@@ -54,7 +55,10 @@ function onContainerDragStart(
     </div>
 
     <div class="flex-1 min-h-0">
-      <h2 class="text-sm font-semibold mb-2">Properties</h2>
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <h2 class="text-sm font-semibold">Properties</h2>
+        <span class="text-[11px] text-muted">Used = in any step</span>
+      </div>
       <div
         v-if="!hasSchema"
         class="rounded-md border border-dashed border-default px-3 py-6 text-center text-sm text-muted"
@@ -62,7 +66,11 @@ function onContainerDragStart(
         Import a json-schema to populate the property tree. Containers remain
         available.
       </div>
-      <PropertyTree v-else-if="propertyTree.length" :nodes="propertyTree" />
+      <PropertyTree
+        v-else-if="propertyTree.length"
+        :nodes="propertyTree"
+        :used-scope-counts="usedScopeCounts"
+      />
       <div
         v-else
         class="rounded-md border border-dashed border-default px-3 py-6 text-center text-sm text-muted"

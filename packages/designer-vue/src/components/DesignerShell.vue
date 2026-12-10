@@ -5,7 +5,9 @@ import {
   applyDrop,
   buildPropertyTree,
   coerceSelection,
+  countScopeUsage,
   createEmptyDocument,
+  evaluateScopePlacement,
   exportJsonFormsBundle,
   isStepEmpty,
   parseDocument,
@@ -25,6 +27,7 @@ import {
   type DragPayload,
   type DropTarget,
   type JsonSchema,
+  type ScopePolicy,
   type SelectionPath,
 } from "@jfs/core"
 import PanelCanvas from "./PanelCanvas.vue"
@@ -88,6 +91,9 @@ const orientation = computed(
 
 const propertyTree = computed(() => buildPropertyTree(doc.value.jsonSchema))
 const hasSchema = computed(() => schemaHasProperties(doc.value.jsonSchema))
+/** Global used scopes across all steps (ADR-0004: duplicates allowed; UI warns). */
+const usedScopeCounts = computed(() => countScopeUsage(doc.value))
+const scopePolicy: ScopePolicy = "warn"
 
 watch(
   doc,
@@ -176,6 +182,28 @@ function toggleOrientation() {
 }
 
 function onCanvasDrop(payload: DragPayload, target: DropTarget) {
+  if (payload.kind === "palette-property") {
+    const placement = evaluateScopePlacement(
+      doc.value,
+      payload.scope,
+      scopePolicy,
+    )
+    if (!placement.ok) {
+      toast.add({
+        title: "Scope already used",
+        description: placement.issue?.message,
+        color: "error",
+      })
+      return
+    }
+    if (placement.issue?.code === "SCOPE_ALREADY_USED") {
+      toast.add({
+        title: "Property already placed",
+        description: placement.issue.message,
+        color: "warning",
+      })
+    }
+  }
   applyResult(applyDrop(doc.value, payload, target))
 }
 
@@ -344,6 +372,7 @@ function exportFormsBundle() {
         class="order-2 lg:order-1 max-h-56 lg:max-h-none"
         :property-tree="propertyTree"
         :has-schema="hasSchema"
+        :used-scope-counts="usedScopeCounts"
       />
 
       <div class="order-1 lg:order-2 flex flex-1 flex-col min-w-0 min-h-0">
