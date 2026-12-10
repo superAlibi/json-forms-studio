@@ -1,13 +1,18 @@
 <script setup lang="ts">
 import { computed } from "vue"
 import {
-  controlIsHidden,
+  buildControlInspectorGroups,
   isDetailPath,
+  patchFromInspectorField,
+  readControlInspectorField,
   resolveSelection,
   selectionLabel,
   type ContainerPatch,
   type ControlPatch,
   type DesignerDocument,
+  type InspectorFieldDef,
+  type InspectorFieldId,
+  type InspectorPropertyGroup,
   type SelectionPath,
 } from "@jfs/core"
 
@@ -26,57 +31,30 @@ const emit = defineEmits<{
 
 const target = computed(() => resolveSelection(props.doc, props.selection))
 
-const controlLabel = computed({
-  get: () => {
-    if (target.value?.kind !== "control") return ""
-    const label = target.value.node.label
-    if (label === false) return ""
-    if (typeof label === "string") return label
-    return ""
-  },
-  set: (value: string) => {
-    if (target.value?.kind !== "control") return
-    emit("updateControl", target.value.path, {
-      label: value.trim() === "" ? null : value,
-    })
-  },
+const controlGroups = computed((): InspectorPropertyGroup[] => {
+  if (target.value?.kind !== "control") return []
+  return buildControlInspectorGroups({
+    control: target.value.node,
+    path: target.value.path,
+    jsonSchema: props.doc.jsonSchema,
+  })
 })
 
-const controlDescription = computed({
-  get: () =>
-    target.value?.kind === "control" ? (target.value.node.description ?? "") : "",
-  set: (value: string) => {
-    if (target.value?.kind !== "control") return
-    emit("updateControl", target.value.path, { description: value })
-  },
-})
+function fieldValue(field: InspectorFieldDef): string | boolean {
+  if (target.value?.kind !== "control") return ""
+  return readControlInspectorField(
+    target.value.node,
+    target.value.path,
+    field.id,
+  )
+}
 
-const controlReadonly = computed({
-  get: () =>
-    target.value?.kind === "control"
-      ? Boolean(target.value.node.options?.readonly)
-      : false,
-  set: (value: boolean) => {
-    if (target.value?.kind !== "control") return
-    emit("updateControl", target.value.path, {
-      options: { readonly: value || undefined },
-    })
-  },
-})
-
-const controlHide = computed({
-  get: () =>
-    target.value?.kind === "control"
-      ? controlIsHidden(target.value.node)
-      : false,
-  set: (value: boolean) => {
-    if (target.value?.kind !== "control") return
-    // Only JSON Forms `rule` — never write options.hide / options.hidden.
-    emit("updateControl", target.value.path, {
-      hide: value === true,
-    })
-  },
-})
+function setField(fieldId: InspectorFieldId, value: unknown) {
+  if (target.value?.kind !== "control") return
+  const patch = patchFromInspectorField(fieldId, value)
+  if (!patch) return
+  emit("updateControl", target.value.path, patch)
+}
 
 const containerLabel = computed({
   get: () =>
@@ -204,35 +182,97 @@ const panelTypeItems = [
       </UButton>
     </div>
 
-    <div v-else-if="target.kind === 'control'" class="p-4 space-y-4">
-      <UFormField label="Scope">
-        <p class="text-xs font-mono break-all text-muted">{{ target.node.scope }}</p>
-      </UFormField>
-      <p
-        v-if="isDetailPath(target.path)"
-        class="text-xs text-muted rounded-md border border-default bg-elevated/40 px-2 py-1.5"
-        data-testid="array-item-hint"
+    <div
+      v-else-if="target.kind === 'control'"
+      class="p-4 space-y-4"
+      data-testid="inspector-control"
+    >
+      <section
+        v-for="group in controlGroups"
+        :key="group.id"
+        class="space-y-3 rounded-md border border-default bg-elevated/30 p-3"
+        :data-testid="`inspector-group-${group.id}`"
+        :data-group-kind="group.kind"
+        :data-object-key="group.objectKey ?? undefined"
       >
-        Array item field (<code>options.detail</code>) — scope is relative to
-        each array item, not the panel root.
-      </p>
-      <UFormField label="Label">
-        <UInput v-model="controlLabel" placeholder="Default from schema title" />
-      </UFormField>
-      <UFormField label="Description">
-        <UTextarea v-model="controlDescription" :rows="2" autoresize />
-      </UFormField>
-      <UCheckbox v-model="controlReadonly" label="options.readonly" />
-      <UCheckbox
-        v-model="controlHide"
-        label="Hide in form"
-        data-testid="control-hide"
-      />
-      <p class="text-xs text-muted">
-        Writes JSON Forms <code>rule.effect = HIDE</code> (not
-        <code>options.hide</code>).
-      </p>
-      <p class="text-xs text-muted font-mono break-all">{{ target.path }}</p>
+        <header class="space-y-0.5">
+          <h3 class="text-xs font-semibold tracking-wide uppercase text-muted">
+            {{ group.title }}
+          </h3>
+          <p v-if="group.description" class="text-[11px] text-muted leading-snug">
+            {{ group.description }}
+          </p>
+        </header>
+
+        <div class="space-y-3">
+          <template v-for="field in group.fields" :key="field.id">
+            <p
+              v-if="field.control === 'hint'"
+              class="text-xs text-muted rounded-md border border-default bg-default/60 px-2 py-1.5"
+              :data-testid="field.testId"
+            >
+              {{ field.description ?? field.label }}
+            </p>
+
+            <UFormField
+              v-else-if="field.control === 'readonly-text'"
+              :label="field.label"
+              :hint="field.description"
+            >
+              <p
+                class="text-xs font-mono break-all text-muted"
+                :data-testid="field.testId"
+              >
+                {{ fieldValue(field) }}
+              </p>
+            </UFormField>
+
+            <UFormField
+              v-else-if="field.control === 'text'"
+              :label="field.label"
+              :hint="field.description"
+            >
+              <UInput
+                :model-value="String(fieldValue(field))"
+                :placeholder="field.placeholder"
+                :data-testid="field.testId"
+                @update:model-value="setField(field.id, $event)"
+              />
+            </UFormField>
+
+            <UFormField
+              v-else-if="field.control === 'textarea'"
+              :label="field.label"
+              :hint="field.description"
+            >
+              <UTextarea
+                :model-value="String(fieldValue(field))"
+                :rows="2"
+                autoresize
+                :data-testid="field.testId"
+                @update:model-value="setField(field.id, $event)"
+              />
+            </UFormField>
+
+            <div v-else-if="field.control === 'checkbox'" class="space-y-1">
+              <UCheckbox
+                :model-value="Boolean(fieldValue(field))"
+                :label="
+                  field.objectKey
+                    ? `${field.objectKey}.${field.label}`
+                    : field.label
+                "
+                :data-testid="field.testId"
+                @update:model-value="setField(field.id, $event === true)"
+              />
+              <p v-if="field.description" class="text-[11px] text-muted pl-6">
+                {{ field.description }}
+              </p>
+            </div>
+          </template>
+        </div>
+      </section>
+
       <UButton
         block
         color="error"

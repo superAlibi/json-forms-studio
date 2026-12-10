@@ -51,6 +51,8 @@
 | [ADR-0006](./adr/0006-vue-nuxt-ui-host.md) | v1 宿主：Vue + Nuxt UI + Vite SPA | **Accepted** |
 | [ADR-0007](./adr/0007-multi-framework-preview.md) | 预览边界（仅 demos） | **Accepted**（修订） |
 | [ADR-0008](./adr/0008-define-render-slots.md) | `defineRender` 三栏槽位 | **Accepted** |
+| [ADR-0009](./adr/0009-array-detail-canvas-editing.md) | Array `options.detail` 画布可编辑 | **Accepted** |
+| [ADR-0010](./adr/0010-inspector-property-groups.md) | Inspector：scalars 置顶 + options/rule 分组 | **Accepted** |
 
 ### Changelog（决策）
 

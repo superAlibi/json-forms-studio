@@ -1,0 +1,168 @@
+import assert from "node:assert/strict"
+import { describe, it } from "node:test"
+import {
+  addControl,
+  applyDrop,
+  setJsonSchema,
+  updateControl,
+} from "../commands.js"
+import { createEmptyDocument } from "../document.js"
+import type { ControlNode, JsonSchema } from "../types.js"
+import {
+  buildControlInspectorGroups,
+  controlIsArrayControl,
+  patchFromInspectorField,
+  readControlInspectorField,
+} from "./groups.js"
+
+const SCHEMA: JsonSchema = {
+  type: "object",
+  properties: {
+    name: { type: "string", title: "Full name" },
+    tags: { type: "array", items: { type: "string" } },
+    comments: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          message: { type: "string" },
+          date: { type: "string" },
+        },
+      },
+    },
+  },
+}
+
+describe("inspector property groups", () => {
+  it("puts scalar fields first, then options and rule object groups", () => {
+    let doc = setJsonSchema(createEmptyDocument(), SCHEMA).doc
+    doc = addControl(doc, "#/properties/name").doc
+    const control = doc.steps[0]!.panel.elements[0] as ControlNode
+    const groups = buildControlInspectorGroups({
+      control,
+      path: "root/0",
+      jsonSchema: doc.jsonSchema,
+    })
+
+    assert.deepEqual(
+      groups.map((g) => g.id),
+      ["basic", "options", "rule"],
+    )
+    assert.equal(groups[0]!.kind, "scalars")
+    assert.equal(groups[1]!.kind, "object")
+    assert.equal(groups[1]!.objectKey, "options")
+    assert.equal(groups[2]!.kind, "object")
+    assert.equal(groups[2]!.objectKey, "rule")
+
+    const basicIds = groups[0]!.fields.map((f) => f.id)
+    assert.ok(basicIds.includes("scope"))
+    assert.ok(basicIds.includes("label"))
+    assert.ok(basicIds.includes("description"))
+    assert.ok(!basicIds.some((id) => id.startsWith("options.")))
+    assert.ok(!basicIds.some((id) => id.startsWith("rule.")))
+  })
+
+  it("exposes array options (showSortButtons, elementLabelProp, detail) for array Controls", () => {
+    let doc = setJsonSchema(createEmptyDocument(), SCHEMA).doc
+    doc = applyDrop(
+      doc,
+      {
+        kind: "palette-property",
+        scope: "#/properties/comments",
+        propertyKind: "array",
+      },
+      { location: "root" },
+    ).doc
+    const control = doc.steps[0]!.panel.elements[0] as ControlNode
+    assert.equal(
+      controlIsArrayControl({
+        control,
+        path: "root/0",
+        jsonSchema: doc.jsonSchema,
+      }),
+      true,
+    )
+
+    const groups = buildControlInspectorGroups({
+      control,
+      path: "root/0",
+      jsonSchema: doc.jsonSchema,
+    })
+    const optionIds = groups.find((g) => g.id === "options")!.fields.map(
+      (f) => f.id,
+    )
+    assert.ok(optionIds.includes("options.showSortButtons"))
+    assert.ok(optionIds.includes("options.elementLabelProp"))
+    assert.ok(optionIds.includes("options.detail"))
+    assert.equal(
+      readControlInspectorField(control, "root/0", "options.detail"),
+      "VerticalLayout · 2 fields",
+    )
+  })
+
+  it("does not treat detail children as array Controls", () => {
+    let doc = setJsonSchema(createEmptyDocument(), SCHEMA).doc
+    doc = applyDrop(
+      doc,
+      {
+        kind: "palette-property",
+        scope: "#/properties/comments",
+        propertyKind: "array",
+      },
+      { location: "root" },
+    ).doc
+    const arrayControl = doc.steps[0]!.panel.elements[0] as ControlNode
+    const detail = arrayControl.options?.detail
+    assert.ok(detail && typeof detail === "object" && "elements" in detail)
+    const child = (detail as { elements: ControlNode[] }).elements[0]!
+    assert.equal(
+      controlIsArrayControl({
+        control: child,
+        path: "root/0/detail/0",
+        jsonSchema: doc.jsonSchema,
+      }),
+      false,
+    )
+    const optionIds = buildControlInspectorGroups({
+      control: child,
+      path: "root/0/detail/0",
+      jsonSchema: doc.jsonSchema,
+    })
+      .find((g) => g.id === "options")!
+      .fields.map((f) => f.id)
+    assert.ok(!optionIds.includes("options.showSortButtons"))
+  })
+
+  it("maps field edits to ControlPatch (options + rule)", () => {
+    assert.deepEqual(patchFromInspectorField("rule.hide", true), {
+      hide: true,
+    })
+    assert.deepEqual(patchFromInspectorField("options.showSortButtons", true), {
+      options: { showSortButtons: true },
+    })
+    assert.deepEqual(
+      patchFromInspectorField("options.elementLabelProp", "message"),
+      { options: { elementLabelProp: "message" } },
+    )
+    assert.equal(patchFromInspectorField("options.detail", "x"), null)
+
+    let doc = setJsonSchema(createEmptyDocument(), SCHEMA).doc
+    doc = applyDrop(
+      doc,
+      {
+        kind: "palette-property",
+        scope: "#/properties/tags",
+        propertyKind: "array",
+      },
+      { location: "root" },
+    ).doc
+    const patch = patchFromInspectorField("options.showSortButtons", true)!
+    doc = updateControl(doc, "root/0", patch).doc
+    const control = doc.steps[0]!.panel.elements[0] as ControlNode
+    assert.equal(control.options?.showSortButtons, true)
+    assert.equal(
+      readControlInspectorField(control, "root/0", "options.showSortButtons"),
+      true,
+    )
+  })
+})

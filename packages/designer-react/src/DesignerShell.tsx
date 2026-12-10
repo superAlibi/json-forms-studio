@@ -38,6 +38,22 @@ const SAMPLE_SCHEMA: JsonSchema = {
     name: { type: "string", title: "Full name" },
     email: { type: "string", title: "Email", format: "email" },
     age: { type: "integer", title: "Age" },
+    tags: {
+      type: "array",
+      title: "Tags",
+      items: { type: "string" },
+    },
+    comments: {
+      type: "array",
+      title: "Comments",
+      items: {
+        type: "object",
+        properties: {
+          message: { type: "string", title: "Message" },
+          date: { type: "string", title: "Date", format: "date" },
+        },
+      },
+    },
   },
   required: ["name"],
 }
