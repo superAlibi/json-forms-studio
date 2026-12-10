@@ -7,6 +7,7 @@ import {
   readControlInspectorField,
   resolveSelection,
   selectionLabel,
+  translate,
   type ContainerPatch,
   type ControlPatch,
   type DesignerDocument,
@@ -16,6 +17,7 @@ import {
   type InspectorPropertyGroup,
   type SelectionPath,
 } from "@jfs/core"
+import { useTranslation } from "../i18n"
 
 const props = defineProps<{
   doc: DesignerDocument
@@ -30,6 +32,7 @@ const emit = defineEmits<{
   remove: [path: string]
 }>()
 
+const t = useTranslation()
 const target = computed(() => resolveSelection(props.doc, props.selection))
 
 const controlGroups = computed((): InspectorPropertyGroup[] => {
@@ -38,6 +41,7 @@ const controlGroups = computed((): InspectorPropertyGroup[] => {
     control: target.value.node,
     path: target.value.path,
     jsonSchema: props.doc.jsonSchema,
+    messages: t.value,
   })
 })
 
@@ -138,16 +142,16 @@ const panelType = computed({
   },
 })
 
-const containerTypeItems = [
+const containerTypeItems = computed(() => [
   { label: "VerticalLayout", value: "VerticalLayout" },
   { label: "HorizontalLayout", value: "HorizontalLayout" },
-  { label: "Group", value: "Group" },
-]
+  { label: t.value.group, value: "Group" },
+])
 
-const panelTypeItems = [
-  { label: "Vertical", value: "VerticalLayout" },
-  { label: "Horizontal", value: "HorizontalLayout" },
-]
+const panelTypeItems = computed(() => [
+  { label: t.value.orientationVertical, value: "VerticalLayout" },
+  { label: t.value.orientationHorizontal, value: "HorizontalLayout" },
+])
 </script>
 
 <template>
@@ -156,21 +160,21 @@ const panelTypeItems = [
     data-testid="inspector-panel"
   >
     <div class="px-4 py-3 border-b border-default">
-      <h2 class="text-sm font-semibold">Inspector</h2>
+      <h2 class="text-sm font-semibold">{{ t.inspectorTitle }}</h2>
       <p class="text-xs text-muted mt-0.5">
-        {{ target ? selectionLabel(target) : "Nothing selected" }}
+        {{ target ? selectionLabel(target) : t.nothingSelected }}
       </p>
     </div>
 
     <div v-if="!target" class="p-4 space-y-3 text-sm text-muted">
-      <p>Select a control or container on the canvas, or edit the panel root.</p>
+      <p>{{ t.selectHint }}</p>
       <UButton size="sm" color="neutral" variant="soft" @click="emit('selectPanel')">
-        Edit panel root
+        {{ t.editPanelRoot }}
       </UButton>
     </div>
 
     <div v-else-if="target.kind === 'panel'" class="p-4 space-y-4">
-      <UFormField label="Root orientation">
+      <UFormField :label="t.rootOrientation">
         <USelect
           v-model="panelType"
           :items="panelTypeItems"
@@ -179,12 +183,12 @@ const panelTypeItems = [
         />
       </UFormField>
       <p class="text-xs text-muted">
-        Panel root maps to JSON Forms {{ target.panel.type }}.
+        {{ translate(t, "panelRootMapsTo", { type: target.panel.type }) }}
       </p>
     </div>
 
     <div v-else-if="target.kind === 'container'" class="p-4 space-y-4">
-      <UFormField label="Layout type">
+      <UFormField :label="t.layoutType">
         <USelect
           v-model="containerType"
           :items="containerTypeItems"
@@ -192,8 +196,8 @@ const panelTypeItems = [
           class="w-full"
         />
       </UFormField>
-      <UFormField label="Label (Group)">
-        <UInput v-model="containerLabel" placeholder="Optional group label" />
+      <UFormField :label="t.labelGroup">
+        <UInput v-model="containerLabel" :placeholder="t.optionalGroupLabel" />
       </UFormField>
       <p class="text-xs text-muted font-mono break-all">{{ target.path }}</p>
       <UButton
@@ -204,7 +208,7 @@ const panelTypeItems = [
         data-testid="inspector-remove"
         @click="emit('remove', target.path)"
       >
-        Remove from panel
+        {{ t.removeFromPanel }}
       </UButton>
     </div>
 
@@ -367,7 +371,9 @@ const panelTypeItems = [
         data-testid="inspector-remove"
         @click="emit('remove', target.path)"
       >
-        {{ isDetailPath(target.path) ? "Remove from array item" : "Remove from panel" }}
+        {{
+          isDetailPath(target.path) ? t.removeFromArrayItem : t.removeFromPanel
+        }}
       </UButton>
     </div>
   </aside>

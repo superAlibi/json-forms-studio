@@ -144,6 +144,26 @@ export {
 } from "./inspector/index.js"
 
 export type {
+  Translation,
+  I18nConfig,
+  LocaleCode,
+  MessageKey,
+  MessageOverrides,
+  TranslateFn,
+} from "./i18n/index.js"
+export {
+  en,
+  zh,
+  DEFAULT_LOCALE,
+  createTranslator,
+  ensureBuiltinLocales,
+  listRegisteredLocales,
+  registerLocale,
+  resolveMessages,
+  translate,
+} from "./i18n/index.js"
+
+export type {
   DesignerRenderSlot,
   DesignerRenderContext,
   RankedTester,

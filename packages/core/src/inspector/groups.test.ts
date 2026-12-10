@@ -8,6 +8,7 @@ import {
 } from "../commands.js"
 import { createEmptyDocument } from "../document.js"
 import type { ControlNode, JsonSchema } from "../types.js"
+import { zh } from "../i18n/zh.js"
 import {
   buildControlInspectorGroups,
   controlIsArrayControl,
@@ -88,6 +89,26 @@ describe("inspector property groups", () => {
       .fields.find((f) => f.id === "options.readonly")!
     assert.equal(readonly.label, "readonly")
     assert.equal(readonly.id, "options.readonly")
+  })
+
+  it("localizes inspector labels from messages while keeping field ids", () => {
+    let doc = setJsonSchema(createEmptyDocument(), SCHEMA).doc
+    doc = addControl(doc, "#/properties/name").doc
+    const control = doc.steps[0]!.panel.elements[0] as ControlNode
+    const groups = buildControlInspectorGroups({
+      control,
+      path: "root/0",
+      jsonSchema: doc.jsonSchema,
+      messages: zh,
+    })
+    assert.equal(groups[1]!.title, zh.groupOptionsTitle)
+    const readonly = groups[1]!.fields.find((f) => f.id === "options.readonly")!
+    assert.equal(readonly.id, "options.readonly")
+    assert.equal(readonly.label, zh.fieldOptionsReadonly)
+    assert.equal(
+      groups[2]!.fields.find((f) => f.id === "rule.hide")!.label,
+      zh.fieldRuleHide,
+    )
   })
 
   it("exposes array options (showSortButtons, elementLabelProp, detail) for array Controls", () => {

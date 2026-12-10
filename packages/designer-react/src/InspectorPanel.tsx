@@ -13,6 +13,7 @@ import {
   type InspectorPropertyGroup,
   type InspectorSlotProps,
 } from "@jfs/core"
+import { useTranslation } from "./i18n"
 
 function FieldEditor(props: {
   field: InspectorFieldDef
@@ -170,6 +171,7 @@ function ControlGroups(props: {
 }
 
 export function InspectorPanel(props: InspectorSlotProps) {
+  const t = useTranslation()
   const target = resolveSelection(props.doc, props.selection)
 
   const controlGroups = useMemo(
@@ -179,9 +181,10 @@ export function InspectorPanel(props: InspectorSlotProps) {
             control: target.node,
             path: target.path,
             jsonSchema: props.doc.jsonSchema,
+            messages: t,
           })
         : [],
-    [target, props.doc.jsonSchema],
+    [target, props.doc.jsonSchema, t],
   )
 
   function onFieldChange(fieldId: InspectorFieldId, value: unknown) {
@@ -193,14 +196,13 @@ export function InspectorPanel(props: InspectorSlotProps) {
 
   return (
     <aside className="jfs-react-inspector" data-testid="react-inspector">
-      <h2>Inspector</h2>
+      <h2>{t.inspectorTitle}</h2>
       {!target ? (
         <p className="jfs-react-muted">
-          Select a node, or{" "}
+          {t.selectHint}{" "}
           <button type="button" onClick={props.onSelectPanel}>
-            edit panel root
+            {t.editPanelRoot}
           </button>
-          .
         </p>
       ) : target.kind === "control" ? (
         <>
@@ -221,8 +223,8 @@ export function InspectorPanel(props: InspectorSlotProps) {
             onClick={() => props.onRemove(target.path)}
           >
             {isDetailPath(target.path)
-              ? "Remove from array item"
-              : "Remove from panel"}
+              ? t.removeFromArrayItem
+              : t.removeFromPanel}
           </button>
         </>
       ) : (
@@ -237,7 +239,7 @@ export function InspectorPanel(props: InspectorSlotProps) {
               data-testid="inspector-remove"
               onClick={() => props.onRemove(props.selection!)}
             >
-              Remove
+              {t.remove}
             </button>
           ) : null}
         </div>

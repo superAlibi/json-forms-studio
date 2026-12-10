@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { computed } from "vue"
 import type { ContainerNode, SchemaPropertyNode } from "@jfs/core"
 import { setDragPayload } from "../dnd"
+import { useTranslation } from "../i18n"
 import PropertyTree from "./PropertyTree.vue"
 
 defineProps<{
@@ -9,14 +11,16 @@ defineProps<{
   usedScopeCounts?: Map<string, number>
 }>()
 
-const containers: Array<{
+const t = useTranslation()
+
+const containers = computed((): Array<{
   type: ContainerNode["type"]
   label: string
-}> = [
-  { type: "VerticalLayout", label: "Vertical layout" },
-  { type: "HorizontalLayout", label: "Horizontal layout" },
-  { type: "Group", label: "Group" },
-]
+}> => [
+  { type: "VerticalLayout", label: t.value.verticalLayout },
+  { type: "HorizontalLayout", label: t.value.horizontalLayout },
+  { type: "Group", label: t.value.group },
+])
 
 function onContainerDragStart(
   event: DragEvent,
@@ -36,7 +40,7 @@ function onContainerDragStart(
     data-testid="palette-panel"
   >
     <div>
-      <h2 class="text-sm font-semibold mb-2">Containers</h2>
+      <h2 class="text-sm font-semibold mb-2">{{ t.containers }}</h2>
       <ul class="space-y-2">
         <li
           v-for="item in containers"
@@ -56,15 +60,14 @@ function onContainerDragStart(
 
     <div class="flex-1 min-h-0">
       <div class="flex items-center justify-between gap-2 mb-2">
-        <h2 class="text-sm font-semibold">Properties</h2>
-        <span class="text-[11px] text-muted">Used = in any step</span>
+        <h2 class="text-sm font-semibold">{{ t.properties }}</h2>
+        <span class="text-[11px] text-muted">{{ t.usedInAnyStep }}</span>
       </div>
       <div
         v-if="!hasSchema"
         class="rounded-md border border-dashed border-default px-3 py-6 text-center text-sm text-muted"
       >
-        Import a json-schema to populate the property tree. Containers remain
-        available.
+        {{ t.importSchemaEmpty }}
       </div>
       <PropertyTree
         v-else-if="propertyTree.length"
@@ -75,7 +78,7 @@ function onContainerDragStart(
         v-else
         class="rounded-md border border-dashed border-default px-3 py-6 text-center text-sm text-muted"
       >
-        Schema has no draggable properties.
+        {{ t.schemaNoProperties }}
       </div>
     </div>
   </aside>

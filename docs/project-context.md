@@ -53,6 +53,7 @@
 | [ADR-0008](./adr/0008-define-render-slots.md) | `defineRender` 三栏槽位 | **Accepted** |
 | [ADR-0009](./adr/0009-array-detail-canvas-editing.md) | Array `options.detail` 画布可编辑 | **Accepted** |
 | [ADR-0010](./adr/0010-inspector-property-groups.md) | Inspector：scalars 置顶；options/rule 可折叠高级组 | **Accepted** |
+| [ADR-0011](./adr/0011-designer-i18n.md) | Designer i18n：locale + messages 外部注入（对齐 jse） | **Accepted** |
 
 ### Changelog（决策）
 

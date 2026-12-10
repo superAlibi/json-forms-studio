@@ -32,3 +32,15 @@ Open `http://127.0.0.1:4321`.
 - Designer packages **do not** ship JSON Forms form preview.
 - Form preview lives under `/demos/form-preview/` (JSON Forms consumer).
 - Customize palette / design area / inspector via `defineRender` (see [defineRender](/guides/define-render/)).
+
+## Locale (i18n)
+
+Designer chrome / Inspector labels are localized like json-schema-editor: pass `locale` and optional `messages` on `DesignerShell` (or provide a resolved catalog). Built-ins: `en`, `zh`. See repository [`docs/specs/i18n.md`](https://github.com/matrix2026/json-forms-studio/blob/main/docs/specs/i18n.md) and [ADR-0011](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0011-designer-i18n.md).
+
+```vue
+<DesignerShell locale="zh" :messages="{ sampleSchema: '加载示例' }" />
+```
+
+```tsx
+<DesignerShell locale="zh" messages={{ sampleSchema: "加载示例" }} />
+```
