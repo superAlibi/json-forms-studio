@@ -52,6 +52,23 @@ const islandLinks =
     <title>{pageTitle}</title>
     {description ? <meta name="description" content={description} /> : null}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {/* Match Nuxt UI / VueUse useDark() before islands hydrate (storage key vueuse-color-scheme). */}
+    <script is:inline>
+      (() => {
+        try {
+          const stored = localStorage.getItem("vueuse-color-scheme")
+          const systemDark = window.matchMedia(
+            "(prefers-color-scheme: dark)",
+          ).matches
+          const isDark =
+            stored === "dark" ||
+            ((stored === "auto" || stored == null) && systemDark)
+          document.documentElement.classList.toggle("dark", isDark)
+        } catch {
+          /* ignore */
+        }
+      })()
+    </script>
   </head>
   <body class="jfs-demo-app">
     <header class="jfs-demo-app__chrome">
@@ -106,12 +123,20 @@ const islandLinks =
     height: 100%;
   }
 
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
   body.jfs-demo-app {
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
-    background: #f4f4f5;
-    color: #18181b;
+    background: var(--ui-bg-muted, #f4f4f5);
+    color: var(--ui-text-highlighted, #18181b);
     font-family:
       ui-sans-serif,
       system-ui,
@@ -130,8 +155,8 @@ const islandLinks =
     gap: 1rem;
     flex-wrap: wrap;
     padding: 0.55rem 1rem;
-    border-bottom: 1px solid #e4e4e7;
-    background: #fff;
+    border-bottom: 1px solid var(--ui-border, #e4e4e7);
+    background: var(--ui-bg, #fff);
     flex-shrink: 0;
   }
 
@@ -144,7 +169,7 @@ const islandLinks =
   }
 
   .jfs-demo-app__home {
-    color: #2563eb;
+    color: var(--ui-primary, #2563eb);
     font-weight: 700;
     text-decoration: none;
   }
@@ -154,19 +179,20 @@ const islandLinks =
   }
 
   .jfs-demo-app__sep {
-    color: #a1a1aa;
+    color: var(--ui-text-dimmed, #a1a1aa);
   }
 
   .jfs-demo-app__title {
     font-weight: 600;
+    color: var(--ui-text-highlighted, #18181b);
   }
 
   .jfs-demo-app__pkg {
     font-size: 0.75rem;
     padding: 0.1rem 0.4rem;
     border-radius: 0.35rem;
-    background: #f4f4f5;
-    color: #52525b;
+    background: var(--ui-bg-elevated, #f4f4f5);
+    color: var(--ui-text-muted, #52525b);
   }
 
   .jfs-demo-app__nav {
@@ -177,7 +203,7 @@ const islandLinks =
   }
 
   .jfs-demo-app__nav a {
-    color: #3f3f46;
+    color: var(--ui-text-toned, #3f3f46);
     text-decoration: none;
     font-size: 0.875rem;
     font-weight: 500;
@@ -185,14 +211,14 @@ const islandLinks =
 
   .jfs-demo-app__nav a:hover,
   .jfs-demo-app__nav a[aria-current="page"] {
-    color: #2563eb;
+    color: var(--ui-primary, #2563eb);
   }
 
   .jfs-demo-app__docs {
     padding: 0.25rem 0.6rem;
     border-radius: 0.375rem;
-    border: 1px solid #d4d4d8;
-    background: #fafafa;
+    border: 1px solid var(--ui-border-accented, #d4d4d8);
+    background: var(--ui-bg-muted, #fafafa);
   }
 
   .jfs-demo-app__island {
@@ -201,13 +227,13 @@ const islandLinks =
     gap: 0.35rem;
     flex-wrap: wrap;
     padding: 0.4rem 1rem;
-    border-bottom: 1px solid #e4e4e7;
-    background: #fafafa;
+    border-bottom: 1px solid var(--ui-border, #e4e4e7);
+    background: var(--ui-bg-muted, #fafafa);
     flex-shrink: 0;
   }
 
   .jfs-demo-app__island a {
-    color: #52525b;
+    color: var(--ui-text-muted, #52525b);
     text-decoration: none;
     font-size: 0.8125rem;
     font-weight: 500;
@@ -216,13 +242,13 @@ const islandLinks =
   }
 
   .jfs-demo-app__island a:hover {
-    color: #2563eb;
-    background: #eff6ff;
+    color: var(--ui-primary, #2563eb);
+    background: color-mix(in oklab, var(--ui-primary, #2563eb) 12%, transparent);
   }
 
   .jfs-demo-app__island a[aria-current="page"] {
-    color: #1d4ed8;
-    background: #dbeafe;
+    color: var(--ui-primary, #1d4ed8);
+    background: color-mix(in oklab, var(--ui-primary, #2563eb) 18%, transparent);
   }
 
   .jfs-demo-app__stage {
@@ -246,12 +272,31 @@ const islandLinks =
     max-height: none;
     height: 100%;
     overflow: auto;
-    background: #fff;
+    background: var(--ui-bg, #fff);
   }
 
   .jfs-demo-app .jfs-demo-frame .min-h-screen {
     min-height: 100% !important;
     height: 100%;
+  }
+
+  /* Demo app shell toolbar (Vue + React hosts) */
+  .jfs-demo-host {
+    background: var(--ui-bg, #fff);
+    color: var(--ui-text-highlighted, #18181b);
+  }
+
+  .jfs-demo-host__toolbar {
+    border-bottom: 1px solid var(--ui-border, #e4e4e7);
+    background: var(--ui-bg, #fff);
+  }
+
+  .jfs-demo-host__meta {
+    color: var(--ui-text-muted, #71717a);
+  }
+
+  .jfs-demo-host__title {
+    color: var(--ui-text-highlighted, #18181b);
   }
 
   .jfs-custom-slot {
@@ -260,8 +305,9 @@ const islandLinks =
     gap: 0.75rem;
     padding: 0.85rem;
     overflow: auto;
-    border-right: 1px solid #e4e4e7;
-    background: #fafafa;
+    border-right: 1px solid var(--ui-border, #e4e4e7);
+    background: var(--ui-bg-muted, #fafafa);
+    color: var(--ui-text, #3f3f46);
     font-size: 0.8125rem;
     width: 18rem;
     max-width: 100%;
@@ -271,12 +317,13 @@ const islandLinks =
 
   .jfs-custom-slot--right {
     border-right: 0;
-    border-left: 1px solid #e4e4e7;
+    border-left: 1px solid var(--ui-border, #e4e4e7);
   }
 
   .jfs-custom-slot h2 {
     margin: 0;
     font-size: 0.875rem;
+    color: var(--ui-text-highlighted, #18181b);
   }
 
   .jfs-custom-slot h3 {
@@ -284,15 +331,16 @@ const islandLinks =
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #71717a;
+    color: var(--ui-text-muted, #71717a);
   }
 
   .jfs-custom-slot pre {
     margin: 0;
     padding: 0.5rem;
     border-radius: 0.375rem;
-    background: #fff;
-    border: 1px solid #e4e4e7;
+    background: var(--ui-bg, #fff);
+    border: 1px solid var(--ui-border, #e4e4e7);
+    color: var(--ui-text, #3f3f46);
     overflow: auto;
     max-height: 12rem;
     max-width: 100%;
@@ -312,7 +360,7 @@ const islandLinks =
   }
 
   .jfs-custom-slot .jfs-muted {
-    color: #71717a;
+    color: var(--ui-text-muted, #71717a);
   }
 
   .jfs-custom-slot code {

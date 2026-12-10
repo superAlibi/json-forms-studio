@@ -218,9 +218,8 @@ export default function ReactDemoHost(props: ReactDemoHostProps) {
           flex-direction: column;
           height: 100%;
           min-height: 0;
-          background: #fff;
-          color: #18181b;
           font-family: ui-sans-serif, system-ui, sans-serif;
+          /* Colors from DemoAppLayout / Nuxt UI --ui-* (follow html.dark). */
         }
         .jfs-demo-host__toolbar {
           display: flex;
@@ -229,7 +228,6 @@ export default function ReactDemoHost(props: ReactDemoHostProps) {
           gap: 1rem;
           flex-wrap: wrap;
           padding: 0.65rem 1rem;
-          border-bottom: 1px solid #e4e4e7;
           flex-shrink: 0;
         }
         .jfs-demo-host__meta {
@@ -237,7 +235,6 @@ export default function ReactDemoHost(props: ReactDemoHostProps) {
           font-size: 0.7rem;
           letter-spacing: 0.04em;
           text-transform: uppercase;
-          color: #71717a;
         }
         .jfs-demo-host__title {
           margin: 0.1rem 0 0;
@@ -251,32 +248,33 @@ export default function ReactDemoHost(props: ReactDemoHostProps) {
           align-items: center;
         }
         .jfs-demo-host__actions button {
-          border: 1px solid #d4d4d8;
-          background: #fff;
+          border: 1px solid var(--ui-border-accented, #d4d4d8);
+          background: var(--ui-bg, #fff);
+          color: var(--ui-text-highlighted, #18181b);
           border-radius: 0.375rem;
           padding: 0.3rem 0.6rem;
           font-size: 0.8125rem;
           cursor: pointer;
         }
         .jfs-demo-host__primary {
-          background: #2563eb !important;
-          border-color: #2563eb !important;
-          color: #fff !important;
+          background: var(--ui-primary, #2563eb) !important;
+          border-color: var(--ui-primary, #2563eb) !important;
+          color: var(--ui-text-inverted, #fff) !important;
         }
         .jfs-demo-host__badge {
           font-size: 0.75rem;
           padding: 0.15rem 0.45rem;
           border-radius: 999px;
-          background: #dbeafe;
-          color: #1d4ed8;
+          background: color-mix(in oklab, var(--ui-primary, #2563eb) 18%, transparent);
+          color: var(--ui-primary, #1d4ed8);
         }
         .jfs-demo-host__status {
           margin: 0;
           padding: 0.35rem 1rem;
           font-size: 0.8125rem;
-          background: #ecfdf5;
-          color: #047857;
-          border-bottom: 1px solid #a7f3d0;
+          background: color-mix(in oklab, var(--ui-success, #10b981) 14%, transparent);
+          color: var(--ui-success, #047857);
+          border-bottom: 1px solid color-mix(in oklab, var(--ui-success, #10b981) 35%, transparent);
         }
         .jfs-demo-host__body {
           flex: 1;
@@ -291,7 +289,7 @@ export default function ReactDemoHost(props: ReactDemoHostProps) {
         .jfs-demo-host__modal {
           position: fixed;
           inset: 0;
-          background: rgba(24, 24, 27, 0.35);
+          background: color-mix(in oklab, var(--ui-bg-inverted, #18181b) 35%, transparent);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -300,7 +298,9 @@ export default function ReactDemoHost(props: ReactDemoHostProps) {
         }
         .jfs-demo-host__modal-card {
           width: min(36rem, 100%);
-          background: #fff;
+          background: var(--ui-bg, #fff);
+          color: var(--ui-text-highlighted, #18181b);
+          border: 1px solid var(--ui-border, #e4e4e7);
           border-radius: 0.5rem;
           padding: 1rem;
           display: flex;
@@ -312,7 +312,9 @@ export default function ReactDemoHost(props: ReactDemoHostProps) {
           min-height: 14rem;
           font-family: ui-monospace, monospace;
           font-size: 0.75rem;
-          border: 1px solid #d4d4d8;
+          border: 1px solid var(--ui-border-accented, #d4d4d8);
+          background: var(--ui-bg, #fff);
+          color: var(--ui-text, #3f3f46);
           border-radius: 0.375rem;
           padding: 0.5rem;
         }
@@ -323,8 +325,9 @@ export default function ReactDemoHost(props: ReactDemoHostProps) {
           justify-content: flex-end;
         }
         .jfs-demo-host__modal-actions button {
-          border: 1px solid #d4d4d8;
-          background: #fff;
+          border: 1px solid var(--ui-border-accented, #d4d4d8);
+          background: var(--ui-bg, #fff);
+          color: var(--ui-text-highlighted, #18181b);
           border-radius: 0.375rem;
           padding: 0.35rem 0.7rem;
           cursor: pointer;
