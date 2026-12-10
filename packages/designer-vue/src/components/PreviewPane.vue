@@ -104,6 +104,15 @@ async function copyJson() {
 </template>
 
 <style scoped>
+/*
+  Designer theme over @jsonforms/vue-vanilla.
+  vanilla.css is structural only; Tailwind/Nuxt preflight further strips
+  native button chrome — especially painful for ArrayList (+ / ↑↓🗙).
+*/
+.jsonforms-preview :deep(.control) {
+  gap: 0.25rem;
+}
+
 .jsonforms-preview :deep(input),
 .jsonforms-preview :deep(select),
 .jsonforms-preview :deep(textarea) {
@@ -111,21 +120,41 @@ async function copyJson() {
   border-radius: 0.375rem;
   padding: 0.35rem 0.5rem;
   width: 100%;
-  max-width: 28rem;
+  max-width: 36rem;
   background: var(--ui-bg, #fff);
 }
-.jsonforms-preview :deep(label) {
+
+.jsonforms-preview :deep(.control > .label),
+.jsonforms-preview :deep(label.label) {
   display: block;
   font-size: 0.75rem;
   font-weight: 600;
   margin-bottom: 0.25rem;
+  color: var(--ui-text-highlighted, var(--ui-text, #18181b));
 }
+
+.jsonforms-preview :deep(.error) {
+  color: var(--ui-error, #dc2626);
+  font-size: 0.75rem;
+  font-weight: 500;
+  min-height: 0;
+  margin-top: 0.15rem;
+}
+
+.jsonforms-preview :deep(.group-label) {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ui-text-highlighted, #18181b);
+  padding: 0 0.25rem;
+}
+
 .jsonforms-preview :deep(.vertical-layout),
 .jsonforms-preview :deep(.group) {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
+
 .jsonforms-preview :deep(.horizontal-layout) {
   display: flex;
   flex-direction: row;
@@ -133,13 +162,165 @@ async function copyJson() {
   gap: 0.75rem;
   align-items: flex-start;
 }
+
 .jsonforms-preview :deep(.horizontal-layout-item) {
   flex: 1 1 12rem;
   min-width: 0;
 }
+
 .jsonforms-preview :deep(.horizontal-layout-item input),
 .jsonforms-preview :deep(.horizontal-layout-item select),
 .jsonforms-preview :deep(.horizontal-layout-item textarea) {
   max-width: 100%;
+}
+
+/* —— ArrayList (vue-vanilla ArrayListRenderer) —— */
+.jsonforms-preview :deep(.array-list) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--ui-border, #d4d4d8);
+  border-radius: 0.5rem;
+  background: var(--ui-bg-elevated, color-mix(in oklab, var(--ui-bg, #fff) 92%, #000 8%));
+  min-width: 0;
+}
+
+/* Our generic label { display:block } was stacking the + above the title. */
+.jsonforms-preview :deep(.array-list-legend) {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  width: auto;
+  max-width: 100%;
+  padding: 0 0.15rem;
+  margin-bottom: 0.15rem;
+}
+
+.jsonforms-preview :deep(.array-list-label) {
+  display: inline;
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ui-text-highlighted, #18181b);
+  order: 1;
+}
+
+.jsonforms-preview :deep(.array-list-add) {
+  order: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--ui-border, #d4d4d8);
+  border-radius: 0.375rem;
+  background: var(--ui-bg, #fff);
+  color: var(--ui-text, #18181b);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.jsonforms-preview :deep(.array-list-add:hover:not(:disabled)) {
+  background: color-mix(in oklab, var(--ui-bg, #fff) 90%, var(--ui-primary, #10b981) 10%);
+}
+
+.jsonforms-preview :deep(.array-list-add:disabled) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.jsonforms-preview :deep(.array-list-item-wrapper) {
+  min-width: 0;
+}
+
+.jsonforms-preview :deep(.array-list-item) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border: 1px solid var(--ui-border, #d4d4d8);
+  border-radius: 0.5rem;
+  background: var(--ui-bg, #fff);
+  overflow: hidden;
+}
+
+.jsonforms-preview :deep(.array-list-item-toolbar) {
+  cursor: pointer;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.35rem 0.5rem;
+  min-height: 2.5rem;
+  border-bottom: 1px solid var(--ui-border, #d4d4d8);
+  background: color-mix(in oklab, var(--ui-bg, #fff) 94%, #000 6%);
+}
+
+.jsonforms-preview :deep(.array-list-item-label) {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  height: auto;
+  line-height: 1.35;
+  padding: 0.15rem 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ui-text, #18181b);
+}
+
+.jsonforms-preview :deep(.array-list-item-label:empty::before) {
+  content: "Item";
+  color: var(--ui-text-muted, #71717a);
+  font-weight: 500;
+}
+
+.jsonforms-preview :deep(.array-list-item-toolbar > button) {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 0.2rem;
+  margin: 0;
+  border: 1px solid var(--ui-border, #d4d4d8);
+  border-radius: 0.375rem;
+  background: var(--ui-bg, #fff);
+  color: var(--ui-text, #18181b);
+  font-size: 0.875rem;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+}
+
+.jsonforms-preview :deep(.array-list-item-toolbar > button:hover:not(:disabled)) {
+  background: color-mix(in oklab, var(--ui-bg, #fff) 92%, #000 8%);
+}
+
+.jsonforms-preview :deep(.array-list-item-toolbar > button:disabled) {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Preview: keep item bodies visible (vanilla collapses until toolbar click). */
+.jsonforms-preview :deep(.array-list-item-content) {
+  display: block;
+  padding: 0.75rem;
+}
+
+.jsonforms-preview :deep(.array-list-no-data) {
+  font-size: 0.8125rem;
+  color: var(--ui-text-muted, #71717a);
+  padding: 0.5rem 0.15rem;
 }
 </style>
