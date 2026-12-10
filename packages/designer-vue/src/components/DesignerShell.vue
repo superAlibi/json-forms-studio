@@ -35,7 +35,6 @@ import {
 import PanelCanvas from "./PanelCanvas.vue"
 import PropertyPalette from "./PropertyPalette.vue"
 import InspectorPanel from "./InspectorPanel.vue"
-import PreviewPane from "./PreviewPane.vue"
 import StepEditModal from "./StepEditModal.vue"
 
 const toast = useToast()
@@ -80,7 +79,6 @@ const selection = ref<SelectionPath | null>(null)
 
 const importOpen = ref(false)
 const exportOpen = ref(false)
-const previewOpen = ref(false)
 const stepEditOpen = ref(false)
 const importMode = ref<"schema" | "document">("schema")
 const importText = ref("")
@@ -388,6 +386,10 @@ function exportFormsBundle() {
 
 <template>
   <div class="min-h-screen bg-default text-default flex flex-col">
+    <!--
+      Optional #preview slot: host apps (e.g. playground) may render JSON Forms
+      preview here. This package does not ship preview UI or JSON Forms renderers.
+    -->
     <header
       class="flex items-center justify-between gap-4 border-b border-default px-4 py-3 shrink-0"
     >
@@ -423,16 +425,6 @@ function exportFormsBundle() {
         >
           Import document
         </UButton>
-        <UButton
-          color="neutral"
-          variant="soft"
-          size="sm"
-          icon="i-lucide-panel-bottom"
-          data-testid="open-preview"
-          @click="previewOpen = true"
-        >
-          Preview
-        </UButton>
         <UButton color="primary" size="sm" @click="exportOpen = true">
           Export
         </UButton>
@@ -440,7 +432,7 @@ function exportFormsBundle() {
     </header>
 
     <!-- Desktop: left palette | center canvas | right inspector -->
-    <div class="flex flex-1 min-h-0 flex-col lg:flex-row">
+    <div class="flex flex-1 min-h-0 flex-col lg:flex-row min-h-0">
       <PropertyPalette
         class="order-2 lg:order-1 max-h-56 lg:max-h-none"
         :property-tree="propertyTree"
@@ -535,16 +527,6 @@ function exportFormsBundle() {
                   orientation === "VerticalLayout" ? "Vertical" : "Horizontal"
                 }}
               </UButton>
-              <UButton
-                size="sm"
-                color="neutral"
-                variant="soft"
-                icon="i-lucide-panel-bottom"
-                data-testid="open-preview-canvas"
-                @click="previewOpen = true"
-              >
-                Preview
-              </UButton>
             </div>
           </div>
 
@@ -577,28 +559,6 @@ function exportFormsBundle() {
       :step="activeStep"
       @save="onSaveStepMeta"
     />
-
-    <UDrawer
-      v-model:open="previewOpen"
-      direction="bottom"
-      :handle="true"
-      :close="true"
-      title="Preview"
-      description="UI Schema JSON and live form for the active step. Switch framework and UI library for the form runtime."
-      data-testid="preview-drawer"
-      :ui="{
-        content: 'max-h-[85vh] h-[min(70vh,40rem)]',
-        body: 'min-h-0 flex-1 overflow-hidden',
-      }"
-    >
-      <template #body>
-        <PreviewPane
-          :doc="doc"
-          :panel="activeStep?.panel"
-          :step-label="activeStep ? stepDisplayTitle(activeStep) : undefined"
-        />
-      </template>
-    </UDrawer>
 
     <UModal v-model:open="importOpen">
       <template #content>
@@ -664,5 +624,18 @@ function exportFormsBundle() {
         </div>
       </template>
     </UModal>
+
+    <aside
+      v-if="$slots.preview"
+      class="shrink-0 border-t border-default bg-default"
+      data-testid="designer-preview-slot"
+    >
+      <slot
+        name="preview"
+        :doc="doc"
+        :panel="activeStep?.panel"
+        :step-label="activeStep ? stepDisplayTitle(activeStep) : undefined"
+      />
+    </aside>
   </div>
 </template>

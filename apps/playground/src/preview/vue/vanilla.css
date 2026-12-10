@@ -1,0 +1,40 @@
+.jfs-pg-vue-vanilla .control {
+  gap: 0.25rem;
+}
+
+.jfs-pg-vue-vanilla input,
+.jfs-pg-vue-vanilla select,
+.jfs-pg-vue-vanilla textarea {
+  border: 1px solid #d4d4d8;
+  border-radius: 0.375rem;
+  padding: 0.35rem 0.5rem;
+  width: 100%;
+  max-width: 36rem;
+  background: #fff;
+}
+
+.jfs-pg-vue-vanilla .control > .label,
+.jfs-pg-vue-vanilla label.label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.jfs-pg-vue-vanilla .error {
+  color: #dc2626;
+  font-size: 0.75rem;
+}
+
+.jfs-pg-vue-vanilla .vertical-layout,
+.jfs-pg-vue-vanilla .group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.jfs-pg-vue-vanilla .horizontal-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}

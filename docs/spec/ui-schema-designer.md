@@ -37,25 +37,24 @@ v1 交付物是 monorepo **`json-forms-studio`** 中的 **`@jfs/designer-vue`**�
 
 ## 3. UI 结构
 
-三栏（桌面，2026-12-10 确认）：左 = 拖拽源；中 = 结构；右 = 选中节点检查器。预览不常驻底栏，改由 Nuxt UI **Drawer**（底部滑出）打开。
+三栏（桌面，2026-12-10 确认）：左 = 拖拽源；中 = 结构；右 = 选中节点检查器。设计器**不**内置表单预览；`apps/playground` 可通过 `#preview` 插槽做多框架演示（ADR-0007）。产出经 Export。
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│  App chrome（Nuxt UI）：标题 / Preview / 导入导出 / schema 状态              │
+│  App chrome（Nuxt UI）：标题 / 导入导出 / schema 状态                        │
 ├──────────────┬───────────────────────────────┬───────────────────────────┤
 │  Palette     │  Steps：Tabs（+ 新增）           │  Inspector               │
 │  Containers  ├───────────────────────────────┤  选中 Control / Layout    │
 │  Properties  │  Active Step Panel（DnD）      │  label / description /   │
 │  tree        │  root + ≤1 container          │  options / orientation   │
 └──────────────┴───────────────────────────────┴───────────────────────────┘
-        ↕ Preview 按钮 → 底部 UDrawer：UI Schema JSON | Form preview
 ```
 
 - **左侧**：Containers + json-schema 属性树（可拖入中栏）。
 - **中栏**：Tabs + 当前步骤 panel；点击节点选中。
 - **右侧**：选中节点的 JSON Forms 选项检查器（无选中时可编辑 panel 根）。
-- **预览**：Nuxt UI `UDrawer`（`direction=bottom`）承载 UI Schema JSON + JSON Forms Vue 预览；默认收起，不与画布争高。Form preview 使用 `@jsonforms/vue-vanilla`，并由 `PreviewPane` 提供设计器主题（含 array list chrome）。
-- 移动端：调色板 / 画布 / 检查器纵向堆叠；预览仍为同一底部 Drawer。
+- **非目标**：`@jfs/designer-vue` 内 Form preview / `@jfs/preview-*` 包。playground 本地预览演示允许。
+- 移动端：调色板 / 画布 / 检查器纵向堆叠。
 
 ## 4. 交互细节
 
@@ -175,9 +174,8 @@ array **items** 下的属性行只读浏览，不可拖入 panel。
 ### Changelog
 
 - 2026-12-10：命名与全部 v1 默认标为 Accepted；可进入脚手架。
-- 2026-12-10：布局改为左调色板 / 中画布 / 右检查器 + 底部 JSON & JSON Forms 预览（JFD-6）。
-- 2026-12-10：预览改为 Nuxt UI 底部 Drawer；主区仅保留三栏，避免与画布抢高度。
-- 2026-12-10：Form preview 补齐 vue-vanilla ArrayList 主题（+/item toolbar/展开内容）。
+- 2026-12-10：布局改为左调色板 / 中画布 / 右检查器（JFD-6）；曾含底部预览，后按用户澄清移除。
+- 2026-12-10：设计器不提供 Form preview；playground 可本地多框架预览（ADR-0007 修订）。
 - 2026-12-10：panel 节点可删除；used-scope 随文档重算。
 - 2026-12-10：Step 支持 icon / title / description 编辑与导出。
 - 2026-12-10：Control hide 仅用 JSON Forms `rule` HIDE；剥离 `options.hide`/`hidden`（JFD-11）。

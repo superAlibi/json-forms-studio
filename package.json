@@ -8,12 +8,10 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "pnpm --filter @jfs/designer-vue dev",
-    "build:previews": "pnpm --filter @jfs/preview-registry build && pnpm --filter @jfs/preview-vue --filter @jfs/preview-react --filter @jfs/preview-solid build",
-    "build": "pnpm --filter @jfs/core build && pnpm run build:previews && pnpm --filter @jfs/designer-vue build",
-    "typecheck": "pnpm -r --filter @jfs/core --filter @jfs/preview-registry --filter @jfs/preview-vue --filter @jfs/preview-react --filter @jfs/preview-solid --filter @jfs/designer-vue run typecheck",
-    "test": "pnpm --filter @jfs/core test",
-    "predev": "pnpm run build:previews"
+    "dev": "pnpm --filter @jfs/playground dev",
+    "build": "pnpm --filter @jfs/core build && pnpm --filter @jfs/designer-vue build && pnpm --filter @jfs/playground build",
+    "typecheck": "pnpm -r --filter @jfs/core --filter @jfs/designer-vue --filter @jfs/playground run typecheck",
+    "test": "pnpm --filter @jfs/core test"
   },
   "devDependencies": {
     "typescript": "^5.9.3"
