@@ -49,4 +49,25 @@ describe("selection + inspector patches", () => {
     assert.equal(sel.node.label, "Row")
     assert.equal(coerceSelection(doc, "root/9"), null)
   })
+
+  it("cycles container layout types used by the inspector", () => {
+    let doc = createEmptyDocument({
+      type: "object",
+      properties: {
+        a: { type: "string" },
+        b: { type: "string" },
+      },
+    })
+    doc = addContainer(doc, "Group", "Block").doc
+    doc = addControl(doc, "#/properties/a", { containerIndex: 0 }).doc
+    doc = addControl(doc, "#/properties/b", { containerIndex: 0 }).doc
+
+    for (const type of ["HorizontalLayout", "VerticalLayout", "Group"] as const) {
+      doc = updateContainer(doc, "root/0", { type }).doc
+      const node = doc.steps[0]!.panel.elements[0]
+      assert.ok(node && node.type !== "Control")
+      assert.equal(node.type, type)
+      assert.equal(node.elements.length, 2)
+    }
+  })
 })
