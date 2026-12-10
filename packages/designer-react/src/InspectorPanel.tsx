@@ -37,9 +37,7 @@ function FieldEditor(props: {
             data-testid={field.testId}
             onChange={(e) => onChange(field.id, e.target.checked)}
           />
-          <span>
-            {field.objectKey ? `${field.objectKey}.${field.label}` : field.label}
-          </span>
+          <span>{field.label}</span>
         </label>
         {field.description ? (
           <p className="jfs-react-field__help">{field.description}</p>
