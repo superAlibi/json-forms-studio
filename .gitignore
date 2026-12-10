@@ -1,0 +1,16 @@
+node_modules
+dist
+*.local
+.DS_Store
+*.log
+.turbo
+.nuxt
+.nuxt-ui
+coverage
+*.tsbuildinfo
+
+# Nuxt UI / Vite generated type declarations
+auto-imports.d.ts
+components.d.ts
+packages/*/auto-imports.d.ts
+packages/*/components.d.ts

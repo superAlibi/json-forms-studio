@@ -1,0 +1,25 @@
+{
+  "name": "json-forms-studio",
+  "private": true,
+  "version": "0.0.0",
+  "description": "JSON Forms UI Schema Designer monorepo (@jfs)",
+  "packageManager": "pnpm@10.33.4",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @jfs/designer-vue dev",
+    "build": "pnpm -r --filter @jfs/core --filter @jfs/designer-vue run build",
+    "typecheck": "pnpm -r --filter @jfs/core --filter @jfs/designer-vue run typecheck",
+    "test": "pnpm --filter @jfs/core test"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "vue-demi"
+    ]
+  }
+}

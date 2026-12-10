@@ -1,0 +1,26 @@
+{
+  "name": "@jfs/designer-vue",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Vue 3 + Nuxt UI designer shell for JSON Forms Studio",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && vue-tsc -p tsconfig.json --noEmit",
+    "typecheck": "vue-tsc -p tsconfig.json --noEmit",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@jfs/core": "workspace:*",
+    "@nuxt/ui": "^4.3.0",
+    "tailwindcss": "^4.1.0",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@vitejs/plugin-vue": "^5.2.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.2.0",
+    "vue-tsc": "^2.2.0"
+  }
+}

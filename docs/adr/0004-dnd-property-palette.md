@@ -1,0 +1,39 @@
+# ADR-0004：DnD 属性调色板与 schema 绑定
+
+- Status: **Accepted**（v1 默认，2026-12-10）
+- Date: 2026-12-10
+- Deciders: jamie jojo / Project json-forms-designer
+
+## Context
+
+编辑面下方/中间是当前步骤 panel；右侧需要可拖入的 **json-schema property** 调色板（结构化类型树），并在顶部提供 **containers**。拖入后必须产生合法的 JSON Forms ui-schema 节点，且绑定到 schema 的 `scope`。
+
+## Decision
+
+1. **右侧调色板结构**（自上而下）：
+   - **Containers** 区：可拖入的 grouping 容器（如 Vertical / Horizontal / Group）。
+   - **Properties** 区：由输入的 json-schema 生成的类型化属性树（object 可展开；叶子为可拖属性）。
+2. **拖入规则**：
+   - 容器 → 仅可落在 panel 根的「子槽」（受 ADR-0003 单层约束）；不可落入另一容器内部再造容器。
+   - 属性叶子 → 可落在 panel 根或已存在的那一层容器内，生成 `Control` + `scope`（JSON Pointer，如 `#/properties/name`）。
+   - object/array **中间节点不可拖**；「整 object 作为 Group 作用域」延期。
+3. **绑定**：设计器不修改源 json-schema；只引用。删除/重命名 schema 属性时，悬空 `scope` 标记为 invalid（v1 最小：视觉警告 + 导出前校验）。
+4. **同一属性多次拖入**：**允许**重复 `scope`（便于重复展示/只读副本）。日后若需唯一约束，在 `@jfs/core` 加策略开关。
+5. DnD 引擎：在 `@jfs/designer-vue` 内选型；**适配逻辑**将指针事件映射到 `@jfs/core` 命令式 API（`addControl`, `addContainer`, `moveNode`, `removeNode`），避免框架状态成为源真相。
+
+## Consequences
+
+- 调色板与 panel 解耦；换框架时只换 DnD 适配。
+- 必须先有（或加载）json-schema 才能拖属性；无 schema 时 Properties 区为空状态。
+
+## Alternatives considered
+
+| 方案 | 说明 |
+| --- | --- |
+| 在设计器内同时编辑 json-schema | v1 非目标 |
+| 仅列表、无树 | 对 nested object 不友好 |
+| 把 Categorization 控件放进调色板 | 步骤已由 Tabs 表达，避免双重步骤模型 |
+
+## Changelog
+
+- 2026-12-10：Accepted；允许重复 scope；仅叶子可拖；命令 API 落在 `@jfs/core`。

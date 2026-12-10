@@ -1,0 +1,40 @@
+# ADR-0001：Monorepo 边界与跨框架策略
+
+- Status: **Accepted**（用户确认命名 + v1 默认，2026-12-10）
+- Date: 2026-12-10
+- Deciders: jamie jojo / Project json-forms-designer
+
+## Context
+
+设计器需要可维护的 ui-schema 模型与 DnD 状态，并在未来支持多个宿主框架（Vue 先行，React 等随后）。若把模型写死在单一框架包内，后续移植成本高。工程上要求 monorepo；仓库正式名为 **`json-forms-studio`**（不是 `json-schema-editor`），npm scope 为 **`@jfs`**。
+
+## Decision
+
+1. 使用 **pnpm workspaces + TypeScript** monorepo（仓库：`json-forms-studio`）。
+2. 包边界与 npm 名：
+   - 目录 `packages/core` → 发布名 **`@jfs/core`**：框架无关的 designer document 模型、步骤/panel 结构、DnD 约束校验、序列化/反序列化、与 JSON Forms ui-schema 的映射。
+   - 目录 `packages/designer-vue` → 发布名 **`@jfs/designer-vue`**：**v1 唯一可运行设计器**，Vue 3 + Nuxt UI chrome，依赖 `@jfs/core`。
+   - 预留（v1 不实现）：`packages/designer-react` → 未来 `@jfs/designer-react` 等，仅复用 `@jfs/core` API，不共享 DOM/组件。
+3. v1 **不**单独建 `apps/playground`；设计器包自身可带 demo/dev entry。
+4. JSON Forms 运行时预览（若 v1 需要）优先挂在 `@jfs/designer-vue` 内，依赖官方 `@jsonforms/core` + `@jsonforms/vue`（及选定 renderer set）；不把 React renderer 拉进 v1 依赖图。
+5. 公共配置（eslint/tsconfig/vitest）放在仓库根或 `tooling/`，各包通过 references / extends 复用。
+
+## Consequences
+
+- **正向**：模型与 UI 解耦；Vue 交付不阻塞未来 React；审计时可按包边界拆 PR；命名与 scope 已锁定便于脚手架。
+- **代价**：需提前约定 `@jfs/core` 的纯 TS API（无 Vue ref / React state）；DnD 适配层按框架各写一层。
+- **明确不做**：v1 不发布多框架 UI；不把 Nuxt UI 类型泄漏进 `@jfs/core`；不复用 `json-schema-editor` 仓库。
+
+## Alternatives considered
+
+| 方案 | 为何不选 |
+| --- | --- |
+| 单一 Vue 仓库，日后再拆 | 与「未来多框架包」目标冲突，拆分债务更大 |
+| Nx/Turborepo 重型编排 | pnpm workspaces 足够；若构建变复杂可再升 |
+| 先做 React 包 | v1 宿主为 Vue（见 ADR-0006） |
+| 与 `json-schema-editor` 同仓 | 用户明确否决 |
+
+## Changelog
+
+- 2026-12-10：Accepted；锁定 `json-forms-studio`、`@jfs/core`、`@jfs/designer-vue`、pnpm+TS、`packages/` 布局。
+- 2026-12-10：脚手架按本 ADR 落地；仓库 `docs/adr/` 同步本文件。
