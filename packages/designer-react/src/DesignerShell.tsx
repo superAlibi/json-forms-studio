@@ -1,7 +1,6 @@
 /** @jsxImportSource react */
 import { useMemo, useState, type ComponentType } from "react"
 import {
-  addControl,
   addStep,
   buildAvailablePropertiesSchema,
   buildPropertyTree,
@@ -17,7 +16,6 @@ import {
   schemaHasProperties,
   selectionTypeOf,
   setActiveStep,
-  setJsonSchema,
   setPanelOrientation,
   stepDisplayTitle,
   updateContainer,
@@ -28,7 +26,6 @@ import {
   type DesignerRendererEntry,
   type DesignAreaSlotProps,
   type InspectorSlotProps,
-  type JsonSchema,
   type MessageOverrides,
   type PaletteSlotProps,
   type SelectionPath,
@@ -38,35 +35,14 @@ import { PropertyPalette } from "./PropertyPalette"
 import { PanelCanvas } from "./PanelCanvas"
 import { InspectorPanel } from "./InspectorPanel"
 
-const SAMPLE_SCHEMA: JsonSchema = {
-  type: "object",
-  title: "Person",
-  properties: {
-    name: { type: "string", title: "Full name" },
-    email: { type: "string", title: "Email", format: "email" },
-    age: { type: "integer", title: "Age" },
-    tags: {
-      type: "array",
-      title: "Tags",
-      items: { type: "string" },
-    },
-    comments: {
-      type: "array",
-      title: "Comments",
-      items: {
-        type: "object",
-        properties: {
-          message: { type: "string", title: "Message" },
-          date: { type: "string", title: "Date", format: "date" },
-        },
-      },
-    },
-  },
-  required: ["name"],
-}
-
 export type DesignerShellProps = {
   renderers?: DesignerRendererEntry<ComponentType<any>>[]
+  /**
+   * Optional controlled document. When set with `onDocumentChange`, host owns
+   * sample/import/export in the app shell outside this component.
+   */
+  document?: DesignerDocument
+  onDocumentChange?: (doc: DesignerDocument) => void
   /** Locale code (`en` / `zh` / registered). Exact match; defaults to English. */
   locale?: string
   /** Partial catalog overlay merged on top of the resolved locale. */
@@ -75,11 +51,28 @@ export type DesignerShellProps = {
 
 function DesignerShellInner(props: {
   renderers?: DesignerRendererEntry<ComponentType<any>>[]
+  document?: DesignerDocument
+  onDocumentChange?: (doc: DesignerDocument) => void
 }) {
   const t = useTranslation()
   const renderers = props.renderers ?? []
-  const [doc, setDoc] = useState<DesignerDocument>(() => createEmptyDocument())
+  const controlled = props.document !== undefined
+  const [localDoc, setLocalDoc] = useState<DesignerDocument>(() =>
+    createEmptyDocument(),
+  )
   const [selection, setSelection] = useState<SelectionPath | null>(null)
+
+  const doc = controlled ? (props.document as DesignerDocument) : localDoc
+
+  function applyDoc(next: DesignerDocument, nextSelection?: SelectionPath | null) {
+    if (controlled) props.onDocumentChange?.(next)
+    else setLocalDoc(next)
+    setSelection(
+      nextSelection === undefined
+        ? coerceSelection(next, selection)
+        : nextSelection,
+    )
+  }
 
   const activeStepId = doc.activeStepId ?? doc.steps[0]?.id ?? ""
   const activeStep = doc.steps.find((s) => s.id === activeStepId)
@@ -90,19 +83,6 @@ function DesignerShellInner(props: {
   )
   const hasSchema = schemaHasProperties(doc.jsonSchema)
   const usedScopeCounts = useMemo(() => countScopeUsage(doc), [doc])
-
-  function applyDoc(next: DesignerDocument, nextSelection?: SelectionPath | null) {
-    setDoc(next)
-    setSelection(
-      nextSelection === undefined
-        ? coerceSelection(next, selection)
-        : nextSelection,
-    )
-  }
-
-  function loadSample() {
-    applyDoc(setJsonSchema(doc, SAMPLE_SCHEMA).doc, null)
-  }
 
   function onAddStep() {
     applyDoc(addStep(doc).doc, null)
@@ -178,28 +158,6 @@ function DesignerShellInner(props: {
 
   return (
     <div className="jfs-react-shell" data-testid="react-designer-shell">
-      <header className="jfs-react-shell__header">
-        <div>
-          <p className="jfs-react-shell__meta">@jfs/designer-react</p>
-          <h1 className="jfs-react-shell__title">{t.appTitle}</h1>
-        </div>
-        <div style={{ display: "flex", gap: "0.5rem" }}>
-          <button type="button" className="jfs-react-primary" onClick={loadSample}>
-            {t.sampleSchema}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (!activeStep) return
-              applyDoc(
-                addControl(doc, "#/properties/name", { label: "Full name" }).doc,
-              )
-            }}
-          >
-            {t.addNameControl}
-          </button>
-        </div>
-      </header>
       <div className="jfs-react-shell__body">
         <Palette {...paletteProps} />
         <div className="jfs-react-center">
@@ -237,7 +195,11 @@ function DesignerShellInner(props: {
 export function DesignerShell(props: DesignerShellProps) {
   return (
     <I18nProvider locale={props.locale} messages={props.messages}>
-      <DesignerShellInner renderers={props.renderers} />
+      <DesignerShellInner
+        renderers={props.renderers}
+        document={props.document}
+        onDocumentChange={props.onDocumentChange}
+      />
     </I18nProvider>
   )
 }

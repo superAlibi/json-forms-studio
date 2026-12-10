@@ -88,7 +88,8 @@ const renderers = [
 </script>
 
 <template>
-  <DesignerShell :renderers="renderers" />
+  <!-- App toolbar (sample/import/export) stays outside DesignerShell -->
+  <DesignerShell v-model:document="doc" :renderers="renderers" />
 </template>
 ```
 
@@ -107,7 +108,14 @@ const renderers = [
 ]
 
 export function App() {
-  return <DesignerShell renderers={renderers} />
+  // App toolbar (sample/import/export) stays outside DesignerShell
+  return (
+    <DesignerShell
+      document={doc}
+      onDocumentChange={setDoc}
+      renderers={renderers}
+    />
+  )
 }
 ```
 

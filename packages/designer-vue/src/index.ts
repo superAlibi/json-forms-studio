@@ -1,9 +1,9 @@
 /**
  * @jfs/designer-vue — ui-schema designer chrome (component library).
- * Host apps mount DesignerShell inside UApp + Nuxt UI (see apps/docs demos).
- * Optional `renderers` prop consumes `@jfs/core` `defineRender` entries.
- * Pass `locale` / `messages` on DesignerShell (or `provideTranslation`) for i18n.
- * Does not ship JSON Forms form preview — that belongs to JSON Forms consumers.
+ * DesignerShell is palette / canvas / inspector (+ optional #preview) only —
+ * app toolbars (sample / import / export) belong in the host demo shell.
+ * Optional `renderers` + `v-model:document` for defineRender / controlled docs.
+ * Pass `locale` / `messages` (or `provideTranslation`) for i18n.
  */
 export { default as DesignerShell } from "./components/DesignerShell.vue"
 export { default as PanelCanvas } from "./components/PanelCanvas.vue"

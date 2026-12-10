@@ -1,12 +1,8 @@
 <script setup lang="ts">
 import { markRaw } from "vue"
-import {
-  DesignerShell,
-  defineRender,
-  rankWith,
-  isSlot,
-} from "@jfs/designer-vue"
+import { defineRender, rankWith, isSlot } from "@jfs/designer-vue"
 import type { Component } from "vue"
+import VueDemoHost from "./VueDemoHost.vue"
 import CustomLeftPalette from "./slots/CustomLeftPalette.vue"
 import CustomRightInspector from "./slots/CustomRightInspector.vue"
 
@@ -40,7 +36,7 @@ const renderers =
 <template>
   <UApp>
     <div class="jfs-demo-frame jfs-demo-frame--tall">
-      <DesignerShell :renderers="renderers" />
+      <VueDemoHost :renderers="renderers" />
     </div>
   </UApp>
 </template>

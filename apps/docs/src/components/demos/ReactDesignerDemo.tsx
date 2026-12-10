@@ -1,12 +1,7 @@
 /** @jsxImportSource react */
 import { useMemo } from "react"
-import {
-  DesignerShell,
-  defineRender,
-  rankWith,
-  isSlot,
-} from "@jfs/designer-react"
-import "@jfs/designer-react/styles.css"
+import { defineRender, rankWith, isSlot } from "@jfs/designer-react"
+import ReactDemoHost from "./ReactDemoHost"
 import { CustomLeftPalette } from "./slots/CustomLeftPalette"
 import { CustomRightInspector } from "./slots/CustomRightInspector"
 
@@ -40,7 +35,7 @@ export default function ReactDesignerDemo(props: ReactDesignerDemoProps) {
 
   return (
     <div className="jfs-demo-frame jfs-demo-frame--tall">
-      <DesignerShell renderers={renderers} />
+      <ReactDemoHost renderers={renderers} />
     </div>
   )
 }

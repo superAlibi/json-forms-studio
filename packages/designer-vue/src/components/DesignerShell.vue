@@ -13,17 +13,13 @@ import {
   DEFAULT_PALETTE_DND_GUIDE,
   dispatchRenderer,
   evaluateScopePlacement,
-  exportJsonFormsBundle,
   isStepEmpty,
-  parseDocument,
   removeNode,
   removeStep,
   resolveMessages,
   schemaHasProperties,
   selectionTypeOf,
-  serializeDocument,
   setActiveStep,
-  setJsonSchema,
   setPanelOrientation,
   stepDisplayTitle,
   updateContainer,
@@ -35,7 +31,6 @@ import {
   type DesignerRendererEntry,
   type DragPayload,
   type DropTarget,
-  type JsonSchema,
   type MessageOverrides,
   type ScopePolicy,
   type SelectionPath,
@@ -53,6 +48,11 @@ const props = withDefaults(
     /** Optional defineRender entries; higher rank overrides default Nuxt UI panes. */
     renderers?: DesignerRendererEntry<Component>[]
     /**
+     * Optional controlled document. When set, host owns schema import/export /
+     * sample loading in the app shell — this component stays palette/canvas/inspector.
+     */
+    document?: DesignerDocument
+    /**
      * Locale code (`en` / `zh` / registered). Exact match; defaults to English.
      * See docs/specs/i18n.md — patterned after json-schema-editor.
      */
@@ -63,56 +63,30 @@ const props = withDefaults(
   { renderers: () => [] },
 )
 
+const emit = defineEmits<{
+  "update:document": [DesignerDocument]
+}>()
+
 const t = provideTranslation(() =>
   resolveMessages({ locale: props.locale, messages: props.messages }),
 )
 
 const toast = useToast()
 
-const SAMPLE_SCHEMA: JsonSchema = {
-  type: "object",
-  title: "Person",
-  properties: {
-    name: { type: "string", title: "Full name" },
-    email: { type: "string", title: "Email", format: "email" },
-    age: { type: "integer", title: "Age" },
-    address: {
-      type: "object",
-      title: "Address",
-      properties: {
-        street: { type: "string", title: "Street" },
-        city: { type: "string", title: "City" },
-      },
-    },
-    tags: {
-      type: "array",
-      title: "Tags",
-      items: { type: "string" },
-    },
-    comments: {
-      type: "array",
-      title: "Comments",
-      items: {
-        type: "object",
-        properties: {
-          message: { type: "string", title: "Message" },
-          date: { type: "string", title: "Date", format: "date" },
-        },
-      },
-    },
-  },
-  required: ["name"],
-}
-
-const doc = ref<DesignerDocument>(createEmptyDocument())
+const localDoc = ref<DesignerDocument>(createEmptyDocument())
 const selection = ref<SelectionPath | null>(null)
-
-const importOpen = ref(false)
-const exportOpen = ref(false)
 const stepEditOpen = ref(false)
-const importMode = ref<"schema" | "document">("schema")
-const importText = ref("")
-const exportIncludeCategorization = ref(false)
+
+const isControlled = computed(() => props.document !== undefined)
+
+const doc = computed({
+  get: (): DesignerDocument =>
+    isControlled.value ? (props.document as DesignerDocument) : localDoc.value,
+  set: (next: DesignerDocument) => {
+    if (isControlled.value) emit("update:document", next)
+    else localDoc.value = next
+  },
+})
 
 const tabs = computed(() =>
   doc.value.steps.map((step) => ({
@@ -329,8 +303,6 @@ function onRemoveNode(path: string) {
     applyResult(result)
     return
   }
-  // Clearing selection lets coerceSelection run after doc update; used-scope
-  // badges recompute from countScopeUsage(doc) automatically.
   applyResult(result, {
     selectPath: null,
     success: "Removed from panel",
@@ -383,142 +355,18 @@ function onUpdateContainer(path: string, patch: ContainerPatch) {
 function onSetOrientation(value: "VerticalLayout" | "HorizontalLayout") {
   applyResult(setPanelOrientation(doc.value, value), { selectPath: "panel" })
 }
-
-function openImport(mode: "schema" | "document") {
-  importMode.value = mode
-  importText.value =
-    mode === "schema"
-      ? JSON.stringify(SAMPLE_SCHEMA, null, 2)
-      : serializeDocument(doc.value)
-  importOpen.value = true
-}
-
-function loadSampleSchema() {
-  applyResult(
-    setJsonSchema(
-      doc.value,
-      JSON.parse(JSON.stringify(SAMPLE_SCHEMA)) as JsonSchema,
-    ),
-    { success: "Sample schema loaded" },
-  )
-}
-
-function applyImport() {
-  if (importMode.value === "schema") {
-    try {
-      const schema = JSON.parse(importText.value) as JsonSchema
-      if (!schema || typeof schema !== "object") throw new Error("not object")
-      applyResult(setJsonSchema(doc.value, schema), {
-        success: "Schema imported",
-      })
-      importOpen.value = false
-    } catch {
-      toast.add({
-        title: "Invalid schema JSON",
-        color: "error",
-      })
-    }
-    return
-  }
-
-  const parsed = parseDocument(importText.value)
-  if (!parsed.doc) {
-    toast.add({
-      title: "Import failed",
-      description: parsed.issues[0]?.message ?? "Invalid document",
-      color: "error",
-    })
-    return
-  }
-  doc.value = parsed.doc
-  selection.value = null
-  if (parsed.issues.some((i) => i.code === "SCOPE_DANGLING")) {
-    toast.add({
-      title: "Imported with warnings",
-      description: "Some scopes do not match the schema.",
-      color: "warning",
-    })
-  } else {
-    toast.add({ title: "Document imported", color: "success" })
-  }
-  importOpen.value = false
-}
-
-function downloadText(filename: string, text: string) {
-  const blob = new Blob([text], { type: "application/json" })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement("a")
-  a.href = url
-  a.download = filename
-  a.click()
-  URL.revokeObjectURL(url)
-}
-
-function exportDesignerDocument() {
-  downloadText("designer-document.json", serializeDocument(doc.value))
-  toast.add({ title: "DesignerDocument exported", color: "success" })
-  exportOpen.value = false
-}
-
-function exportFormsBundle() {
-  const bundle = exportJsonFormsBundle(doc.value, {
-    asCategorization: exportIncludeCategorization.value,
-  })
-  downloadText("jsonforms-bundle.json", JSON.stringify(bundle, null, 2))
-  toast.add({ title: t.value.toastBundleExported, color: "success" })
-  exportOpen.value = false
-}
 </script>
 
 <template>
-  <div class="min-h-screen bg-default text-default flex flex-col">
-    <!--
-      Optional #preview slot: host apps (e.g. playground) may render JSON Forms
-      preview here. This package does not ship preview UI or JSON Forms renderers.
-    -->
-    <header
-      class="flex items-center justify-between gap-4 border-b border-default px-4 py-3 shrink-0"
-    >
-      <div>
-        <p class="text-xs uppercase tracking-wide text-muted">
-          @jfs/designer-vue
-        </p>
-        <h1 class="text-lg font-semibold">{{ t.appTitle }}</h1>
-      </div>
-      <div class="flex flex-wrap items-center justify-end gap-2">
-        <UBadge color="primary" variant="subtle">v1</UBadge>
-        <UButton
-          color="neutral"
-          variant="outline"
-          size="sm"
-          @click="loadSampleSchema"
-        >
-          {{ t.sampleSchema }}
-        </UButton>
-        <UButton
-          color="neutral"
-          variant="outline"
-          size="sm"
-          @click="openImport('schema')"
-        >
-          {{ t.importSchema }}
-        </UButton>
-        <UButton
-          color="neutral"
-          variant="outline"
-          size="sm"
-          @click="openImport('document')"
-        >
-          {{ t.importDocument }}
-        </UButton>
-        <UButton color="primary" size="sm" @click="exportOpen = true">
-          {{ t.export }}
-        </UButton>
-      </div>
-    </header>
-
-    <!-- Desktop: left palette | center canvas | right inspector -->
-    <div class="flex flex-1 min-h-0 flex-col lg:flex-row min-h-0">
+  <!--
+    Designer chrome only: palette | steps+canvas | inspector (+ optional #preview).
+    App toolbar (sample / import / export) belongs in the host demo shell.
+  -->
+  <div
+    class="jfs-designer-shell h-full min-h-0 bg-default text-default flex flex-col"
+    data-testid="vue-designer-shell"
+  >
+    <div class="flex flex-1 min-h-0 flex-col lg:flex-row">
       <component
         :is="paletteRenderer"
         v-if="paletteRenderer"
@@ -666,73 +514,6 @@ function exportFormsBundle() {
       :step="activeStep"
       @save="onSaveStepMeta"
     />
-
-    <UModal v-model:open="importOpen">
-      <template #content>
-        <div class="p-4 space-y-3 w-[min(36rem,90vw)]">
-          <h3 class="text-base font-semibold">
-            {{
-              importMode === "schema"
-                ? t.importSchemaTitle
-                : t.importDocumentTitle
-            }}
-          </h3>
-          <p class="text-sm text-muted">
-            {{ t.importHint }}
-          </p>
-          <textarea
-            v-model="importText"
-            class="w-full h-64 rounded-md border border-default bg-default p-2 font-mono text-xs"
-            spellcheck="false"
-          />
-          <div class="flex justify-end gap-2">
-            <UButton
-              color="neutral"
-              variant="ghost"
-              @click="importOpen = false"
-            >
-              {{ t.cancel }}
-            </UButton>
-            <UButton color="primary" @click="applyImport">{{
-              t.importAction
-            }}</UButton>
-          </div>
-        </div>
-      </template>
-    </UModal>
-
-    <UModal v-model:open="exportOpen">
-      <template #content>
-        <div class="p-4 space-y-4 w-[min(28rem,90vw)]">
-          <h3 class="text-base font-semibold">{{ t.exportTitle }}</h3>
-          <UCheckbox
-            v-model="exportIncludeCategorization"
-            :label="t.exportIncludeCategorization"
-          />
-          <div class="flex flex-col gap-2">
-            <UButton block color="primary" @click="exportDesignerDocument">
-              {{ t.downloadDesignerDocument }}
-            </UButton>
-            <UButton
-              block
-              color="neutral"
-              variant="outline"
-              @click="exportFormsBundle"
-            >
-              {{ t.downloadJsonFormsBundle }}
-            </UButton>
-            <UButton
-              block
-              color="neutral"
-              variant="ghost"
-              @click="exportOpen = false"
-            >
-              {{ t.close }}
-            </UButton>
-          </div>
-        </div>
-      </template>
-    </UModal>
 
     <aside
       v-if="$slots.preview"

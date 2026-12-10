@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { DesignerShell } from "@jfs/designer-vue"
+import VueDemoHost from "./VueDemoHost.vue"
 import MultiFrameworkFormPreview from "../preview/MultiFrameworkFormPreview.vue"
 </script>
 
 <template>
   <UApp>
     <div class="jfs-demo-frame jfs-demo-frame--tall">
-      <DesignerShell>
+      <VueDemoHost>
         <template #preview="{ doc, panel, stepLabel }">
           <div class="jfs-preview-island__pane" data-testid="vue-island-preview">
             <p class="jfs-preview-island__note">
@@ -20,7 +20,7 @@ import MultiFrameworkFormPreview from "../preview/MultiFrameworkFormPreview.vue"
             />
           </div>
         </template>
-      </DesignerShell>
+      </VueDemoHost>
     </div>
   </UApp>
 </template>

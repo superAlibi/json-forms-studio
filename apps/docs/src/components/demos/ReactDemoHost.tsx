@@ -1,0 +1,328 @@
+/** @jsxImportSource react */
+import { useState, type ComponentType, type ReactNode } from "react"
+import {
+  addControl,
+  createEmptyDocument,
+  exportJsonFormsBundle,
+  parseDocument,
+  serializeDocument,
+  setJsonSchema,
+  type DesignerDocument,
+  type DesignerRendererEntry,
+  type JsonSchema,
+} from "@jfs/core"
+import { DesignerShell } from "@jfs/designer-react"
+import "@jfs/designer-react/styles.css"
+import { cloneSampleSchema, DEMO_SAMPLE_SCHEMA } from "./sampleSchema"
+
+export type ReactDemoHostProps = {
+  renderers?: DesignerRendererEntry<ComponentType<any>>[]
+  /** Optional footer region (e.g. nested Preview consumer). */
+  footer?: ReactNode
+}
+
+function downloadText(filename: string, text: string) {
+  const blob = new Blob([text], { type: "application/json" })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement("a")
+  a.href = url
+  a.download = filename
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+export default function ReactDemoHost(props: ReactDemoHostProps) {
+  const [doc, setDoc] = useState<DesignerDocument>(() => createEmptyDocument())
+  const [importOpen, setImportOpen] = useState(false)
+  const [exportOpen, setExportOpen] = useState(false)
+  const [importMode, setImportMode] = useState<"schema" | "document">("schema")
+  const [importText, setImportText] = useState("")
+  const [includeCategorization, setIncludeCategorization] = useState(false)
+  const [status, setStatus] = useState<string | null>(null)
+
+  function flash(message: string) {
+    setStatus(message)
+    window.setTimeout(() => setStatus(null), 2200)
+  }
+
+  function loadSample() {
+    setDoc(setJsonSchema(doc, cloneSampleSchema()).doc)
+    flash("Sample schema loaded")
+  }
+
+  function openImport(mode: "schema" | "document") {
+    setImportMode(mode)
+    setImportText(
+      mode === "schema"
+        ? JSON.stringify(DEMO_SAMPLE_SCHEMA, null, 2)
+        : serializeDocument(doc),
+    )
+    setImportOpen(true)
+  }
+
+  function applyImport() {
+    if (importMode === "schema") {
+      try {
+        const schema = JSON.parse(importText) as JsonSchema
+        if (!schema || typeof schema !== "object") throw new Error("bad")
+        setDoc(setJsonSchema(doc, schema).doc)
+        setImportOpen(false)
+        flash("Schema imported")
+      } catch {
+        flash("Invalid schema JSON")
+      }
+      return
+    }
+    const parsed = parseDocument(importText)
+    if (!parsed.doc) {
+      flash(parsed.issues[0]?.message ?? "Import failed")
+      return
+    }
+    setDoc(parsed.doc)
+    setImportOpen(false)
+    flash("Document imported")
+  }
+
+  function exportDocument() {
+    downloadText("designer-document.json", serializeDocument(doc))
+    setExportOpen(false)
+    flash("DesignerDocument exported")
+  }
+
+  function exportBundle() {
+    const bundle = exportJsonFormsBundle(doc, {
+      asCategorization: includeCategorization,
+    })
+    downloadText("jsonforms-bundle.json", JSON.stringify(bundle, null, 2))
+    setExportOpen(false)
+    flash("JSON Forms bundle exported")
+  }
+
+  function addNameControl() {
+    setDoc(addControl(doc, "#/properties/name", { label: "Full name" }).doc)
+  }
+
+  return (
+    <div className="jfs-demo-host" data-testid="react-demo-host">
+      <header className="jfs-demo-host__toolbar" data-testid="demo-app-toolbar">
+        <div>
+          <p className="jfs-demo-host__meta">Demo app shell</p>
+          <p className="jfs-demo-host__title">@jfs/designer-react</p>
+        </div>
+        <div className="jfs-demo-host__actions">
+          <span className="jfs-demo-host__badge">v1</span>
+          <button type="button" onClick={loadSample}>
+            Sample schema
+          </button>
+          <button type="button" onClick={() => openImport("schema")}>
+            Import schema
+          </button>
+          <button type="button" onClick={() => openImport("document")}>
+            Import document
+          </button>
+          <button type="button" onClick={addNameControl}>
+            Add name control
+          </button>
+          <button
+            type="button"
+            className="jfs-demo-host__primary"
+            onClick={() => setExportOpen(true)}
+          >
+            Export
+          </button>
+        </div>
+      </header>
+
+      {status ? <p className="jfs-demo-host__status">{status}</p> : null}
+
+      <div className="jfs-demo-host__body">
+        <DesignerShell
+          document={doc}
+          onDocumentChange={setDoc}
+          renderers={props.renderers}
+        />
+      </div>
+
+      {props.footer}
+
+      {importOpen ? (
+        <div className="jfs-demo-host__modal" role="dialog">
+          <div className="jfs-demo-host__modal-card">
+            <h3>
+              {importMode === "schema"
+                ? "Import json-schema"
+                : "Import DesignerDocument"}
+            </h3>
+            <textarea
+              value={importText}
+              onChange={(e) => setImportText(e.target.value)}
+              spellCheck={false}
+            />
+            <div className="jfs-demo-host__modal-actions">
+              <button type="button" onClick={() => setImportOpen(false)}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="jfs-demo-host__primary"
+                onClick={applyImport}
+              >
+                Import
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {exportOpen ? (
+        <div className="jfs-demo-host__modal" role="dialog">
+          <div className="jfs-demo-host__modal-card">
+            <h3>Export</h3>
+            <label>
+              <input
+                type="checkbox"
+                checked={includeCategorization}
+                onChange={(e) => setIncludeCategorization(e.target.checked)}
+              />{" "}
+              Include Categorization mapping in Forms bundle
+            </label>
+            <div className="jfs-demo-host__modal-actions">
+              <button
+                type="button"
+                className="jfs-demo-host__primary"
+                onClick={exportDocument}
+              >
+                Download DesignerDocument
+              </button>
+              <button type="button" onClick={exportBundle}>
+                Download JSON Forms bundle
+              </button>
+              <button type="button" onClick={() => setExportOpen(false)}>
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      <style>{`
+        .jfs-demo-host {
+          display: flex;
+          flex-direction: column;
+          height: 100%;
+          min-height: 0;
+          background: #fff;
+          color: #18181b;
+          font-family: ui-sans-serif, system-ui, sans-serif;
+        }
+        .jfs-demo-host__toolbar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+          flex-wrap: wrap;
+          padding: 0.65rem 1rem;
+          border-bottom: 1px solid #e4e4e7;
+          flex-shrink: 0;
+        }
+        .jfs-demo-host__meta {
+          margin: 0;
+          font-size: 0.7rem;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+          color: #71717a;
+        }
+        .jfs-demo-host__title {
+          margin: 0.1rem 0 0;
+          font-size: 0.95rem;
+          font-weight: 600;
+        }
+        .jfs-demo-host__actions {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.45rem;
+          align-items: center;
+        }
+        .jfs-demo-host__actions button {
+          border: 1px solid #d4d4d8;
+          background: #fff;
+          border-radius: 0.375rem;
+          padding: 0.3rem 0.6rem;
+          font-size: 0.8125rem;
+          cursor: pointer;
+        }
+        .jfs-demo-host__primary {
+          background: #2563eb !important;
+          border-color: #2563eb !important;
+          color: #fff !important;
+        }
+        .jfs-demo-host__badge {
+          font-size: 0.75rem;
+          padding: 0.15rem 0.45rem;
+          border-radius: 999px;
+          background: #dbeafe;
+          color: #1d4ed8;
+        }
+        .jfs-demo-host__status {
+          margin: 0;
+          padding: 0.35rem 1rem;
+          font-size: 0.8125rem;
+          background: #ecfdf5;
+          color: #047857;
+          border-bottom: 1px solid #a7f3d0;
+        }
+        .jfs-demo-host__body {
+          flex: 1;
+          min-height: 0;
+          display: flex;
+          flex-direction: column;
+        }
+        .jfs-demo-host__body > * {
+          flex: 1;
+          min-height: 0;
+        }
+        .jfs-demo-host__modal {
+          position: fixed;
+          inset: 0;
+          background: rgba(24, 24, 27, 0.35);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 40;
+          padding: 1rem;
+        }
+        .jfs-demo-host__modal-card {
+          width: min(36rem, 100%);
+          background: #fff;
+          border-radius: 0.5rem;
+          padding: 1rem;
+          display: flex;
+          flex-direction: column;
+          gap: 0.75rem;
+        }
+        .jfs-demo-host__modal-card textarea {
+          width: 100%;
+          min-height: 14rem;
+          font-family: ui-monospace, monospace;
+          font-size: 0.75rem;
+          border: 1px solid #d4d4d8;
+          border-radius: 0.375rem;
+          padding: 0.5rem;
+        }
+        .jfs-demo-host__modal-actions {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.5rem;
+          justify-content: flex-end;
+        }
+        .jfs-demo-host__modal-actions button {
+          border: 1px solid #d4d4d8;
+          background: #fff;
+          border-radius: 0.375rem;
+          padding: 0.35rem 0.7rem;
+          cursor: pointer;
+        }
+      `}</style>
+    </div>
+  )
+}

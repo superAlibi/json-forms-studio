@@ -10,7 +10,7 @@
 
 ## Decision
 
-1. **v1 唯一设计器 chrome 实现：Vue 3 组件库**（包 `@jfs/designer-vue`，导出 `DesignerShell` 等；**不是**带 `App.vue` 的可运行应用）。  
+1. **v1 唯一设计器 chrome 实现：Vue 3 组件库**（包 `@jfs/designer-vue`，导出 `DesignerShell` 等；**不是**带 `App.vue` 的可运行应用）。`DesignerShell` 只含 palette / canvas / inspector（及可选 `#preview`）；Sample/Import/Export 等应用工具栏在 docs demo shell。  
    可运行 SPA 为 `apps/playground`。React / 其他框架设计器宿主仅预留。
 2. **设计器 chrome / 基础组件：Nuxt UI（`@nuxt/ui`）**  
    用于 Tabs、按钮、树/列表、空状态、Toast/弹层等 chrome。
