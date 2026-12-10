@@ -1,0 +1,39 @@
+import { createId } from "./ids.js"
+import type { DesignerDocument, PanelNode, Step } from "./types.js"
+
+export function createEmptyPanel(
+  orientation: PanelNode["type"] = "VerticalLayout",
+): PanelNode {
+  return {
+    type: orientation,
+    elements: [],
+  }
+}
+
+export function createStep(label = "Step 1"): Step {
+  return {
+    id: createId("step"),
+    label,
+    panel: createEmptyPanel(),
+  }
+}
+
+/** Boot a v1 DesignerDocument with one default step (Spec §4.4). */
+export function createEmptyDocument(
+  jsonSchema: DesignerDocument["jsonSchema"] = {},
+): DesignerDocument {
+  const step = createStep("Step 1")
+  return {
+    version: 1,
+    jsonSchema,
+    steps: [step],
+    activeStepId: step.id,
+  }
+}
+
+export function getActiveStep(doc: DesignerDocument): Step | undefined {
+  if (doc.activeStepId) {
+    return doc.steps.find((s) => s.id === doc.activeStepId)
+  }
+  return doc.steps[0]
+}

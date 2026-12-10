@@ -1,0 +1,163 @@
+# Spec：JSON Forms UI Schema Designer（v1）
+
+> 状态：**Accepted for v1 scaffolding**（2026-12-10）  
+> 仓库：`json-forms-studio` · scope：`@jfs` · 包：`@jfs/core`、`@jfs/designer-vue`  
+> 宿主：**Vue 3 + Nuxt UI**（默认 Vite + Vue SPA）  
+> 相关：[`project-context.md`](../project-context.md)、ADR-0001〜0006（均为 **Accepted**）
+
+## 1. 概述
+
+本产品是面向 [JSON Forms](https://jsonforms.io/) 的 **ui-schema 可视化设计器**：在既有 **json-schema** 上，通过多步骤 Tabs + 拖拽，编辑每个步骤独立的 ui-schema（panel）。
+
+v1 交付物是 monorepo **`json-forms-studio`** 中的 **`@jfs/designer-vue`**（Nuxt UI chrome）+ 框架无关的 **`@jfs/core`**；不包含 React 设计器实现。勿与 `json-schema-editor` 混淆。
+
+## 2. Personas 与主流程
+
+### 2.1 Personas
+
+| Persona | 诉求 |
+| --- | --- |
+| 表单设计者 | 快速把 schema 字段摆进多步骤布局，导出可给 JSON Forms 使用的 ui-schema |
+| 前端集成者 | 在 Vue 应用中嵌入或运行 `@jfs/designer-vue`，拿到稳定 JSON 文档 |
+| 后续框架维护者 | 复用 `@jfs/core`，另写 `@jfs/designer-react` 等（v1 之后） |
+
+### 2.2 主流程（Happy path）
+
+1. 加载或粘贴 **json-schema**。
+2. 使用 Tabs 创建多个步骤并命名。
+3. 在右侧调色板将 **容器** 与 **属性** 拖入当前步骤 panel。
+4. 调整根方向（默认 vertical）、单层分组、控件顺序与标签。
+5. 导出 `DesignerDocument` 和/或 JSON Forms `{ schema, uischema }`。
+
+### 2.3 次要流程
+
+- 删除步骤（非空需确认）；步骤重排可为后续增强。
+- 移除 panel 内节点；校验悬空 scope。
+- 空 schema / 空步骤的引导态。
+
+## 3. UI 结构
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│  App chrome（Nuxt UI）：标题 / 导入导出 / schema 状态          │
+├──────────────────────────────────────┬───────────────────────┤
+│  Steps：Tabs（+ 新增）                 │                       │
+├──────────────────────────────────────┤  Palette              │
+│                                      │  ├─ Containers        │
+│  Active Step Panel（DnD 编辑面）      │  └─ Properties tree   │
+│  - root layout (V/H, default V)      │                       │
+│  - optional one-level containers     │                       │
+│  - controls                          │                       │
+└──────────────────────────────────────┴───────────────────────┘
+```
+
+- **Tabs 下方**：当前步骤的拖拽编辑表面。
+- **右侧**：json-schema 属性调色板/树；**容器控件位于调色板顶部**。
+
+## 4. 交互细节
+
+### 4.1 Steps（Tabs）
+
+- 新 Tab = 新 Step = 新独立 panel / ui-schema。
+- 关闭 Tab = 删除该 Step（panel 非空时需确认）。
+- **Tags**：文档备选；**v1 不实现**。
+- 启动时 **1 个默认 Step**。
+- 实现组件：Nuxt UI `Tabs`（或等价）。
+
+### 4.2 Panel
+
+- Panel 即根设计表面。
+- 方向：`horizontal` | `vertical`；**默认 `vertical`**；有子节点后仍可切换。
+- 子节点：Control 或至多一层 Container（内仅 Control）；`Group` 与 Layout 同级占用该层。
+
+### 4.3 Palette 与 DnD
+
+| 拖拽源 | 可放置目标 | 结果 |
+| --- | --- | --- |
+| Container | Panel 根子槽 | 新增一层容器；若目标已在容器内 → 拒绝 |
+| Property leaf | Panel 根或一层容器内 | `Control` + `scope`（允许重复 scope） |
+| 已有节点 | 同级重排 / 合法父级间移动 | `moveNode`；违反嵌套则拒绝 |
+
+object/array 中间节点不可拖。
+
+### 4.4 空状态
+
+- 无 json-schema：Properties 区提示导入；Containers 仍可用。
+- 步骤 panel 无子节点：显示「从右侧拖入容器或字段」。
+- 启动即有默认 Step。
+
+### 4.5 嵌套约束（不可放宽于 v1）
+
+除 panel 根外，**最多一层** grouping container。目的：避免难管的深层表单；复杂结构用多步骤拆分。
+
+## 5. 数据模型
+
+见 [ADR-0005](../adr/0005-designer-document-serialization.md)。摘要：
+
+- `DesignerDocument.version = 1`（实现于 `@jfs/core`）
+- `jsonSchema`（v1 默认内联）+ `steps[]`（`id`, `label`, `panel`）
+- `panel` → JSON Forms layout/control 子集
+- 属性通过 `scope`（JSON Pointer）绑定
+- 非法嵌套文档：load 时拒绝；Categorization 导出可选
+
+### 5.1 与 JSON Forms 的对应
+
+| 设计器概念 | JSON Forms ui-schema |
+| --- | --- |
+| Panel 根 vertical/horizontal | `VerticalLayout` / `HorizontalLayout` |
+| 单层分组 | `Group` 或嵌套一层 Layout |
+| 字段 | `Control` + `scope` |
+| 多步骤（导出选项） | 多个 uischema，或 `Categorization`/`Category` |
+
+## 6. 技术约束（v1）
+
+| 项 | 要求 |
+| --- | --- |
+| 仓库 | `json-forms-studio`（非 `json-schema-editor`） |
+| Monorepo | pnpm + TypeScript；`@jfs/core` + `@jfs/designer-vue`（ADR-0001） |
+| UI | Vue 3；chrome = Nuxt UI（ADR-0006） |
+| App 壳 | **Vite + Vue SPA** + `@nuxt/ui`；Nuxt app 可选非默认 |
+| JSON Forms | `@jsonforms/core` + `@jsonforms/vue`（预览若需要） |
+| 测试 | `@jfs/core` 单测覆盖嵌套校验与序列化；Vue 包做关键交互测 |
+
+### 6.1 Nuxt UI 依赖含义（实现注意）
+
+- 设计器 **不必须** 是 Nuxt 应用；默认 Vite Vue 宿主即可使用 Nuxt UI。
+- 需配置 Tailwind 与 `UApp`；注意 auto-import 与 typecheck 顺序。
+- 无路由场景使用 `router: false`。
+- `@jfs/core` 保持 framework-agnostic，零 Nuxt UI 依赖。
+
+## 7. 非目标（v1 Out of scope）
+
+- React / Angular 设计器包的实现与发布。
+- 完整 json-schema 可视化编辑（增删改字段类型等）。
+- 任意深度 layout 嵌套编辑。
+- 规则引擎（JSON Forms `rule`）可视化编辑。
+- 协作/实时多人编辑、云端保存后端。
+- Tags 步骤 chrome；独立 `apps/playground`。
+
+## 8. v1 验收标准
+
+1. **步骤**：可新增/切换/删除 Tabs；每步 panel 内容互不影响。
+2. **Panel**：默认垂直布局；可切换水平/垂直。
+3. **嵌套**：只能加一层容器；试图再嵌套容器时被拒绝并有提示。
+4. **Palette**：顶部 containers + 下方 schema 属性树；叶子可拖入生成 Control。
+5. **绑定**：Control 带正确 `scope`；导出 JSON 可被 JSON Forms（Vue）消费或通过文档化映射消费。
+6. **持久化**：可导出/再导入 `DesignerDocument` 且往返一致（在合法文档前提下）。
+7. **技术**：`@jfs/designer-vue`（Vue + Nuxt UI）+ `@jfs/core`；`json-forms-studio` 为 pnpm+TS monorepo。
+8. **文档**：ADR/Spec 与实现无未记录的重大偏离。
+
+## 9. 已锁定决策（原开放点）
+
+| 点 | v1 决定 |
+| --- | --- |
+| Tabs vs Tags | Tabs only；Tags 不实现 |
+| 重复 `scope` | 允许 |
+| Categorization 导出 | 可选，不阻塞 |
+| App 壳 | Vite + Vue SPA |
+| 包布局 / 命名 | `packages/core` → `@jfs/core`；`packages/designer-vue` → `@jfs/designer-vue` |
+| 仓库名 | `json-forms-studio`（非 `json-schema-editor`） |
+
+### Changelog
+
+- 2026-12-10：命名与全部 v1 默认标为 Accepted；可进入脚手架。
