@@ -32,7 +32,7 @@ function onContainerDragStart(
 
 <template>
   <aside
-    class="w-80 shrink-0 flex flex-col gap-5 p-4 overflow-y-auto border-l border-default"
+    class="w-72 shrink-0 flex flex-col gap-5 p-4 overflow-y-auto border-r border-default"
     data-testid="palette-panel"
   >
     <div>

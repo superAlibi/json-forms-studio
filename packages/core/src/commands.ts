@@ -4,6 +4,7 @@ import { isContainerNode, isControlNode, validatePanelNesting } from "./nesting.
 import { canDrop } from "./placement.js"
 import {
   getActivePanel,
+  getNodeAtPath,
   insertAtRoot,
   insertIntoContainer,
   removeAtPath,
@@ -11,7 +12,9 @@ import {
 } from "./paths.js"
 import type {
   ContainerNode,
+  ContainerPatch,
   ControlNode,
+  ControlPatch,
   DesignerDocument,
   DesignerIssue,
   DragPayload,
@@ -24,8 +27,14 @@ export type CommandResult = {
   issues: DesignerIssue[]
 }
 
+/**
+ * Deep-clone a DesignerDocument.
+ * Prefer JSON round-trip over structuredClone: Vue reactive proxies (and some
+ * host objects) throw in structuredClone, which broke addStep / applyDrop in
+ * the designer UI.
+ */
 function cloneDoc(doc: DesignerDocument): DesignerDocument {
-  return structuredClone(doc)
+  return JSON.parse(JSON.stringify(doc)) as DesignerDocument
 }
 
 export function setActiveStep(
@@ -413,4 +422,98 @@ export function applyDrop(
   }
 
   return { doc: next, issues: validatePanelNesting(panel) }
+}
+
+/** Patch a Control at path (label / description / options). */
+export function updateControl(
+  doc: DesignerDocument,
+  path: string,
+  patch: ControlPatch,
+): CommandResult {
+  const next = cloneDoc(doc)
+  const panel = getActivePanel(next)
+  if (!panel) {
+    return { doc, issues: [{ code: "NO_ACTIVE_STEP", message: "No active step." }] }
+  }
+  const node = getNodeAtPath(panel, path)
+  if (!node || !isControlNode(node)) {
+    return {
+      doc,
+      issues: [
+        {
+          code: "NODE_NOT_FOUND",
+          message: `No Control at path "${path}".`,
+        },
+      ],
+    }
+  }
+
+  if ("label" in patch) {
+    if (patch.label === null) delete node.label
+    else if (patch.label !== undefined) node.label = patch.label
+  }
+  if ("description" in patch) {
+    if (patch.description === null || patch.description === "") {
+      delete node.description
+    } else if (patch.description !== undefined) {
+      node.description = patch.description
+    }
+  }
+  if ("options" in patch) {
+    if (patch.options === null) {
+      delete node.options
+    } else if (patch.options !== undefined) {
+      node.options = { ...(node.options ?? {}), ...patch.options }
+      // Drop undefined keys
+      for (const [k, v] of Object.entries(node.options)) {
+        if (v === undefined) delete node.options[k]
+      }
+      if (Object.keys(node.options).length === 0) delete node.options
+    }
+  }
+
+  return { doc: next, issues: [] }
+}
+
+/** Patch a container at path (type / label). */
+export function updateContainer(
+  doc: DesignerDocument,
+  path: string,
+  patch: ContainerPatch,
+): CommandResult {
+  const next = cloneDoc(doc)
+  const panel = getActivePanel(next)
+  if (!panel) {
+    return { doc, issues: [{ code: "NO_ACTIVE_STEP", message: "No active step." }] }
+  }
+  const parsed = parsePath(path)
+  if (!parsed || parsed.kind !== "root") {
+    return {
+      doc,
+      issues: [
+        {
+          code: "INVALID_PATH",
+          message: "Containers can only be selected at panel root paths.",
+        },
+      ],
+    }
+  }
+  const node = getNodeAtPath(panel, path)
+  if (!node || !isContainerNode(node)) {
+    return {
+      doc,
+      issues: [
+        {
+          code: "NODE_NOT_FOUND",
+          message: `No container at path "${path}".`,
+        },
+      ],
+    }
+  }
+  if (patch.type) node.type = patch.type
+  if ("label" in patch) {
+    if (patch.label === null || patch.label === "") delete node.label
+    else if (patch.label !== undefined) node.label = patch.label
+  }
+  return { doc: next, issues: [] }
 }

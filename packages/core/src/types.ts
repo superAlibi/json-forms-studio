@@ -7,10 +7,20 @@ export type JsonSchema = Record<string, unknown>
 
 export type LayoutOrientation = "VerticalLayout" | "HorizontalLayout"
 
+/** Common JSON Forms Control `options` used by the inspector (extensible). */
+export type ControlOptions = {
+  readonly?: boolean
+  hide?: boolean
+  showUnfocusedDescription?: boolean
+  [key: string]: unknown
+}
+
 export type ControlNode = {
   type: "Control"
   scope: string
   label?: string | boolean
+  description?: string
+  options?: ControlOptions
 }
 
 export type ContainerNode = {
@@ -37,6 +47,12 @@ export type DesignerDocument = {
   steps: Step[]
   activeStepId?: string
 }
+
+/**
+ * Transient UI selection — not part of DesignerDocument serialization.
+ * Path format: `root/{i}` or `root/{i}/elements/{j}` or `panel` (root layout).
+ */
+export type SelectionPath = string
 
 export type DesignerIssue = {
   code: string
@@ -74,4 +90,15 @@ export type SchemaPropertyNode = {
   /** Only leaves are draggable (ADR-0004). */
   leaf: boolean
   children?: SchemaPropertyNode[]
+}
+
+export type ControlPatch = {
+  label?: string | boolean | null
+  description?: string | null
+  options?: ControlOptions | null
+}
+
+export type ContainerPatch = {
+  type?: ContainerNode["type"]
+  label?: string | null
 }

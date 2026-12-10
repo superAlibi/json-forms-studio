@@ -1,0 +1,182 @@
+<script setup lang="ts">
+import { computed } from "vue"
+import {
+  resolveSelection,
+  selectionLabel,
+  type ContainerPatch,
+  type ControlPatch,
+  type DesignerDocument,
+  type SelectionPath,
+} from "@jfs/core"
+
+const props = defineProps<{
+  doc: DesignerDocument
+  selection: SelectionPath | null
+}>()
+
+const emit = defineEmits<{
+  selectPanel: []
+  updateControl: [path: string, patch: ControlPatch]
+  updateContainer: [path: string, patch: ContainerPatch]
+  setOrientation: [orientation: "VerticalLayout" | "HorizontalLayout"]
+}>()
+
+const target = computed(() => resolveSelection(props.doc, props.selection))
+
+const controlLabel = computed({
+  get: () => {
+    if (target.value?.kind !== "control") return ""
+    const label = target.value.node.label
+    if (label === false) return ""
+    if (typeof label === "string") return label
+    return ""
+  },
+  set: (value: string) => {
+    if (target.value?.kind !== "control") return
+    emit("updateControl", target.value.path, {
+      label: value.trim() === "" ? null : value,
+    })
+  },
+})
+
+const controlDescription = computed({
+  get: () =>
+    target.value?.kind === "control" ? (target.value.node.description ?? "") : "",
+  set: (value: string) => {
+    if (target.value?.kind !== "control") return
+    emit("updateControl", target.value.path, { description: value })
+  },
+})
+
+const controlReadonly = computed({
+  get: () =>
+    target.value?.kind === "control"
+      ? Boolean(target.value.node.options?.readonly)
+      : false,
+  set: (value: boolean) => {
+    if (target.value?.kind !== "control") return
+    emit("updateControl", target.value.path, {
+      options: { readonly: value || undefined },
+    })
+  },
+})
+
+const controlHide = computed({
+  get: () =>
+    target.value?.kind === "control"
+      ? Boolean(target.value.node.options?.hide)
+      : false,
+  set: (value: boolean) => {
+    if (target.value?.kind !== "control") return
+    emit("updateControl", target.value.path, {
+      options: { hide: value || undefined },
+    })
+  },
+})
+
+const containerLabel = computed({
+  get: () =>
+    target.value?.kind === "container" ? (target.value.node.label ?? "") : "",
+  set: (value: string) => {
+    if (target.value?.kind !== "container") return
+    emit("updateContainer", target.value.path, { label: value })
+  },
+})
+
+const containerType = computed({
+  get: () =>
+    target.value?.kind === "container"
+      ? target.value.node.type
+      : "Group",
+  set: (value: "VerticalLayout" | "HorizontalLayout" | "Group") => {
+    if (target.value?.kind !== "container") return
+    emit("updateContainer", target.value.path, { type: value })
+  },
+})
+
+const panelType = computed({
+  get: () =>
+    target.value?.kind === "panel"
+      ? target.value.panel.type
+      : "VerticalLayout",
+  set: (value: "VerticalLayout" | "HorizontalLayout") => {
+    emit("setOrientation", value)
+  },
+})
+
+const containerTypeItems = [
+  { label: "VerticalLayout", value: "VerticalLayout" },
+  { label: "HorizontalLayout", value: "HorizontalLayout" },
+  { label: "Group", value: "Group" },
+]
+
+const panelTypeItems = [
+  { label: "Vertical", value: "VerticalLayout" },
+  { label: "Horizontal", value: "HorizontalLayout" },
+]
+</script>
+
+<template>
+  <aside
+    class="w-80 shrink-0 flex flex-col border-l border-default bg-default overflow-y-auto"
+    data-testid="inspector-panel"
+  >
+    <div class="px-4 py-3 border-b border-default">
+      <h2 class="text-sm font-semibold">Inspector</h2>
+      <p class="text-xs text-muted mt-0.5">
+        {{ target ? selectionLabel(target) : "Nothing selected" }}
+      </p>
+    </div>
+
+    <div v-if="!target" class="p-4 space-y-3 text-sm text-muted">
+      <p>Select a control or container on the canvas, or edit the panel root.</p>
+      <UButton size="sm" color="neutral" variant="soft" @click="emit('selectPanel')">
+        Edit panel root
+      </UButton>
+    </div>
+
+    <div v-else-if="target.kind === 'panel'" class="p-4 space-y-4">
+      <UFormField label="Root orientation">
+        <USelect
+          v-model="panelType"
+          :items="panelTypeItems"
+          value-key="value"
+          class="w-full"
+        />
+      </UFormField>
+      <p class="text-xs text-muted">
+        Panel root maps to JSON Forms {{ target.panel.type }}.
+      </p>
+    </div>
+
+    <div v-else-if="target.kind === 'container'" class="p-4 space-y-4">
+      <UFormField label="Layout type">
+        <USelect
+          v-model="containerType"
+          :items="containerTypeItems"
+          value-key="value"
+          class="w-full"
+        />
+      </UFormField>
+      <UFormField label="Label (Group)">
+        <UInput v-model="containerLabel" placeholder="Optional group label" />
+      </UFormField>
+      <p class="text-xs text-muted font-mono break-all">{{ target.path }}</p>
+    </div>
+
+    <div v-else-if="target.kind === 'control'" class="p-4 space-y-4">
+      <UFormField label="Scope">
+        <p class="text-xs font-mono break-all text-muted">{{ target.node.scope }}</p>
+      </UFormField>
+      <UFormField label="Label">
+        <UInput v-model="controlLabel" placeholder="Default from schema title" />
+      </UFormField>
+      <UFormField label="Description">
+        <UTextarea v-model="controlDescription" :rows="2" autoresize />
+      </UFormField>
+      <UCheckbox v-model="controlReadonly" label="options.readonly" />
+      <UCheckbox v-model="controlHide" label="options.hide" />
+      <p class="text-xs text-muted font-mono break-all">{{ target.path }}</p>
+    </div>
+  </aside>
+</template>

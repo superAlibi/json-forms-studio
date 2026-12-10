@@ -33,7 +33,7 @@
 详见 Spec 与 ADR-0002〜0004。要点：
 
 1. **步骤 chrome**：默认 **Tabs**；每个 Tab = 一步 = 一个独立 panel / ui-schema。Tags 为文档化备选（v1 不实现）。
-2. **布局 chrome**：Tab 下方为当前步骤拖拽编辑面；右侧为 json-schema 属性调色板/树。
+2. **布局 chrome**：左调色板（Containers + 属性树）；中 Tabs + panel；右选中节点检查器；底 ui-schema JSON + JSON Forms Vue 预览。
 3. **Panel**：根表面；方向 horizontal | vertical，**默认 vertical**。
 4. **嵌套**：除 panel 根容器外，内部**最多一层** grouping container（禁止深层嵌套）。
 
