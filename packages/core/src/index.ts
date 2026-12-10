@@ -170,9 +170,12 @@ export type {
   DesignerRendererEntry,
   SelectedUiSchema,
   PaletteSlotProps,
+  ContainerSlotProps,
+  PropertySlotProps,
   DesignAreaSlotProps,
   SelectionScopedSlotProps,
   InspectorSlotProps,
+  GeneralSlotProps,
   OptionsSlotProps,
   RuleSlotProps,
   DesignerSlotPropsMap,
@@ -182,6 +185,7 @@ export type {
   PaletteContainerInfo,
   PaletteDndGuide,
   SelectionHierarchyLevel,
+  PanelParentSlot,
 } from "./render/index.js"
 export {
   NOT_APPLICABLE,
@@ -209,4 +213,12 @@ export {
   resolveSelectedUiSchema,
   resolveSelectedJsonSchema,
   buildSelectionRenderContext,
+  PANEL_SLOT_CHILDREN,
+  PANEL_SLOT_PARENT,
+  getSlotParent,
+  getSlotChildren,
+  isNestedSlot,
+  isChildSlotActive,
+  dispatchChildRenderer,
+  resolvePanelSlotRenderers,
 } from "./render/index.js"

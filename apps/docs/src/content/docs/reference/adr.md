@@ -13,6 +13,8 @@ Authoritative ADR markdown is mirrored in the repository:
 - [ADR-0010](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0010-inspector-property-groups.md) — Inspector scalars-first + `options`/`rule` groups
 - [ADR-0011](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0011-designer-i18n.md) — designer i18n (`locale` / `messages`)
 - [ADR-0012](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0012-vue-uiless-and-ui-packages.md) — Vue uiless `@jfs/vue` + Tailwind/`cn` skins (no JSON Forms product packages)
+- [ADR-0013](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0013-define-render-selection-context.md) — selection context `uiSchema` + resolved `jsonSchema`
+- [ADR-0014](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0014-nested-panel-slots.md) — nested panel slots (parent override deactivates children)
 - [i18n spec](https://github.com/matrix2026/json-forms-studio/blob/main/docs/specs/i18n.md) — host locale injection contract
 
 This Starlight app may later embed ADR bodies via content collections without changing the package layout.

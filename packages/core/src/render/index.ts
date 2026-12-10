@@ -5,9 +5,12 @@ export type {
   DesignerRendererEntry,
   SelectedUiSchema,
   PaletteSlotProps,
+  ContainerSlotProps,
+  PropertySlotProps,
   DesignAreaSlotProps,
   SelectionScopedSlotProps,
   InspectorSlotProps,
+  GeneralSlotProps,
   OptionsSlotProps,
   RuleSlotProps,
   DesignerSlotPropsMap,
@@ -46,6 +49,18 @@ export {
 } from "./testers.js"
 
 export { dispatchRenderer, mergeRendererEntries } from "./dispatch.js"
+
+export type { PanelParentSlot } from "./hierarchy.js"
+export {
+  PANEL_SLOT_CHILDREN,
+  PANEL_SLOT_PARENT,
+  getSlotParent,
+  getSlotChildren,
+  isNestedSlot,
+  isChildSlotActive,
+  dispatchChildRenderer,
+  resolvePanelSlotRenderers,
+} from "./hierarchy.js"
 
 export {
   defineRender,
