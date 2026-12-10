@@ -9,8 +9,8 @@
   },
   "scripts": {
     "dev": "pnpm --filter @jfs/docs dev",
-    "build": "pnpm --filter @jfs/core build && pnpm --filter @jfs/designer-vue build && pnpm --filter @jfs/designer-react build && pnpm --filter @jfs/docs build",
-    "typecheck": "pnpm -r --filter @jfs/core --filter @jfs/designer-vue --filter @jfs/designer-react --filter @jfs/docs run typecheck",
+    "build": "pnpm --filter @jfs/core build && pnpm --filter @jfs/vue build && pnpm --filter @jfs/vue-nuxt-ui build && pnpm --filter @jfs/vue-shadcn build && pnpm --filter @jfs/designer-vue build && pnpm --filter @jfs/designer-react build && pnpm --filter @jfs/docs build",
+    "typecheck": "pnpm -r --filter @jfs/core --filter @jfs/vue --filter @jfs/vue-nuxt-ui --filter @jfs/vue-shadcn --filter @jfs/designer-vue --filter @jfs/designer-react --filter @jfs/jsonforms-vue-vanilla --filter @jfs/jsonforms-vue-vuetify --filter @jfs/jsonforms-react-vanilla --filter @jfs/jsonforms-react-material --filter @jfs/docs run typecheck",
     "test": "pnpm --filter @jfs/core test"
   },
   "devDependencies": {

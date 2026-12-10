@@ -7,7 +7,7 @@
 
 ## 一句话目标
 
-为 [JSON Forms](https://jsonforms.io/) 构建可拖拽编辑的 **ui-schema designer**，支持多步骤表单；以 ADR/Spec 为门禁，monorepo（`@jfs/core` + `@jfs/designer-vue` + `@jfs/designer-react` + `apps/docs`）。设计器包**不**内置表单预览；文档与演示由 Astro Starlight 承载。
+为 [JSON Forms](https://jsonforms.io/) 构建可拖拽编辑的 **ui-schema designer**，支持多步骤表单；以 ADR/Spec 为门禁，monorepo（`@jfs/core` + `@jfs/vue` + `@jfs/vue-nuxt-ui` / `@jfs/vue-shadcn` + `@jfs/designer-react` + 可选 `@jfs/jsonforms-*` + `apps/docs`）。设计器包**不**内置表单预览；文档与演示由 Astro Starlight 承载。
 
 ## 稳定目标
 
@@ -22,9 +22,9 @@
 | 项 | 约定 |
 | --- | --- |
 | 仓库 | **`json-forms-studio`**（**不是** `json-schema-editor`） |
-| npm scope | **`@jfs`** → `core`、`designer-vue`、`designer-react`、`docs` |
+| npm scope | **`@jfs`** → `core`、`vue`、`vue-nuxt-ui`、`vue-shadcn`、`designer-vue`（compat）、`designer-react`、`jsonforms-*`、`docs` |
 | 包管理 / 语言 | **pnpm** workspaces + **TypeScript**（ADR-0001，**Accepted**） |
-| v1 chrome | **Vue 3** + **Nuxt UI** `@jfs/designer-vue`；**React** `@jfs/designer-react` |
+| v1 chrome | **Vue 3** headless `@jfs/vue` + **Nuxt UI** `@jfs/vue-nuxt-ui`（Tailwind + `cn`）；shadcn 骨架 `@jfs/vue-shadcn`；**React** `@jfs/designer-react` |
 | 可运行应用 | **`apps/docs`** Astro Starlight（文档 + demos） |
 | 表单预览 | 设计器包**不提供**；嵌套在 Vue/React demo island（ADR-0007） |
 | 扩展 | **`defineRender`** 三栏槽位（ADR-0008）；左右槽提供 schema/DnD/selection 上下文 |
@@ -55,6 +55,7 @@
 | [ADR-0009](./adr/0009-array-detail-canvas-editing.md) | Array `options.detail` 画布可编辑 | **Accepted** |
 | [ADR-0010](./adr/0010-inspector-property-groups.md) | Inspector：scalars 置顶；options/rule 可折叠高级组 | **Accepted** |
 | [ADR-0011](./adr/0011-designer-i18n.md) | Designer i18n：locale + messages 外部注入（对齐 jse） | **Accepted** |
+| [ADR-0012](./adr/0012-vue-uiless-and-ui-packages.md) | Vue uiless `@jfs/vue` + 皮肤包（Tailwind/`cn`）+ `@jfs/jsonforms-*` | **Accepted** |
 
 ### Changelog（决策）
 
