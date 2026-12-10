@@ -43,6 +43,9 @@ Design decisions and the v1 Spec live under [`docs/`](./docs/):
 - [`docs/adr/`](./docs/adr/)
 - [`docs/spec/ui-schema-designer.md`](./docs/spec/ui-schema-designer.md)
 
-## Scaffold status
+## v1 status
 
-This commit is **structure only**: package boundaries, document/command stubs, and placeholder designer chrome. Full palette DnD and JSON Forms preview are intentionally out of scope for the scaffold PR.
+- `@jfs/core`: `DesignerDocument`, step/panel commands, ≤1 nesting validation, schema property tree, serialize/import, optional Categorization export.
+- `@jfs/designer-vue`: Nuxt UI Tabs, panel H/V toggle, Containers + property palette with HTML5 DnD, empty states, schema/document import & export.
+
+JSON Forms live preview polish and React packages remain out of scope.

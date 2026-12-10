@@ -1,5 +1,9 @@
-import type { ContainerNode, ControlNode, PanelNode } from "./types.js"
-import type { DesignerIssue } from "./types.js"
+import type {
+  ContainerNode,
+  ControlNode,
+  DesignerIssue,
+  PanelNode,
+} from "./types.js"
 
 export function isControlNode(
   node: ContainerNode | ControlNode,
@@ -41,9 +45,4 @@ export function validatePanelNesting(panel: PanelNode): DesignerIssue[] {
   }
 
   return issues
-}
-
-/** True when a new container may be placed as a direct child of the panel root. */
-export function canPlaceContainerOnRoot(panel: PanelNode): boolean {
-  return validatePanelNesting(panel).length === 0
 }

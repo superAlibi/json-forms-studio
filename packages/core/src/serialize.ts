@@ -1,4 +1,10 @@
-import type { DesignerDocument, DesignerIssue } from "./types.js"
+import type {
+  DesignerDocument,
+  DesignerIssue,
+  PanelNode,
+  Step,
+} from "./types.js"
+import { validateDocument } from "./validate.js"
 import { validatePanelNesting } from "./nesting.js"
 
 export function serializeDocument(doc: DesignerDocument): string {
@@ -18,7 +24,7 @@ export function parseDocument(raw: string): {
     }
   }
 
-  if (!isDesignerDocument(parsed)) {
+  if (!isDesignerDocumentShape(parsed)) {
     return {
       issues: [
         {
@@ -29,9 +35,19 @@ export function parseDocument(raw: string): {
     }
   }
 
-  const issues: DesignerIssue[] = []
+  const nestingIssues: DesignerIssue[] = []
   for (const step of parsed.steps) {
-    issues.push(
+    if (!isStepShape(step)) {
+      return {
+        issues: [
+          {
+            code: "INVALID_DOCUMENT",
+            message: "Document contains an invalid step.",
+          },
+        ],
+      }
+    }
+    nestingIssues.push(
       ...validatePanelNesting(step.panel).map((issue) => ({
         ...issue,
         path: `steps[${step.id}].${issue.path ?? "panel"}`,
@@ -39,14 +55,23 @@ export function parseDocument(raw: string): {
     )
   }
 
-  if (issues.some((i) => i.code === "NESTING_TOO_DEEP")) {
+  // ADR-0005: reject illegal nesting on load (do not auto-repair).
+  if (nestingIssues.some((i) => i.code === "NESTING_TOO_DEEP")) {
+    return { issues: nestingIssues }
+  }
+
+  const issues = validateDocument(parsed)
+  const blocking = issues.filter((i) =>
+    ["UNSUPPORTED_VERSION", "NO_STEPS", "DUPLICATE_STEP_ID"].includes(i.code),
+  )
+  if (blocking.length > 0) {
     return { issues }
   }
 
   return { doc: parsed, issues }
 }
 
-function isDesignerDocument(value: unknown): value is DesignerDocument {
+function isDesignerDocumentShape(value: unknown): value is DesignerDocument {
   if (!value || typeof value !== "object") return false
   const doc = value as Partial<DesignerDocument>
   return (
@@ -57,20 +82,67 @@ function isDesignerDocument(value: unknown): value is DesignerDocument {
   )
 }
 
-/**
- * Optional JSON Forms bundle export (scaffold stub).
- * Full Categorization mapping is deferred (ADR-0002 / ADR-0005 open points).
- */
-export function exportJsonFormsBundle(doc: DesignerDocument): {
+function isStepShape(value: unknown): value is Step {
+  if (!value || typeof value !== "object") return false
+  const step = value as Partial<Step>
+  return (
+    typeof step.id === "string" &&
+    typeof step.label === "string" &&
+    !!step.panel &&
+    typeof step.panel === "object" &&
+    (step.panel.type === "VerticalLayout" ||
+      step.panel.type === "HorizontalLayout") &&
+    Array.isArray(step.panel.elements)
+  )
+}
+
+export type JsonFormsBundle = {
   schema: DesignerDocument["jsonSchema"]
-  uischemas: Array<{ stepId: string; label: string; uischema: unknown }>
-} {
-  return {
-    schema: doc.jsonSchema,
-    uischemas: doc.steps.map((step) => ({
-      stepId: step.id,
-      label: step.label,
-      uischema: step.panel,
-    })),
+  /** Per-step ui-schema (panel root). */
+  uischemas: Array<{ stepId: string; label: string; uischema: PanelNode }>
+  /**
+   * Optional multi-step Categorization mapping (ADR-0002 / 0005).
+   * Present when `asCategorization` is true or when multiple steps exist and option is defaulted on.
+   */
+  categorization?: {
+    type: "Categorization"
+    elements: Array<{
+      type: "Category"
+      label: string
+      elements: PanelNode[]
+    }>
   }
+}
+
+/**
+ * Export a JSON Forms-consumable bundle.
+ * Categorization is optional and does not block the per-step uischemas path.
+ */
+export function exportJsonFormsBundle(
+  doc: DesignerDocument,
+  options?: { asCategorization?: boolean },
+): JsonFormsBundle {
+  const uischemas = doc.steps.map((step) => ({
+    stepId: step.id,
+    label: step.label,
+    uischema: step.panel,
+  }))
+
+  const bundle: JsonFormsBundle = {
+    schema: doc.jsonSchema,
+    uischemas,
+  }
+
+  if (options?.asCategorization) {
+    bundle.categorization = {
+      type: "Categorization",
+      elements: doc.steps.map((step) => ({
+        type: "Category" as const,
+        label: step.label,
+        elements: [step.panel],
+      })),
+    }
+  }
+
+  return bundle
 }

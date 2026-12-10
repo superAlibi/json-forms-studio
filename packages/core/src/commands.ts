@@ -1,11 +1,22 @@
 import { createId } from "./ids.js"
-import { getActiveStep } from "./document.js"
-import { isContainerNode, validatePanelNesting } from "./nesting.js"
+import { getActiveStep, isStepEmpty } from "./document.js"
+import { isContainerNode, isControlNode, validatePanelNesting } from "./nesting.js"
+import { canDrop } from "./placement.js"
+import {
+  getActivePanel,
+  insertAtRoot,
+  insertIntoContainer,
+  removeAtPath,
+  parsePath,
+} from "./paths.js"
 import type {
   ContainerNode,
   ControlNode,
   DesignerDocument,
   DesignerIssue,
+  DragPayload,
+  DropTarget,
+  JsonSchema,
 } from "./types.js"
 
 export type CommandResult = {
@@ -55,9 +66,36 @@ export function addStep(
   return { doc: next, issues: [] }
 }
 
+export function renameStep(
+  doc: DesignerDocument,
+  stepId: string,
+  label: string,
+): CommandResult {
+  const next = cloneDoc(doc)
+  const step = next.steps.find((s) => s.id === stepId)
+  if (!step) {
+    return {
+      doc,
+      issues: [
+        {
+          code: "STEP_NOT_FOUND",
+          message: `Step "${stepId}" does not exist.`,
+        },
+      ],
+    }
+  }
+  step.label = label
+  return { doc: next, issues: [] }
+}
+
+/**
+ * Remove a step. Spec: non-empty panels should confirm in UI first.
+ * Pass `{ force: true }` or ensure UI confirmed; core still allows removal.
+ */
 export function removeStep(
   doc: DesignerDocument,
   stepId: string,
+  options?: { force?: boolean },
 ): CommandResult {
   const next = cloneDoc(doc)
   if (next.steps.length <= 1) {
@@ -83,6 +121,20 @@ export function removeStep(
       ],
     }
   }
+  const step = next.steps[index]!
+  if (!options?.force && !isStepEmpty(step)) {
+    return {
+      doc,
+      issues: [
+        {
+          code: "STEP_NOT_EMPTY",
+          message:
+            "Step panel is not empty. Confirm deletion in the UI, then retry with force.",
+          path: `steps[${stepId}]`,
+        },
+      ],
+    }
+  }
   next.steps.splice(index, 1)
   if (next.activeStepId === stepId) {
     next.activeStepId = next.steps[Math.max(0, index - 1)]?.id
@@ -90,119 +142,91 @@ export function removeStep(
   return { doc: next, issues: [] }
 }
 
-/**
- * Scaffold stub: append a Control to the active panel root (or a root-level container).
- * Full DnD placement / index targeting lands in a later PR.
- */
+export function setJsonSchema(
+  doc: DesignerDocument,
+  jsonSchema: JsonSchema,
+): CommandResult {
+  const next = cloneDoc(doc)
+  next.jsonSchema = jsonSchema
+  return { doc: next, issues: [] }
+}
+
 export function addControl(
   doc: DesignerDocument,
   scope: string,
-  options?: { containerIndex?: number; label?: string | boolean },
+  options?: { containerIndex?: number; index?: number; label?: string | boolean },
 ): CommandResult {
-  const next = cloneDoc(doc)
-  const step = getActiveStep(next)
-  if (!step) {
-    return {
-      doc,
-      issues: [{ code: "NO_ACTIVE_STEP", message: "No active step." }],
-    }
-  }
-
-  const control: ControlNode = {
-    type: "Control",
+  const payload: DragPayload = {
+    kind: "palette-property",
     scope,
     label: options?.label,
   }
-
-  if (options?.containerIndex !== undefined) {
-    const target = step.panel.elements[options.containerIndex]
-    if (!target || !isContainerNode(target)) {
-      return {
-        doc,
-        issues: [
-          {
-            code: "CONTAINER_NOT_FOUND",
-            message: `No container at index ${options.containerIndex}.`,
-          },
-        ],
-      }
-    }
-    target.elements.push(control)
-  } else {
-    step.panel.elements.push(control)
-  }
-
-  return { doc: next, issues: validatePanelNesting(step.panel) }
+  const target: DropTarget =
+    options?.containerIndex !== undefined
+      ? {
+          location: "container",
+          containerIndex: options.containerIndex,
+          index: options.index,
+        }
+      : { location: "root", index: options?.index }
+  return applyDrop(doc, payload, target)
 }
 
-/**
- * Scaffold stub: append a grouping container to the active panel root only.
- */
 export function addContainer(
   doc: DesignerDocument,
   type: ContainerNode["type"] = "Group",
   label?: string,
+  index?: number,
 ): CommandResult {
-  const next = cloneDoc(doc)
-  const step = getActiveStep(next)
-  if (!step) {
-    return {
-      doc,
-      issues: [{ code: "NO_ACTIVE_STEP", message: "No active step." }],
-    }
-  }
-
-  const container: ContainerNode = {
-    type,
-    label,
-    elements: [],
-  }
-  step.panel.elements.push(container)
-  return { doc: next, issues: validatePanelNesting(step.panel) }
+  return applyDrop(
+    doc,
+    { kind: "palette-container", containerType: type, label },
+    { location: "root", index },
+  )
 }
 
-/** Scaffold stub — no-op move until DnD lands. */
 export function moveNode(
   doc: DesignerDocument,
-  _fromPath: string,
-  _toPath: string,
+  fromPath: string,
+  target: DropTarget,
 ): CommandResult {
-  return {
-    doc,
-    issues: [
-      {
-        code: "NOT_IMPLEMENTED",
-        message: "moveNode is stubbed in the scaffold; full DnD comes later.",
-      },
-    ],
-  }
+  return applyDrop(doc, { kind: "panel-node", path: fromPath }, target)
 }
 
-/** Remove a direct child of the active panel root by index. */
 export function removeNode(
   doc: DesignerDocument,
-  elementIndex: number,
+  pathOrIndex: string | number,
+  childIndex?: number,
 ): CommandResult {
   const next = cloneDoc(doc)
-  const step = getActiveStep(next)
-  if (!step) {
-    return {
-      doc,
-      issues: [{ code: "NO_ACTIVE_STEP", message: "No active step." }],
-    }
+  const panel = getActivePanel(next)
+  if (!panel) {
+    return { doc, issues: [{ code: "NO_ACTIVE_STEP", message: "No active step." }] }
   }
-  if (elementIndex < 0 || elementIndex >= step.panel.elements.length) {
+
+  let path: string
+  if (typeof pathOrIndex === "number") {
+    if (childIndex !== undefined) {
+      path = `root/${pathOrIndex}/elements/${childIndex}`
+    } else {
+      path = `root/${pathOrIndex}`
+    }
+  } else {
+    path = pathOrIndex
+  }
+
+  const result = removeAtPath(panel, path)
+  if (!result.ok) {
     return {
       doc,
       issues: [
         {
           code: "INDEX_OUT_OF_RANGE",
-          message: `No element at index ${elementIndex}.`,
+          message: `No element at path "${path}".`,
         },
       ],
     }
   }
-  step.panel.elements.splice(elementIndex, 1)
   return { doc: next, issues: [] }
 }
 
@@ -213,11 +237,180 @@ export function setPanelOrientation(
   const next = cloneDoc(doc)
   const step = getActiveStep(next)
   if (!step) {
-    return {
-      doc,
-      issues: [{ code: "NO_ACTIVE_STEP", message: "No active step." }],
-    }
+    return { doc, issues: [{ code: "NO_ACTIVE_STEP", message: "No active step." }] }
   }
   step.panel.type = orientation
   return { doc: next, issues: [] }
+}
+
+/**
+ * Apply a palette or panel-node drop onto a target (source of truth for DnD).
+ */
+export function applyDrop(
+  doc: DesignerDocument,
+  payload: DragPayload,
+  target: DropTarget,
+): CommandResult {
+  const next = cloneDoc(doc)
+  const panel = getActivePanel(next)
+  if (!panel) {
+    return { doc, issues: [{ code: "NO_ACTIVE_STEP", message: "No active step." }] }
+  }
+
+  const allowed = canDrop(panel, payload, target)
+  if (!allowed.ok) {
+    return { doc, issues: allowed.issue ? [allowed.issue] : [] }
+  }
+
+  if (payload.kind === "palette-container") {
+    const container: ContainerNode = {
+      type: payload.containerType,
+      elements: [],
+    }
+    if (payload.label !== undefined) {
+      container.label = payload.label
+    }
+    insertAtRoot(panel, container, target.location === "root" ? target.index : undefined)
+    return { doc: next, issues: validatePanelNesting(panel) }
+  }
+
+  if (payload.kind === "palette-property") {
+    const control: ControlNode = {
+      type: "Control",
+      scope: payload.scope,
+    }
+    if (payload.label !== undefined) {
+      control.label = payload.label
+    }
+    if (target.location === "root") {
+      insertAtRoot(panel, control, target.index)
+    } else {
+      const ok = insertIntoContainer(
+        panel,
+        target.containerIndex,
+        control,
+        target.index,
+      )
+      if (!ok) {
+        return {
+          doc,
+          issues: [
+            {
+              code: "CONTAINER_NOT_FOUND",
+              message: `No container at index ${target.containerIndex}.`,
+            },
+          ],
+        }
+      }
+    }
+    return { doc: next, issues: validatePanelNesting(panel) }
+  }
+
+  // Move existing node — remove first, then insert (adjust indices).
+  const from = parsePath(payload.path)
+  if (!from) {
+    return {
+      doc,
+      issues: [
+        { code: "INVALID_PATH", message: `Invalid path "${payload.path}".` },
+      ],
+    }
+  }
+
+  // Adjust target index when removing from the same list before the insert point.
+  let adjustedTarget = { ...target }
+  if (
+    from.kind === "root" &&
+    target.location === "root" &&
+    target.index !== undefined &&
+    from.index < target.index
+  ) {
+    adjustedTarget = { location: "root", index: target.index - 1 }
+  }
+  if (
+    from.kind === "inside" &&
+    target.location === "container" &&
+    target.containerIndex === from.containerIndex &&
+    target.index !== undefined &&
+    from.index < target.index
+  ) {
+    adjustedTarget = {
+      location: "container",
+      containerIndex: target.containerIndex,
+      index: target.index - 1,
+    }
+  }
+
+  // Moving a container onto itself / no-op
+  if (
+    from.kind === "root" &&
+    target.location === "root" &&
+    (target.index === from.index || target.index === from.index + 1)
+  ) {
+    return { doc, issues: [] }
+  }
+
+  const removed = removeAtPath(panel, payload.path)
+  if (!removed.ok || !removed.removed) {
+    return {
+      doc,
+      issues: [
+        {
+          code: "NODE_NOT_FOUND",
+          message: `No node at path "${payload.path}".`,
+        },
+      ],
+    }
+  }
+
+  const node = removed.removed
+
+  // If we removed a root-level node before a container target index, shift containerIndex.
+  if (
+    from.kind === "root" &&
+    adjustedTarget.location === "container" &&
+    from.index < adjustedTarget.containerIndex
+  ) {
+    adjustedTarget = {
+      ...adjustedTarget,
+      containerIndex: adjustedTarget.containerIndex - 1,
+    }
+  }
+
+  if (isContainerNode(node)) {
+    if (adjustedTarget.location !== "root") {
+      // Should have been rejected by canDrop — restore defensively.
+      insertAtRoot(panel, node, from.kind === "root" ? from.index : undefined)
+      return { doc, issues: [allowed.issue ?? {
+        code: "NESTING_TOO_DEEP",
+        message: "Cannot place a container inside another container.",
+      }] }
+    }
+    insertAtRoot(panel, node, adjustedTarget.index)
+  } else if (isControlNode(node)) {
+    if (adjustedTarget.location === "root") {
+      insertAtRoot(panel, node, adjustedTarget.index)
+    } else {
+      const ok = insertIntoContainer(
+        panel,
+        adjustedTarget.containerIndex,
+        node,
+        adjustedTarget.index,
+      )
+      if (!ok) {
+        insertAtRoot(panel, node)
+        return {
+          doc: next,
+          issues: [
+            {
+              code: "CONTAINER_NOT_FOUND",
+              message: `No container at index ${adjustedTarget.containerIndex}.`,
+            },
+          ],
+        }
+      }
+    }
+  }
+
+  return { doc: next, issues: validatePanelNesting(panel) }
 }

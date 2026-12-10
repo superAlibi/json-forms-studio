@@ -43,3 +43,35 @@ export type DesignerIssue = {
   message: string
   path?: string
 }
+
+/** Palette / panel drag payload (framework-agnostic). */
+export type DragPayload =
+  | {
+      kind: "palette-container"
+      containerType: ContainerNode["type"]
+      label?: string
+    }
+  | {
+      kind: "palette-property"
+      scope: string
+      label?: string | boolean
+    }
+  | {
+      kind: "panel-node"
+      /** Path: `root/{i}` or `root/{i}/elements/{j}` */
+      path: string
+    }
+
+export type DropTarget =
+  | { location: "root"; index?: number }
+  | { location: "container"; containerIndex: number; index?: number }
+
+export type SchemaPropertyNode = {
+  key: string
+  scope: string
+  schemaType?: string
+  title?: string
+  /** Only leaves are draggable (ADR-0004). */
+  leaf: boolean
+  children?: SchemaPropertyNode[]
+}

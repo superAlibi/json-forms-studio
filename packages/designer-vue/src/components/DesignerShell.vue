@@ -2,14 +2,56 @@
 import { computed, ref } from "vue"
 import {
   addStep,
+  applyDrop,
+  buildPropertyTree,
   createEmptyDocument,
+  exportJsonFormsBundle,
+  isStepEmpty,
+  parseDocument,
+  removeNode,
   removeStep,
+  renameStep,
+  schemaHasProperties,
+  serializeDocument,
   setActiveStep,
+  setJsonSchema,
   setPanelOrientation,
   type DesignerDocument,
+  type DragPayload,
+  type DropTarget,
+  type JsonSchema,
 } from "@jfs/core"
+import PanelCanvas from "./PanelCanvas.vue"
+import PropertyPalette from "./PropertyPalette.vue"
+
+const toast = useToast()
+
+const SAMPLE_SCHEMA: JsonSchema = {
+  type: "object",
+  title: "Person",
+  properties: {
+    name: { type: "string", title: "Full name" },
+    email: { type: "string", title: "Email", format: "email" },
+    age: { type: "integer", title: "Age" },
+    address: {
+      type: "object",
+      title: "Address",
+      properties: {
+        street: { type: "string", title: "Street" },
+        city: { type: "string", title: "City" },
+      },
+    },
+  },
+  required: ["name"],
+}
 
 const doc = ref<DesignerDocument>(createEmptyDocument())
+
+const importOpen = ref(false)
+const exportOpen = ref(false)
+const importMode = ref<"schema" | "document">("schema")
+const importText = ref("")
+const exportIncludeCategorization = ref(false)
 
 const tabs = computed(() =>
   doc.value.steps.map((step) => ({
@@ -21,7 +63,8 @@ const tabs = computed(() =>
 const activeStepId = computed({
   get: () => doc.value.activeStepId ?? doc.value.steps[0]?.id ?? "",
   set: (id: string) => {
-    doc.value = setActiveStep(doc.value, id).doc
+    const result = setActiveStep(doc.value, id)
+    doc.value = result.doc
   },
 })
 
@@ -33,14 +76,63 @@ const orientation = computed(
   () => activeStep.value?.panel.type ?? "VerticalLayout",
 )
 
+const propertyTree = computed(() => buildPropertyTree(doc.value.jsonSchema))
+const hasSchema = computed(() => schemaHasProperties(doc.value.jsonSchema))
+
+function applyResult(
+  result: { doc: DesignerDocument; issues: { code: string; message: string }[] },
+  opts?: { success?: string },
+) {
+  if (result.issues.length > 0) {
+    const blocking = result.issues.filter((i) =>
+      ["NESTING_TOO_DEEP", "LAST_STEP", "STEP_NOT_EMPTY", "INVALID_DOCUMENT"].includes(
+        i.code,
+      ),
+    )
+    if (blocking.length > 0 && result.doc === doc.value) {
+      toast.add({
+        title: "Not allowed",
+        description: blocking[0]?.message,
+        color: "error",
+      })
+      return
+    }
+    if (blocking.some((i) => i.code === "NESTING_TOO_DEEP")) {
+      toast.add({
+        title: "Nesting limit",
+        description: blocking.find((i) => i.code === "NESTING_TOO_DEEP")?.message,
+        color: "error",
+      })
+    }
+  }
+  doc.value = result.doc
+  if (opts?.success) {
+    toast.add({ title: opts.success, color: "success" })
+  }
+}
+
 function onAddStep() {
-  doc.value = addStep(doc.value).doc
+  applyResult(addStep(doc.value))
 }
 
 function onRemoveActiveStep() {
-  if (!activeStepId.value) return
-  const result = removeStep(doc.value, activeStepId.value)
-  doc.value = result.doc
+  if (!activeStepId.value || !activeStep.value) return
+  if (!isStepEmpty(activeStep.value)) {
+    const ok = window.confirm(
+      `Delete step "${activeStep.value.label}" and its panel contents?`,
+    )
+    if (!ok) return
+    applyResult(removeStep(doc.value, activeStepId.value, { force: true }))
+    return
+  }
+  applyResult(removeStep(doc.value, activeStepId.value, { force: true }))
+}
+
+function onRenameActiveStep() {
+  if (!activeStep.value) return
+  const next = window.prompt("Step label", activeStep.value.label)
+  if (next == null || next.trim() === "") return
+  applyResult(renameStep(doc.value, activeStep.value.id, next.trim()))
 }
 
 function toggleOrientation() {
@@ -48,14 +140,100 @@ function toggleOrientation() {
     orientation.value === "VerticalLayout"
       ? "HorizontalLayout"
       : "VerticalLayout"
-  doc.value = setPanelOrientation(doc.value, next).doc
+  applyResult(setPanelOrientation(doc.value, next))
 }
 
-const containerItems = [
-  { label: "Vertical layout", hint: "stub" },
-  { label: "Horizontal layout", hint: "stub" },
-  { label: "Group", hint: "stub" },
-]
+function onCanvasDrop(payload: DragPayload, target: DropTarget) {
+  applyResult(applyDrop(doc.value, payload, target))
+}
+
+function onCanvasReject(message: string) {
+  toast.add({ title: "Drop rejected", description: message, color: "error" })
+}
+
+function onRemoveNode(path: string) {
+  applyResult(removeNode(doc.value, path))
+}
+
+function openImport(mode: "schema" | "document") {
+  importMode.value = mode
+  importText.value =
+    mode === "schema"
+      ? JSON.stringify(SAMPLE_SCHEMA, null, 2)
+      : serializeDocument(doc.value)
+  importOpen.value = true
+}
+
+function loadSampleSchema() {
+  applyResult(setJsonSchema(doc.value, structuredClone(SAMPLE_SCHEMA)), {
+    success: "Sample schema loaded",
+  })
+}
+
+function applyImport() {
+  if (importMode.value === "schema") {
+    try {
+      const schema = JSON.parse(importText.value) as JsonSchema
+      if (!schema || typeof schema !== "object") throw new Error("not object")
+      applyResult(setJsonSchema(doc.value, schema), {
+        success: "Schema imported",
+      })
+      importOpen.value = false
+    } catch {
+      toast.add({
+        title: "Invalid schema JSON",
+        color: "error",
+      })
+    }
+    return
+  }
+
+  const parsed = parseDocument(importText.value)
+  if (!parsed.doc) {
+    toast.add({
+      title: "Import failed",
+      description: parsed.issues[0]?.message ?? "Invalid document",
+      color: "error",
+    })
+    return
+  }
+  doc.value = parsed.doc
+  if (parsed.issues.some((i) => i.code === "SCOPE_DANGLING")) {
+    toast.add({
+      title: "Imported with warnings",
+      description: "Some scopes do not match the schema.",
+      color: "warning",
+    })
+  } else {
+    toast.add({ title: "Document imported", color: "success" })
+  }
+  importOpen.value = false
+}
+
+function downloadText(filename: string, text: string) {
+  const blob = new Blob([text], { type: "application/json" })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement("a")
+  a.href = url
+  a.download = filename
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+function exportDesignerDocument() {
+  downloadText("designer-document.json", serializeDocument(doc.value))
+  toast.add({ title: "DesignerDocument exported", color: "success" })
+  exportOpen.value = false
+}
+
+function exportFormsBundle() {
+  const bundle = exportJsonFormsBundle(doc.value, {
+    asCategorization: exportIncludeCategorization.value,
+  })
+  downloadText("jsonforms-bundle.json", JSON.stringify(bundle, null, 2))
+  toast.add({ title: "JSON Forms bundle exported", color: "success" })
+  exportOpen.value = false
+}
 </script>
 
 <template>
@@ -64,25 +242,58 @@ const containerItems = [
       class="flex items-center justify-between gap-4 border-b border-default px-4 py-3"
     >
       <div>
-        <p class="text-xs uppercase tracking-wide text-muted">@jfs/designer-vue</p>
+        <p class="text-xs uppercase tracking-wide text-muted">
+          @jfs/designer-vue
+        </p>
         <h1 class="text-lg font-semibold">JSON Forms Studio</h1>
       </div>
-      <div class="flex items-center gap-2">
-        <UBadge color="neutral" variant="subtle">Scaffold</UBadge>
-        <UButton color="neutral" variant="outline" size="sm" disabled>
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <UBadge color="primary" variant="subtle">v1</UBadge>
+        <UButton
+          color="neutral"
+          variant="outline"
+          size="sm"
+          @click="loadSampleSchema"
+        >
+          Sample schema
+        </UButton>
+        <UButton
+          color="neutral"
+          variant="outline"
+          size="sm"
+          @click="openImport('schema')"
+        >
           Import schema
         </UButton>
-        <UButton color="primary" size="sm" disabled>Export</UButton>
+        <UButton
+          color="neutral"
+          variant="outline"
+          size="sm"
+          @click="openImport('document')"
+        >
+          Import document
+        </UButton>
+        <UButton color="primary" size="sm" @click="exportOpen = true">
+          Export
+        </UButton>
       </div>
     </header>
 
     <div class="flex flex-1 min-h-0">
-      <main class="flex flex-1 flex-col min-w-0 border-r border-default">
+      <main class="flex flex-1 flex-col min-w-0">
         <div class="flex items-center gap-2 border-b border-default px-3 py-2">
           <UTabs
             v-model="activeStepId"
             :items="tabs"
             class="flex-1 min-w-0"
+          />
+          <UButton
+            icon="i-lucide-pencil"
+            size="sm"
+            color="neutral"
+            variant="ghost"
+            aria-label="Rename step"
+            @click="onRenameActiveStep"
           />
           <UButton
             icon="i-lucide-plus"
@@ -103,63 +314,105 @@ const containerItems = [
           />
         </div>
 
-        <section class="flex flex-1 flex-col gap-3 p-4">
+        <section class="flex flex-1 flex-col gap-3 p-4 min-h-0">
           <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-medium">
                 {{ activeStep?.label ?? "Panel" }}
               </h2>
               <p class="text-xs text-muted">
-                DnD surface stub — drop targets land in a later PR.
+                Drag from the palette. At most one nesting level under the panel
+                root.
               </p>
             </div>
-            <UButton size="sm" color="neutral" variant="soft" @click="toggleOrientation">
-              {{ orientation === "VerticalLayout" ? "Vertical" : "Horizontal" }}
+            <UButton
+              size="sm"
+              color="neutral"
+              variant="soft"
+              @click="toggleOrientation"
+            >
+              {{
+                orientation === "VerticalLayout" ? "Vertical" : "Horizontal"
+              }}
             </UButton>
           </div>
 
-          <div
-            class="flex flex-1 items-center justify-center rounded-lg border border-dashed border-default bg-elevated/40 p-8 text-center"
-          >
-            <div class="max-w-sm space-y-2">
-              <p class="text-sm font-medium">Empty panel</p>
-              <p class="text-sm text-muted">
-                From the right palette, drag containers or schema fields into this
-                step. Full drag-and-drop is intentionally stubbed in this scaffold.
-              </p>
-              <p class="text-xs text-muted">
-                Root orientation: {{ orientation }} · children:
-                {{ activeStep?.panel.elements.length ?? 0 }}
-              </p>
-            </div>
-          </div>
+          <PanelCanvas
+            v-if="activeStep"
+            :panel="activeStep.panel"
+            @drop="onCanvasDrop"
+            @remove="onRemoveNode"
+            @reject="onCanvasReject"
+          />
         </section>
       </main>
 
-      <aside class="w-72 shrink-0 flex flex-col gap-4 p-4 overflow-y-auto">
-        <div>
-          <h2 class="text-sm font-semibold mb-2">Containers</h2>
-          <ul class="space-y-2">
-            <li
-              v-for="item in containerItems"
-              :key="item.label"
-              class="rounded-md border border-default px-3 py-2 text-sm cursor-grab opacity-80"
-            >
-              <span class="font-medium">{{ item.label }}</span>
-              <span class="ml-2 text-xs text-muted">({{ item.hint }})</span>
-            </li>
-          </ul>
-        </div>
+      <PropertyPalette :property-tree="propertyTree" :has-schema="hasSchema" />
+    </div>
 
-        <div>
-          <h2 class="text-sm font-semibold mb-2">Properties</h2>
-          <div
-            class="rounded-md border border-dashed border-default px-3 py-6 text-center text-sm text-muted"
-          >
-            Import a json-schema to populate the property tree.
+    <UModal v-model:open="importOpen">
+      <template #content>
+        <div class="p-4 space-y-3 w-[min(36rem,90vw)]">
+          <h3 class="text-base font-semibold">
+            {{
+              importMode === "schema"
+                ? "Import json-schema"
+                : "Import DesignerDocument"
+            }}
+          </h3>
+          <p class="text-sm text-muted">
+            Paste JSON below. Schema import replaces the document schema only.
+          </p>
+          <textarea
+            v-model="importText"
+            class="w-full h-64 rounded-md border border-default bg-default p-2 font-mono text-xs"
+            spellcheck="false"
+          />
+          <div class="flex justify-end gap-2">
+            <UButton
+              color="neutral"
+              variant="ghost"
+              @click="importOpen = false"
+            >
+              Cancel
+            </UButton>
+            <UButton color="primary" @click="applyImport">Import</UButton>
           </div>
         </div>
-      </aside>
-    </div>
+      </template>
+    </UModal>
+
+    <UModal v-model:open="exportOpen">
+      <template #content>
+        <div class="p-4 space-y-4 w-[min(28rem,90vw)]">
+          <h3 class="text-base font-semibold">Export</h3>
+          <UCheckbox
+            v-model="exportIncludeCategorization"
+            label="Include Categorization mapping in Forms bundle"
+          />
+          <div class="flex flex-col gap-2">
+            <UButton block color="primary" @click="exportDesignerDocument">
+              Download DesignerDocument
+            </UButton>
+            <UButton
+              block
+              color="neutral"
+              variant="outline"
+              @click="exportFormsBundle"
+            >
+              Download JSON Forms bundle
+            </UButton>
+            <UButton
+              block
+              color="neutral"
+              variant="ghost"
+              @click="exportOpen = false"
+            >
+              Close
+            </UButton>
+          </div>
+        </div>
+      </template>
+    </UModal>
   </div>
 </template>
