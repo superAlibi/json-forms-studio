@@ -22,6 +22,7 @@ import type {
   JsonSchema,
   StepPatch,
 } from "./types.js"
+import { applyControlHide, coerceHideOption } from "./visibility.js"
 
 export type CommandResult = {
   doc: DesignerDocument
@@ -522,13 +523,28 @@ export function updateControl(
   if ("options" in patch) {
     if (patch.options === null) {
       delete node.options
+      if (node.rule) delete node.rule
     } else if (patch.options !== undefined) {
-      node.options = { ...(node.options ?? {}), ...patch.options }
-      // Drop undefined keys
-      for (const [k, v] of Object.entries(node.options)) {
-        if (v === undefined) delete node.options[k]
+      const nextOptions = { ...(node.options ?? {}), ...patch.options }
+      const hideTouched = Object.prototype.hasOwnProperty.call(
+        patch.options,
+        "hide",
+      )
+      if (hideTouched) {
+        const hide = coerceHideOption(patch.options.hide)
+        // Remove raw hide before applyControlHide rewrites options + rule.
+        delete nextOptions.hide
+        node.options =
+          Object.keys(nextOptions).length > 0 ? nextOptions : undefined
+        if (!node.options) delete node.options
+        applyControlHide(node, hide === true)
+      } else {
+        node.options = nextOptions
+        for (const [k, v] of Object.entries(node.options)) {
+          if (v === undefined) delete node.options[k]
+        }
+        if (Object.keys(node.options).length === 0) delete node.options
       }
-      if (Object.keys(node.options).length === 0) delete node.options
     }
   }
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue"
 import {
+  controlIsHidden,
   resolveSelection,
   selectionLabel,
   type ContainerPatch,
@@ -65,12 +66,13 @@ const controlReadonly = computed({
 const controlHide = computed({
   get: () =>
     target.value?.kind === "control"
-      ? Boolean(target.value.node.options?.hide)
+      ? controlIsHidden(target.value.node)
       : false,
   set: (value: boolean) => {
     if (target.value?.kind !== "control") return
+    // Must be a real boolean — JSON Forms hide is mirrored to `rule`, not a string option.
     emit("updateControl", target.value.path, {
-      options: { hide: value || undefined },
+      options: { hide: value === true ? true : undefined },
     })
   },
 })
@@ -186,7 +188,15 @@ const panelTypeItems = [
         <UTextarea v-model="controlDescription" :rows="2" autoresize />
       </UFormField>
       <UCheckbox v-model="controlReadonly" label="options.readonly" />
-      <UCheckbox v-model="controlHide" label="options.hide" />
+      <UCheckbox
+        v-model="controlHide"
+        label="Hide in form (rule HIDE)"
+        data-testid="control-hide"
+      />
+      <p class="text-xs text-muted">
+        JSON Forms does not read <code>options.hide</code>; the designer writes
+        an always-on <code>rule.effect = HIDE</code> so the preview matches.
+      </p>
       <p class="text-xs text-muted font-mono break-all">{{ target.path }}</p>
       <UButton
         block

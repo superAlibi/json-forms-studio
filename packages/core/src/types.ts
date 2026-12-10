@@ -10,9 +10,25 @@ export type LayoutOrientation = "VerticalLayout" | "HorizontalLayout"
 /** Common JSON Forms Control `options` used by the inspector (extensible). */
 export type ControlOptions = {
   readonly?: boolean
+  /**
+   * Designer convenience flag. JSON Forms does **not** honor `options.hide`;
+   * the designer mirrors this onto `rule.effect = HIDE` (see `applyControlHide`).
+   */
   hide?: boolean
   showUnfocusedDescription?: boolean
   [key: string]: unknown
+}
+
+/** Minimal JSON Forms UI Schema rule subset used for hide/show. */
+export type ControlRule = {
+  effect: "HIDE" | "SHOW" | "ENABLE" | "DISABLE"
+  condition: {
+    scope: string
+    schema?: unknown
+    type?: string
+    expectedValue?: unknown
+    failWhenUndefined?: boolean
+  }
 }
 
 export type ControlNode = {
@@ -21,6 +37,8 @@ export type ControlNode = {
   label?: string | boolean
   description?: string
   options?: ControlOptions
+  /** JSON Forms visibility/enablement rule (runtime). */
+  rule?: ControlRule
 }
 
 export type ContainerNode = {

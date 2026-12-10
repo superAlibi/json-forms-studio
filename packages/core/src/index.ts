@@ -2,6 +2,7 @@ export type {
   JsonSchema,
   LayoutOrientation,
   ControlOptions,
+  ControlRule,
   ControlNode,
   ContainerNode,
   PanelNode,
@@ -49,6 +50,14 @@ export {
 } from "./schema.js"
 
 export { validateDocument } from "./validate.js"
+
+export {
+  createAlwaysHideRule,
+  isAlwaysHideRule,
+  coerceHideOption,
+  controlIsHidden,
+  applyControlHide,
+} from "./visibility.js"
 
 export type { SelectedTarget } from "./selection.js"
 export {
