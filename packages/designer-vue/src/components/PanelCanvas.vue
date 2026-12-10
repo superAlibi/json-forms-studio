@@ -185,9 +185,15 @@ function scopeLabel(scope: string) {
               size="xs"
               color="neutral"
               variant="ghost"
-              class="opacity-0 group-hover:opacity-100"
+              class="shrink-0"
+              :class="
+                isSelected(`root/${index}`)
+                  ? 'opacity-100'
+                  : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
+              "
               aria-label="Remove control"
-              @click="emit('remove', `root/${index}`)"
+              data-testid="canvas-remove"
+              @click.stop="emit('remove', `root/${index}`)"
             />
           </div>
 
@@ -235,7 +241,8 @@ function scopeLabel(scope: string) {
                 color="neutral"
                 variant="ghost"
                 aria-label="Remove container"
-                @click="emit('remove', `root/${index}`)"
+                data-testid="canvas-remove"
+                @click.stop="emit('remove', `root/${index}`)"
               />
             </div>
 
@@ -281,9 +288,15 @@ function scopeLabel(scope: string) {
                   size="xs"
                   color="neutral"
                   variant="ghost"
-                  class="opacity-0 group-hover:opacity-100"
+                  class="shrink-0"
+                  :class="
+                    isSelected(`root/${index}/elements/${childIndex}`)
+                      ? 'opacity-100'
+                      : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
+                  "
                   aria-label="Remove control"
-                  @click="
+                  data-testid="canvas-remove"
+                  @click.stop="
                     emit('remove', `root/${index}/elements/${childIndex}`)
                   "
                 />
