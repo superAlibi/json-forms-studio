@@ -17,13 +17,24 @@ import {
 
 const props = defineProps<{
   panel: PanelNode
+  selection?: string | null
 }>()
 
 const emit = defineEmits<{
   drop: [payload: DragPayload, target: DropTarget]
   remove: [path: string]
   reject: [message: string]
+  select: [path: string]
 }>()
+
+function isSelected(path: string) {
+  return props.selection === path
+}
+
+function onSelect(event: MouseEvent, path: string) {
+  event.stopPropagation()
+  emit("select", path)
+}
 
 const activeTarget = ref<string | null>(null)
 
@@ -133,7 +144,7 @@ function scopeLabel(scope: string) {
       <div class="max-w-sm space-y-2">
         <p class="text-sm font-medium">Empty panel</p>
         <p class="text-sm text-muted">
-          Drag containers or schema fields from the right palette into this step.
+          Drag containers or schema fields from the left palette into this step.
         </p>
       </div>
     </div>
@@ -150,8 +161,14 @@ function scopeLabel(scope: string) {
         <template v-for="(el, index) in panel.elements" :key="index">
           <div
             v-if="isControlNode(el)"
-            class="group flex items-center gap-2 rounded-md border border-default bg-default px-3 py-2 text-sm cursor-grab"
+            class="group flex items-center gap-2 rounded-md border bg-default px-3 py-2 text-sm cursor-grab"
+            :class="
+              isSelected(`root/${index}`)
+                ? 'border-primary ring-2 ring-primary/30'
+                : 'border-default'
+            "
             draggable="true"
+            @click="onSelect($event, `root/${index}`)"
             @dragstart="onNodeDragStart($event, `root/${index}`)"
           >
             <UIcon name="i-lucide-component" class="size-4 text-muted" />
@@ -176,14 +193,18 @@ function scopeLabel(scope: string) {
 
           <div
             v-else-if="isContainerNode(el)"
-            class="rounded-md border border-default bg-default/80 p-2 min-w-48 flex-1"
-            :class="
+            class="rounded-md border bg-default/80 p-2 min-w-48 flex-1"
+            :class="[
               isActive({ location: 'container', containerIndex: index })
                 ? 'ring-2 ring-primary'
-                : ''
-            "
+                : '',
+              isSelected(`root/${index}`)
+                ? 'border-primary ring-2 ring-primary/30'
+                : 'border-default',
+            ]"
             data-testid="panel-container"
             draggable="true"
+            @click="onSelect($event, `root/${index}`)"
             @dragstart="onNodeDragStart($event, `root/${index}`)"
             @dragover.stop="
               onDragOver($event, {
@@ -228,8 +249,14 @@ function scopeLabel(scope: string) {
               <li
                 v-for="(child, childIndex) in el.elements"
                 :key="childIndex"
-                class="group flex items-center gap-2 rounded-md border border-default bg-elevated/50 px-2 py-1.5 text-sm cursor-grab"
+                class="group flex items-center gap-2 rounded-md border bg-elevated/50 px-2 py-1.5 text-sm cursor-grab"
+                :class="
+                  isSelected(`root/${index}/elements/${childIndex}`)
+                    ? 'border-primary ring-2 ring-primary/30'
+                    : 'border-default'
+                "
                 draggable="true"
+                @click="onSelect($event, `root/${index}/elements/${childIndex}`)"
                 @dragstart.stop="
                   onNodeDragStart(
                     $event,

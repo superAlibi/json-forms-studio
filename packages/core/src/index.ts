@@ -1,6 +1,7 @@
 export type {
   JsonSchema,
   LayoutOrientation,
+  ControlOptions,
   ControlNode,
   ContainerNode,
   PanelNode,
@@ -10,6 +11,9 @@ export type {
   DragPayload,
   DropTarget,
   SchemaPropertyNode,
+  SelectionPath,
+  ControlPatch,
+  ContainerPatch,
 } from "./types.js"
 
 export {
@@ -44,6 +48,14 @@ export {
 
 export { validateDocument } from "./validate.js"
 
+export type { SelectedTarget } from "./selection.js"
+export {
+  resolveSelection,
+  isSelectionValid,
+  coerceSelection,
+  selectionLabel,
+} from "./selection.js"
+
 export type { CommandResult } from "./commands.js"
 export {
   setActiveStep,
@@ -57,6 +69,8 @@ export {
   removeNode,
   setPanelOrientation,
   applyDrop,
+  updateControl,
+  updateContainer,
 } from "./commands.js"
 
 export type { JsonFormsBundle } from "./serialize.js"

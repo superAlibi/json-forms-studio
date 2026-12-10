@@ -37,22 +37,26 @@ v1 交付物是 monorepo **`json-forms-studio`** 中的 **`@jfs/designer-vue`**�
 
 ## 3. UI 结构
 
+三栏（桌面，2026-12-10 确认）：左 = 拖拽源；中 = 结构；右 = 选中节点检查器。底部为预览。
+
 ```
-┌──────────────────────────────────────────────────────────────┐
-│  App chrome（Nuxt UI）：标题 / 导入导出 / schema 状态          │
-├──────────────────────────────────────┬───────────────────────┤
-│  Steps：Tabs（+ 新增）                 │                       │
-├──────────────────────────────────────┤  Palette              │
-│                                      │  ├─ Containers        │
-│  Active Step Panel（DnD 编辑面）      │  └─ Properties tree   │
-│  - root layout (V/H, default V)      │                       │
-│  - optional one-level containers     │                       │
-│  - controls                          │                       │
-└──────────────────────────────────────┴───────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────┐
+│  App chrome（Nuxt UI）：标题 / 导入导出 / schema 状态                       │
+├──────────────┬───────────────────────────────┬───────────────────────────┤
+│  Palette     │  Steps：Tabs（+ 新增）           │  Inspector               │
+│  Containers  ├───────────────────────────────┤  选中 Control / Layout    │
+│  Properties  │  Active Step Panel（DnD）      │  label / description /   │
+│  tree        │  root + ≤1 container          │  options / orientation   │
+├──────────────┴───────────────────────────────┴───────────────────────────┤
+│  Preview tabs： (A) UI Schema JSON  ·  (B) JSON Forms Vue live render    │
+└──────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Tabs 下方**：当前步骤的拖拽编辑表面。
-- **右侧**：json-schema 属性调色板/树；**容器控件位于调色板顶部**。
+- **左侧**：Containers + json-schema 属性树（可拖入中栏）。
+- **中栏**：Tabs + 当前步骤 panel；点击节点选中。
+- **右侧**：选中节点的 JSON Forms 选项检查器（无选中时可编辑 panel 根）。
+- **底部**：当前步骤 ui-schema JSON 预览 + JSON Forms Vue 只读/可填预览。
+- 移动端：调色板 / 画布 / 检查器纵向堆叠；预览为底部区域。
 
 ## 4. 交互细节
 
@@ -161,3 +165,4 @@ object/array 中间节点不可拖。
 ### Changelog
 
 - 2026-12-10：命名与全部 v1 默认标为 Accepted；可进入脚手架。
+- 2026-12-10：布局改为左调色板 / 中画布 / 右检查器 + 底部 JSON & JSON Forms 预览（JFD-6）。

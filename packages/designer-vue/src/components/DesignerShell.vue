@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from "vue"
+import { computed, ref, watch } from "vue"
 import {
   addStep,
   applyDrop,
   buildPropertyTree,
+  coerceSelection,
   createEmptyDocument,
   exportJsonFormsBundle,
   isStepEmpty,
@@ -16,13 +17,20 @@ import {
   setActiveStep,
   setJsonSchema,
   setPanelOrientation,
+  updateContainer,
+  updateControl,
+  type ContainerPatch,
+  type ControlPatch,
   type DesignerDocument,
   type DragPayload,
   type DropTarget,
   type JsonSchema,
+  type SelectionPath,
 } from "@jfs/core"
 import PanelCanvas from "./PanelCanvas.vue"
 import PropertyPalette from "./PropertyPalette.vue"
+import InspectorPanel from "./InspectorPanel.vue"
+import PreviewPane from "./PreviewPane.vue"
 
 const toast = useToast()
 
@@ -46,6 +54,7 @@ const SAMPLE_SCHEMA: JsonSchema = {
 }
 
 const doc = ref<DesignerDocument>(createEmptyDocument())
+const selection = ref<SelectionPath | null>(null)
 
 const importOpen = ref(false)
 const exportOpen = ref(false)
@@ -65,6 +74,7 @@ const activeStepId = computed({
   set: (id: string) => {
     const result = setActiveStep(doc.value, id)
     doc.value = result.doc
+    selection.value = null
   },
 })
 
@@ -79,15 +89,26 @@ const orientation = computed(
 const propertyTree = computed(() => buildPropertyTree(doc.value.jsonSchema))
 const hasSchema = computed(() => schemaHasProperties(doc.value.jsonSchema))
 
+watch(
+  doc,
+  () => {
+    selection.value = coerceSelection(doc.value, selection.value)
+  },
+  { deep: true },
+)
+
 function applyResult(
   result: { doc: DesignerDocument; issues: { code: string; message: string }[] },
-  opts?: { success?: string },
+  opts?: { success?: string; selectPath?: SelectionPath | null },
 ) {
   if (result.issues.length > 0) {
     const blocking = result.issues.filter((i) =>
-      ["NESTING_TOO_DEEP", "LAST_STEP", "STEP_NOT_EMPTY", "INVALID_DOCUMENT"].includes(
-        i.code,
-      ),
+      [
+        "NESTING_TOO_DEEP",
+        "LAST_STEP",
+        "STEP_NOT_EMPTY",
+        "INVALID_DOCUMENT",
+      ].includes(i.code),
     )
     if (blocking.length > 0 && result.doc === doc.value) {
       toast.add({
@@ -100,19 +121,25 @@ function applyResult(
     if (blocking.some((i) => i.code === "NESTING_TOO_DEEP")) {
       toast.add({
         title: "Nesting limit",
-        description: blocking.find((i) => i.code === "NESTING_TOO_DEEP")?.message,
+        description: blocking.find((i) => i.code === "NESTING_TOO_DEEP")
+          ?.message,
         color: "error",
       })
     }
   }
   doc.value = result.doc
+  if (opts && "selectPath" in opts) {
+    selection.value = opts.selectPath ?? null
+  } else {
+    selection.value = coerceSelection(doc.value, selection.value)
+  }
   if (opts?.success) {
     toast.add({ title: opts.success, color: "success" })
   }
 }
 
 function onAddStep() {
-  applyResult(addStep(doc.value))
+  applyResult(addStep(doc.value), { selectPath: null })
 }
 
 function onRemoveActiveStep() {
@@ -122,10 +149,14 @@ function onRemoveActiveStep() {
       `Delete step "${activeStep.value.label}" and its panel contents?`,
     )
     if (!ok) return
-    applyResult(removeStep(doc.value, activeStepId.value, { force: true }))
+    applyResult(removeStep(doc.value, activeStepId.value, { force: true }), {
+      selectPath: null,
+    })
     return
   }
-  applyResult(removeStep(doc.value, activeStepId.value, { force: true }))
+  applyResult(removeStep(doc.value, activeStepId.value, { force: true }), {
+    selectPath: null,
+  })
 }
 
 function onRenameActiveStep() {
@@ -141,6 +172,7 @@ function toggleOrientation() {
       ? "HorizontalLayout"
       : "VerticalLayout"
   applyResult(setPanelOrientation(doc.value, next))
+  if (!selection.value) selection.value = "panel"
 }
 
 function onCanvasDrop(payload: DragPayload, target: DropTarget) {
@@ -152,7 +184,29 @@ function onCanvasReject(message: string) {
 }
 
 function onRemoveNode(path: string) {
-  applyResult(removeNode(doc.value, path))
+  applyResult(removeNode(doc.value, path), {
+    selectPath: selection.value === path ? null : selection.value,
+  })
+}
+
+function onSelectNode(path: string) {
+  selection.value = path
+}
+
+function onSelectPanel() {
+  selection.value = "panel"
+}
+
+function onUpdateControl(path: string, patch: ControlPatch) {
+  applyResult(updateControl(doc.value, path, patch), { selectPath: path })
+}
+
+function onUpdateContainer(path: string, patch: ContainerPatch) {
+  applyResult(updateContainer(doc.value, path, patch), { selectPath: path })
+}
+
+function onSetOrientation(value: "VerticalLayout" | "HorizontalLayout") {
+  applyResult(setPanelOrientation(doc.value, value), { selectPath: "panel" })
 }
 
 function openImport(mode: "schema" | "document") {
@@ -170,9 +224,7 @@ function loadSampleSchema() {
       doc.value,
       JSON.parse(JSON.stringify(SAMPLE_SCHEMA)) as JsonSchema,
     ),
-    {
-      success: "Sample schema loaded",
-    },
+    { success: "Sample schema loaded" },
   )
 }
 
@@ -204,6 +256,7 @@ function applyImport() {
     return
   }
   doc.value = parsed.doc
+  selection.value = null
   if (parsed.issues.some((i) => i.code === "SCOPE_DANGLING")) {
     toast.add({
       title: "Imported with warnings",
@@ -245,7 +298,7 @@ function exportFormsBundle() {
 <template>
   <div class="min-h-screen bg-default text-default flex flex-col">
     <header
-      class="flex items-center justify-between gap-4 border-b border-default px-4 py-3"
+      class="flex items-center justify-between gap-4 border-b border-default px-4 py-3 shrink-0"
     >
       <div>
         <p class="text-xs uppercase tracking-wide text-muted">
@@ -285,13 +338,19 @@ function exportFormsBundle() {
       </div>
     </header>
 
-    <div class="flex flex-1 min-h-0">
-      <main class="flex flex-1 flex-col min-w-0">
+    <!-- Desktop: left palette | center canvas | right inspector -->
+    <div class="flex flex-1 min-h-0 flex-col lg:flex-row">
+      <PropertyPalette
+        class="order-2 lg:order-1 max-h-56 lg:max-h-none"
+        :property-tree="propertyTree"
+        :has-schema="hasSchema"
+      />
+
+      <div class="order-1 lg:order-2 flex flex-1 flex-col min-w-0 min-h-0">
         <div
-          class="flex items-center gap-2 border-b border-default px-3 py-2"
+          class="flex items-center gap-2 border-b border-default px-3 py-2 shrink-0"
           data-testid="steps-bar"
         >
-          <!-- content=false: tab list only; panel lives below (Nuxt UI default content broke add/switch). -->
           <UTabs
             v-model="activeStepId"
             :items="tabs"
@@ -331,40 +390,65 @@ function exportFormsBundle() {
           />
         </div>
 
-        <section class="flex flex-1 flex-col gap-3 p-4 min-h-0">
+        <section class="flex flex-1 flex-col gap-3 p-4 min-h-0 overflow-auto">
           <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-medium">
                 {{ activeStep?.label ?? "Panel" }}
               </h2>
               <p class="text-xs text-muted">
-                Drag from the palette. At most one nesting level under the panel
-                root.
+                Left = palette · Center = structure · Right = inspector
               </p>
             </div>
-            <UButton
-              size="sm"
-              color="neutral"
-              variant="soft"
-              @click="toggleOrientation"
-            >
-              {{
-                orientation === "VerticalLayout" ? "Vertical" : "Horizontal"
-              }}
-            </UButton>
+            <div class="flex items-center gap-2">
+              <UButton
+                size="sm"
+                color="neutral"
+                variant="ghost"
+                @click="onSelectPanel"
+              >
+                Panel root
+              </UButton>
+              <UButton
+                size="sm"
+                color="neutral"
+                variant="soft"
+                @click="toggleOrientation"
+              >
+                {{
+                  orientation === "VerticalLayout" ? "Vertical" : "Horizontal"
+                }}
+              </UButton>
+            </div>
           </div>
 
           <PanelCanvas
             v-if="activeStep"
             :panel="activeStep.panel"
+            :selection="selection"
             @drop="onCanvasDrop"
             @remove="onRemoveNode"
             @reject="onCanvasReject"
+            @select="onSelectNode"
           />
         </section>
-      </main>
 
-      <PropertyPalette :property-tree="propertyTree" :has-schema="hasSchema" />
+        <PreviewPane
+          :doc="doc"
+          :panel="activeStep?.panel"
+          :step-label="activeStep?.label"
+        />
+      </div>
+
+      <InspectorPanel
+        class="order-3"
+        :doc="doc"
+        :selection="selection"
+        @select-panel="onSelectPanel"
+        @update-control="onUpdateControl"
+        @update-container="onUpdateContainer"
+        @set-orientation="onSetOrientation"
+      />
     </div>
 
     <UModal v-model:open="importOpen">
