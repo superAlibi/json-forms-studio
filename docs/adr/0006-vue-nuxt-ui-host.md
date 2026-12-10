@@ -10,8 +10,8 @@
 
 ## Decision
 
-1. **v1 唯一实现宿主：Vue 3**（包 `@jfs/designer-vue`）。  
-   React / 其他框架仅作为后续 monorepo 包预留（如未来 `@jfs/designer-react`），不进入 v1 范围。
+1. **v1 唯一设计器 chrome 实现：Vue 3 组件库**（包 `@jfs/designer-vue`，导出 `DesignerShell` 等；**不是**带 `App.vue` 的可运行应用）。  
+   可运行 SPA 为 `apps/playground`（ADR-0007）。React / 其他框架设计器宿主仅预留。
 2. **设计器 chrome / 基础组件：Nuxt UI（`@nuxt/ui`）**  
    用于 Tabs、按钮、树/列表、空状态、Toast/弹层等 chrome；**不**要求把表单控件渲染也绑死在 Nuxt UI（JSON Forms renderer set 另行选择）。
 3. **v1 脚手架默认宿主应用形态：Vite + Vue 3 SPA**  
@@ -52,3 +52,4 @@
 - 2026-12-10：Accepted Vue + Nuxt UI。
 - 2026-12-10：Accepted Vite + Vue SPA 为 v1 默认壳；包名对齐 `@jfs/designer-vue`。
 - 2026-12-10：澄清 chrome vs preview；多框架预览见 ADR-0007。
+- 2026-12-10：`@jfs/designer-vue` 明确为组件库；可运行宿主为 `apps/playground`。

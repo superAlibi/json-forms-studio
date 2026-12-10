@@ -19,7 +19,7 @@ v1 设计器宿主为 Vue 3 + Nuxt UI（ADR-0006），早期 JSON Forms 预览�
    | 层 | 位置 | 职责 |
    | --- | --- | --- |
    | Core | `@jfs/core` | 文档模型与序列化（框架无关） |
-   | Designer chrome | `@jfs/designer-vue` | Tabs、调色板、canvas、Inspector、Preview **抽屉壳**；Form preview 通过 **slot** 外置 |
+   | Designer chrome | `@jfs/designer-vue` | **组件库**（导出 `DesignerShell` 等，无 App 入口）；Tabs、调色板、canvas、Inspector、Preview **抽屉壳**；Form preview 通过 **slot** 外置 |
    | Preview libraries | `@jfs/preview-registry` + `@jfs/preview-{vue,react,solid}` | mount 契约与各框架 renderer |
    | Composition app | **`apps/playground`**（`@jfs/playground`） | 组合 chrome + 框架/UI 选择器 + 动态加载 preview mounts |
 
@@ -70,3 +70,4 @@ v1 设计器宿主为 Vue 3 + Nuxt UI（ADR-0006），早期 JSON Forms 预览�
 
 - 2026-12-10：Accepted；chrome/preview 分离、`@jfs/preview-*`、首批 UI 库。
 - 2026-12-10：补充 **`apps/playground` 组合层**；designer 仅 slot，禁止库包耦合多框架预览。
+- 2026-12-10：明确 `@jfs/designer-vue` 为组件库（移除 App.vue / Vite app 入口）；唯一可运行 SPA 为 `apps/playground`。

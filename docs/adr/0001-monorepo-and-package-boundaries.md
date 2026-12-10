@@ -13,7 +13,8 @@
 1. 使用 **pnpm workspaces + TypeScript** monorepo（仓库：`json-forms-studio`）。
 2. 包边界与 npm 名：
    - 目录 `packages/core` → 发布名 **`@jfs/core`**：框架无关的 designer document 模型、步骤/panel 结构、DnD 约束校验、序列化/反序列化、与 JSON Forms ui-schema 的映射。
-   - 目录 `packages/designer-vue` → 发布名 **`@jfs/designer-vue`**：**v1 唯一可运行设计器**，Vue 3 + Nuxt UI chrome，依赖 `@jfs/core`；Preview **抽屉壳**在此，表单 runtime 不在此静态依赖 React/Solid。
+   - 目录 `packages/designer-vue` → 发布名 **`@jfs/designer-vue`**：**设计器 chrome 组件库**（导出 `DesignerShell` 等，无 App 入口），Vue 3 + Nuxt UI，依赖 `@jfs/core`；Preview **抽屉壳** + `#form-preview` slot；不依赖 React/Solid preview。
+   - 目录 `apps/playground` → **`@jfs/playground`**：**唯一可运行 SPA**，组合 designer 组件 + 多框架预览。
    - 目录 `packages/preview-registry` → **`@jfs/preview-registry`**：框架无关的预览目标目录（framework × uiLibrary）。
    - 目录 `packages/preview-vue` / `preview-react` / `preview-solid` → **`@jfs/preview-vue`** / **`@jfs/preview-react`** / **`@jfs/preview-solid`**：各框架 JSON Forms 预览 mount（见 ADR-0007）。
    - 预留（不做设计器宿主）：`packages/designer-react` → 未来 `@jfs/designer-react` 等，仅复用 `@jfs/core` API，不共享 DOM/组件。

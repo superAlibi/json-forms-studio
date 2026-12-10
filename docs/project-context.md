@@ -24,8 +24,8 @@
 | 仓库 | **`json-forms-studio`**（Origin draft 可 publish 为此名；**不是** `json-schema-editor`） |
 | npm scope | **`@jfs`** → `@jfs/core`、`@jfs/designer-vue`、`@jfs/preview-*`、`@jfs/playground` |
 | 包管理 / 语言 | **pnpm** workspaces + **TypeScript**（ADR-0001，**Accepted**） |
-| v1 宿主 | **Vue 3** + **Nuxt UI**；设计器 chrome 在 `@jfs/designer-vue`（ADR-0006） |
-| 可运行应用 | **`apps/playground`** 组合 chrome + 多框架预览（ADR-0007） |
+| v1 chrome | **Vue 3** + **Nuxt UI** 组件库 `@jfs/designer-vue`（ADR-0006；无 App 入口） |
+| 可运行应用 | **`apps/playground`** 组合 `DesignerShell` + 多框架预览（ADR-0007） |
 | 表单预览 | 库：`@jfs/preview-*`；切换/加载只在 playground，不进 designer 包 |
 | 后续框架 | 多框架**设计器**宿主仍后续；预览已跨框架 |
 | 文档位置 | Project Library `docs/` 与仓库 `docs/` 同步镜像（ADR/Spec/`project-context`） |

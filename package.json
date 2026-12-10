@@ -9,7 +9,6 @@
   },
   "scripts": {
     "dev": "pnpm --filter @jfs/playground dev",
-    "dev:designer": "pnpm --filter @jfs/designer-vue dev",
     "build:previews": "pnpm --filter @jfs/preview-registry build && pnpm --filter @jfs/preview-vue --filter @jfs/preview-react --filter @jfs/preview-solid build",
     "build": "pnpm --filter @jfs/core build && pnpm run build:previews && pnpm --filter @jfs/designer-vue build && pnpm --filter @jfs/playground build",
     "typecheck": "pnpm -r --filter @jfs/core --filter @jfs/preview-registry --filter @jfs/preview-vue --filter @jfs/preview-react --filter @jfs/preview-solid --filter @jfs/designer-vue --filter @jfs/playground run typecheck",

@@ -13,7 +13,7 @@ Monorepo for a [JSON Forms](https://jsonforms.io/) **ui-schema designer**.
 | Path | Package | Role |
 | --- | --- | --- |
 | `packages/core` | `@jfs/core` | Framework-agnostic `DesignerDocument`, commands, serialization |
-| `packages/designer-vue` | `@jfs/designer-vue` | Designer chrome only (tabs / panel / palette / preview **drawer shell** + slot) |
+| `packages/designer-vue` | `@jfs/designer-vue` | **Component library**: `DesignerShell` (+ chrome pieces); Preview drawer shell + `#form-preview` slot |
 | `packages/preview-registry` | `@jfs/preview-registry` | Preview target catalog (`framework` × `uiLibrary`) |
 | `packages/preview-vue` | `@jfs/preview-vue` | Vue preview mounts: vanilla + Vuetify |
 | `packages/preview-react` | `@jfs/preview-react` | React preview mounts: vanilla + Material |
@@ -41,8 +41,9 @@ Other scripts:
 pnpm build
 pnpm typecheck
 pnpm test
-pnpm dev:designer     # chrome-only smoke (no multi-framework preview)
 ```
+
+`@jfs/designer-vue` is a **component package** (no `App.vue` / Vite app entry). The only runnable SPA is `apps/playground`.
 
 ## Docs
 
