@@ -70,18 +70,35 @@ describe("inspector property groups", () => {
     assert.ok(!basicIds.some((id) => id.startsWith("options.")))
     assert.ok(!basicIds.some((id) => id.startsWith("rule.")))
 
-    // UI labels drop the object prefix; field ids keep options.* / rule.* for patching.
+    // UI labels + help text drop options.* / rule.* dotted paths;
+    // field ids keep them for patching.
+    const dottedPath = /\b(?:options|rule)\.\w+/
     for (const group of groups.filter((g) => g.kind === "object")) {
+      assert.ok(
+        !dottedPath.test(group.title),
+        `group title "${group.title}" must not use options./rule. paths`,
+      )
+      if (group.description) {
+        assert.ok(
+          !dottedPath.test(group.description),
+          `group description must not use options./rule. paths: ${group.description}`,
+        )
+      }
       for (const field of group.fields) {
         assert.ok(
           field.id.startsWith(`${group.objectKey}.`),
           `field id ${field.id} should stay under ${group.objectKey}`,
         )
         assert.ok(
-          !field.label.startsWith("options.") &&
-            !field.label.startsWith("rule."),
-          `label "${field.label}" must not include options./rule. prefix`,
+          !dottedPath.test(field.label),
+          `label "${field.label}" must not use options./rule. paths`,
         )
+        if (field.description) {
+          assert.ok(
+            !dottedPath.test(field.description),
+            `description must not use options./rule. paths: ${field.description}`,
+          )
+        }
       }
     }
     const readonly = groups

@@ -66,13 +66,13 @@ export const zh: Translation = {
   groupBasicTitle: "控件",
   groupBasicDescription: "顶层 Control 字段（非对象）。",
   groupOptionsTitle: "高级选项",
-  groupOptionsDescription: "JSON Forms Control `options` — 高级渲染设置。",
+  groupOptionsDescription: "JSON Forms Control 高级渲染设置（嵌套 options 对象）。",
   groupOptionsDescriptionArray:
-    "JSON Forms Control `options` — 高级渲染设置（含数组选项）。",
+    "JSON Forms Control 高级渲染设置（含数组相关选项）。",
   groupRuleTitle: "Side-effect conditions",
   groupRuleSubtitle: "副作用条件",
   groupRuleDescription:
-    "何时/如何施加副作用（例如始终 Hide → `rule.effect = HIDE`）。不与基础字段混排；从不写入 `options.hide`。",
+    "何时/如何施加副作用（例如始终 Hide）。与基础字段分开；从不写入 hide 选项标志。",
 
   fieldScope: "Scope",
   fieldLabel: "标签",
@@ -81,9 +81,9 @@ export const zh: Translation = {
   fieldPath: "路径",
   fieldArrayItemHint: "数组项字段",
   fieldArrayItemHintDescription:
-    "数组项字段（`options.detail`）— scope 相对每个数组项，而非面板根。",
+    "数组项字段（detail 布局）— scope 相对每个数组项，而非面板根。",
   fieldOptionsReadonly: "readonly",
-  fieldOptionsReadonlyDescription: "JSON Forms `options.readonly`。",
+  fieldOptionsReadonlyDescription: "在 JSON Forms 中将控件设为只读。",
   fieldOptionsShowUnfocusedDescription: "showUnfocusedDescription",
   fieldOptionsShowUnfocusedDescriptionDescription: "控件未聚焦时也显示描述。",
   fieldOptionsShowSortButtons: "showSortButtons",
@@ -97,5 +97,5 @@ export const zh: Translation = {
     "内联项 UI schema（{count} 个字段）。请在画布上编辑字段。",
   fieldRuleHide: "在表单中隐藏",
   fieldRuleHideDescription:
-    "通过 JSON Forms `rule` 施加 HIDE 效果（不会写 `options.hide`）。",
+    "通过 JSON Forms HIDE 规则施加隐藏（不会写 hide 选项标志）。",
 }

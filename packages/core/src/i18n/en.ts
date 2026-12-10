@@ -67,13 +67,14 @@ export const en: Translation = {
   groupBasicTitle: "Control",
   groupBasicDescription: "Top-level Control fields (non-object).",
   groupOptionsTitle: "Advanced options",
-  groupOptionsDescription: "JSON Forms Control `options` — advanced renderer settings.",
+  groupOptionsDescription:
+    "Advanced JSON Forms Control renderer settings (nested options object).",
   groupOptionsDescriptionArray:
-    "JSON Forms Control `options` — advanced renderer settings (includes array options).",
+    "Advanced JSON Forms Control renderer settings, including array options.",
   groupRuleTitle: "Side-effect conditions",
   groupRuleSubtitle: "副作用条件",
   groupRuleDescription:
-    "When / how side effects apply (e.g. always Hide → `rule.effect = HIDE`). Not mixed with basic fields; never writes `options.hide`.",
+    "When / how side effects apply (e.g. always Hide). Kept separate from basic fields; never writes a hide option flag.",
 
   fieldScope: "Scope",
   fieldLabel: "Label",
@@ -82,9 +83,9 @@ export const en: Translation = {
   fieldPath: "Path",
   fieldArrayItemHint: "Array item field",
   fieldArrayItemHintDescription:
-    "Array item field (`options.detail`) — scope is relative to each array item, not the panel root.",
+    "Array item field (detail layout) — scope is relative to each array item, not the panel root.",
   fieldOptionsReadonly: "readonly",
-  fieldOptionsReadonlyDescription: "JSON Forms `options.readonly`.",
+  fieldOptionsReadonlyDescription: "Marks the control as read-only in JSON Forms.",
   fieldOptionsShowUnfocusedDescription: "showUnfocusedDescription",
   fieldOptionsShowUnfocusedDescriptionDescription:
     "Show description even when the control is not focused.",
@@ -100,5 +101,5 @@ export const en: Translation = {
     "Inline item UI schema ({count} field{plural}). Edit fields on the canvas.",
   fieldRuleHide: "Hide in form",
   fieldRuleHideDescription:
-    "Applies the HIDE effect via JSON Forms `rule` (not `options.hide`).",
+    "Applies the JSON Forms HIDE rule effect (does not write a hide option flag).",
 }

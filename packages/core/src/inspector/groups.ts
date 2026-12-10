@@ -248,7 +248,7 @@ export function readControlInspectorField(
     case "path":
       return path
     case "array-item-hint":
-      return "Array item field (`options.detail`)"
+      return "Array item field (detail layout)"
     case "options.readonly":
       return Boolean(control.options?.readonly)
     case "options.showUnfocusedDescription":
