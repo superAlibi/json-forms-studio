@@ -1,5 +1,5 @@
 import { getActiveStep } from "./document.js"
-import { getNodeAtPath, parsePath } from "./paths.js"
+import { getNodeAtPath, isDetailPath, parsePath } from "./paths.js"
 import { isContainerNode, isControlNode } from "./nesting.js"
 import type {
   ContainerNode,
@@ -63,6 +63,9 @@ export function selectionLabel(target: SelectedTarget): string {
       typeof target.node.label === "string"
         ? target.node.label
         : target.node.scope.split("/").pop()
+    if (isDetailPath(target.path)) {
+      return `Array item · ${label}`
+    }
     return `Control · ${label}`
   }
   return `${target.node.type}${target.node.label ? ` · ${target.node.label}` : ""}`

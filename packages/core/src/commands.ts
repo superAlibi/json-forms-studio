@@ -7,6 +7,7 @@ import {
   getNodeAtPath,
   insertAtRoot,
   insertIntoContainer,
+  insertIntoDetail,
   removeAtPath,
   parsePath,
 } from "./paths.js"
@@ -363,7 +364,7 @@ export function applyDrop(
         insertAtRoot(panel, node, insertIndex)
         if (insertIndex !== undefined) insertIndex += 1
       }
-    } else {
+    } else if (target.location === "container") {
       let insertIndex = target.index
       for (const node of mapped.nodes) {
         if (node.type !== "Control") {
@@ -397,6 +398,17 @@ export function applyDrop(
         }
         if (insertIndex !== undefined) insertIndex += 1
       }
+    } else {
+      // detail — rejected by canDrop for palette payloads
+      return {
+        doc,
+        issues: [
+          allowed.issue ?? {
+            code: "DETAIL_DROP_REJECTED",
+            message: "Cannot drop palette items into array detail.",
+          },
+        ],
+      }
     }
     return { doc: next, issues: validatePanelNesting(panel) }
   }
@@ -410,6 +422,68 @@ export function applyDrop(
         { code: "INVALID_PATH", message: `Invalid path "${payload.path}".` },
       ],
     }
+  }
+
+  // Array detail reorder (ADR-0009): stay inside the same options.detail list.
+  if (from.kind === "detail") {
+    if (target.location !== "detail" || target.controlPath !== from.controlPath) {
+      return {
+        doc,
+        issues: [
+          allowed.issue ?? {
+            code: "DETAIL_SCOPE_LOCKED",
+            message:
+              "Array item fields can only be reordered within the same array detail.",
+          },
+        ],
+      }
+    }
+
+    if (
+      target.index === from.index ||
+      target.index === from.index + 1
+    ) {
+      return { doc, issues: [] }
+    }
+
+    let insertIndex = target.index
+    if (
+      insertIndex !== undefined &&
+      from.index < insertIndex
+    ) {
+      insertIndex -= 1
+    }
+
+    const removed = removeAtPath(panel, payload.path)
+    if (!removed.ok || !removed.removed || !isControlNode(removed.removed)) {
+      return {
+        doc,
+        issues: [
+          {
+            code: "NODE_NOT_FOUND",
+            message: `No node at path "${payload.path}".`,
+          },
+        ],
+      }
+    }
+    const ok = insertIntoDetail(
+      panel,
+      from.controlPath,
+      removed.removed,
+      insertIndex,
+    )
+    if (!ok) {
+      return {
+        doc,
+        issues: [
+          {
+            code: "NODE_NOT_FOUND",
+            message: `No array Control at path "${from.controlPath}".`,
+          },
+        ],
+      }
+    }
+    return { doc: next, issues: [] }
   }
 
   // Adjust target index when removing from the same list before the insert point.
@@ -485,7 +559,7 @@ export function applyDrop(
   } else if (isControlNode(node)) {
     if (adjustedTarget.location === "root") {
       insertAtRoot(panel, node, adjustedTarget.index)
-    } else {
+    } else if (adjustedTarget.location === "container") {
       const ok = insertIntoContainer(
         panel,
         adjustedTarget.containerIndex,
@@ -503,6 +577,18 @@ export function applyDrop(
             },
           ],
         }
+      }
+    } else {
+      // detail target should have been rejected by canDrop for non-detail sources
+      insertAtRoot(panel, node, from.kind === "root" ? from.index : undefined)
+      return {
+        doc: next,
+        issues: [
+          allowed.issue ?? {
+            code: "DETAIL_DROP_REJECTED",
+            message: "Cannot move a panel Control into array detail.",
+          },
+        ],
       }
     }
   }
