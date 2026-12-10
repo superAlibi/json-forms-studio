@@ -230,10 +230,22 @@ function scopeLabel(scope: string) {
           >
             <div class="mb-2 flex items-center justify-between gap-2">
               <div
-                class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted"
+                class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted min-w-0"
               >
-                <UIcon name="i-lucide-layout-dashboard" class="size-3.5" />
-                {{ el.label || el.type }}
+                <UIcon
+                  :name="
+                    el.type === 'HorizontalLayout'
+                      ? 'i-lucide-columns-2'
+                      : el.type === 'VerticalLayout'
+                        ? 'i-lucide-rows-2'
+                        : 'i-lucide-layout-dashboard'
+                  "
+                  class="size-3.5 shrink-0"
+                />
+                <span class="truncate" data-testid="container-type-label">
+                  {{ el.type
+                  }}<template v-if="el.label"> · {{ el.label }}</template>
+                </span>
               </div>
               <UButton
                 icon="i-lucide-trash-2"
@@ -252,16 +264,26 @@ function scopeLabel(scope: string) {
             >
               Drop fields here (containers are not allowed inside)
             </div>
-            <ul v-else class="space-y-1.5">
+            <ul
+              v-else
+              class="gap-1.5"
+              :class="
+                el.type === 'HorizontalLayout'
+                  ? 'flex flex-row flex-wrap items-stretch'
+                  : 'flex flex-col'
+              "
+              data-testid="container-children"
+            >
               <li
                 v-for="(child, childIndex) in el.elements"
                 :key="childIndex"
-                class="group flex items-center gap-2 rounded-md border bg-elevated/50 px-2 py-1.5 text-sm cursor-grab"
-                :class="
+                class="group flex items-center gap-2 rounded-md border bg-elevated/50 px-2 py-1.5 text-sm cursor-grab min-w-0"
+                :class="[
                   isSelected(`root/${index}/elements/${childIndex}`)
                     ? 'border-primary ring-2 ring-primary/30'
-                    : 'border-default'
-                "
+                    : 'border-default',
+                  el.type === 'HorizontalLayout' ? 'flex-1 basis-40' : '',
+                ]"
                 draggable="true"
                 @click="onSelect($event, `root/${index}/elements/${childIndex}`)"
                 @dragstart.stop="

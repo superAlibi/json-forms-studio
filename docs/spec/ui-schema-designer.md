@@ -174,3 +174,4 @@ object/array 中间节点不可拖。
 - 2026-12-10：布局改为左调色板 / 中画布 / 右检查器 + 底部 JSON & JSON Forms 预览（JFD-6）。
 - 2026-12-10：panel 节点可删除；used-scope 随文档重算。
 - 2026-12-10：Step 支持 icon / title / description 编辑与导出。
+- 2026-12-10：容器 Layout type 切换反映到画布子项排列（Horizontal 横排）。

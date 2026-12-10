@@ -84,14 +84,38 @@ const containerLabel = computed({
   },
 })
 
+type ContainerLayoutType = "VerticalLayout" | "HorizontalLayout" | "Group"
+
+function asContainerType(value: unknown): ContainerLayoutType | null {
+  if (value === "VerticalLayout" || value === "HorizontalLayout" || value === "Group") {
+    return value
+  }
+  if (value && typeof value === "object" && "value" in value) {
+    return asContainerType((value as { value: unknown }).value)
+  }
+  return null
+}
+
+function asPanelType(
+  value: unknown,
+): "VerticalLayout" | "HorizontalLayout" | null {
+  if (value === "VerticalLayout" || value === "HorizontalLayout") return value
+  if (value && typeof value === "object" && "value" in value) {
+    return asPanelType((value as { value: unknown }).value)
+  }
+  return null
+}
+
 const containerType = computed({
   get: () =>
     target.value?.kind === "container"
       ? target.value.node.type
       : "Group",
-  set: (value: "VerticalLayout" | "HorizontalLayout" | "Group") => {
+  set: (value: unknown) => {
     if (target.value?.kind !== "container") return
-    emit("updateContainer", target.value.path, { type: value })
+    const type = asContainerType(value)
+    if (!type || type === target.value.node.type) return
+    emit("updateContainer", target.value.path, { type })
   },
 })
 
@@ -100,8 +124,10 @@ const panelType = computed({
     target.value?.kind === "panel"
       ? target.value.panel.type
       : "VerticalLayout",
-  set: (value: "VerticalLayout" | "HorizontalLayout") => {
-    emit("setOrientation", value)
+  set: (value: unknown) => {
+    const type = asPanelType(value)
+    if (!type) return
+    emit("setOrientation", type)
   },
 })
 

@@ -119,14 +119,25 @@ async function copyJson() {
   margin-bottom: 0.25rem;
 }
 .jsonforms-preview :deep(.vertical-layout),
-.jsonforms-preview :deep(.horizontal-layout),
 .jsonforms-preview :deep(.group) {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
 .jsonforms-preview :deep(.horizontal-layout) {
+  display: flex;
   flex-direction: row;
   flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+.jsonforms-preview :deep(.horizontal-layout-item) {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.jsonforms-preview :deep(.horizontal-layout-item input),
+.jsonforms-preview :deep(.horizontal-layout-item select),
+.jsonforms-preview :deep(.horizontal-layout-item textarea) {
+  max-width: 100%;
 }
 </style>
