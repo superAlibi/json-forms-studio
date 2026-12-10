@@ -347,11 +347,7 @@ const panelTypeItems = [
             <div v-else-if="field.control === 'checkbox'" class="space-y-1">
               <UCheckbox
                 :model-value="Boolean(fieldValue(field))"
-                :label="
-                  field.objectKey
-                    ? `${field.objectKey}.${field.label}`
-                    : field.label
-                "
+                :label="field.label"
                 :data-testid="field.testId"
                 @update:model-value="setField(field.id, $event === true)"
               />

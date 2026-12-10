@@ -68,6 +68,26 @@ describe("inspector property groups", () => {
     assert.ok(basicIds.includes("description"))
     assert.ok(!basicIds.some((id) => id.startsWith("options.")))
     assert.ok(!basicIds.some((id) => id.startsWith("rule.")))
+
+    // UI labels drop the object prefix; field ids keep options.* / rule.* for patching.
+    for (const group of groups.filter((g) => g.kind === "object")) {
+      for (const field of group.fields) {
+        assert.ok(
+          field.id.startsWith(`${group.objectKey}.`),
+          `field id ${field.id} should stay under ${group.objectKey}`,
+        )
+        assert.ok(
+          !field.label.startsWith("options.") &&
+            !field.label.startsWith("rule."),
+          `label "${field.label}" must not include options./rule. prefix`,
+        )
+      }
+    }
+    const readonly = groups
+      .find((g) => g.id === "options")!
+      .fields.find((f) => f.id === "options.readonly")!
+    assert.equal(readonly.label, "readonly")
+    assert.equal(readonly.id, "options.readonly")
   })
 
   it("exposes array options (showSortButtons, elementLabelProp, detail) for array Controls", () => {
