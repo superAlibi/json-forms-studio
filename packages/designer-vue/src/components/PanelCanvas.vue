@@ -134,15 +134,17 @@ function controlCaption(el: ControlNode) {
 
 function slotClass(target: DropTarget, horizontal: boolean) {
   const active = isActive(target)
+  // Keep a generous hit target (hard to aim at 6px gaps) while the
+  // visual fill stays subtle until dragover highlights the slot.
   if (horizontal) {
     return [
-      "shrink-0 self-stretch rounded transition-colors",
-      active ? "w-2 bg-primary/70" : "w-1.5 bg-transparent hover:bg-primary/20",
+      "shrink-0 self-stretch rounded transition-colors min-w-3",
+      active ? "w-3 bg-primary/70" : "w-3 bg-transparent hover:bg-primary/15",
     ]
   }
   return [
-    "w-full rounded transition-colors",
-    active ? "h-2 bg-primary/70" : "h-1.5 bg-transparent",
+    "w-full rounded transition-colors min-h-3",
+    active ? "h-3 bg-primary/70" : "h-3 bg-transparent",
   ]
 }
 </script>
