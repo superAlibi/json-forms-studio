@@ -9,6 +9,20 @@ export type {
   DesignerSlotPropsMap,
 } from "./types.js"
 
+export type {
+  PaletteContainerInfo,
+  PaletteDndGuide,
+  SelectionHierarchyLevel,
+} from "./slot-context.js"
+export {
+  PALETTE_DND_MIME,
+  DEFAULT_PALETTE_CONTAINERS,
+  DEFAULT_PALETTE_DND_GUIDE,
+  buildSelectionHierarchy,
+  selectionTypeOf,
+  buildAvailablePropertiesSchema,
+} from "./slot-context.js"
+
 export {
   NOT_APPLICABLE,
   rankWith,

@@ -175,6 +175,9 @@ export type {
   RenderRegistry,
   CreateRenderRegistryOptions,
   ContextPredicate,
+  PaletteContainerInfo,
+  PaletteDndGuide,
+  SelectionHierarchyLevel,
 } from "./render/index.js"
 export {
   NOT_APPLICABLE,
@@ -189,4 +192,10 @@ export {
   defineRender,
   defineRendererEntry,
   createRenderRegistry,
+  PALETTE_DND_MIME,
+  DEFAULT_PALETTE_CONTAINERS,
+  DEFAULT_PALETTE_DND_GUIDE,
+  buildSelectionHierarchy,
+  selectionTypeOf,
+  buildAvailablePropertiesSchema,
 } from "./render/index.js"

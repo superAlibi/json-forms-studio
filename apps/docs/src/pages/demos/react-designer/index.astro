@@ -1,0 +1,14 @@
+---
+import DemoAppLayout from "../../../layouts/DemoAppLayout.astro"
+import ReactDesignerDemo from "../../../components/demos/ReactDesignerDemo.tsx"
+---
+
+<DemoAppLayout
+  title="React designer"
+  packageName="@jfs/designer-react"
+  description="Default minimal React designer demo (ui-schema only)."
+  framework="react"
+  demoId="minimal"
+>
+  <ReactDesignerDemo client:only="react" variant="minimal" />
+</DemoAppLayout>

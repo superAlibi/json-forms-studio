@@ -1,8 +1,9 @@
 /**
  * @jfs/designer-react — ui-schema designer chrome (component library).
- * Consumes `@jfs/core` `defineRender` entries via DesignerShell `renderers`.
- * Pass `locale` / `messages` on DesignerShell (or wrap with `I18nProvider`).
- * Does not ship JSON Forms form preview.
+ * DesignerShell is palette / canvas / inspector only — app toolbars
+ * (sample / import / export) belong in the host demo shell.
+ * Consumes `@jfs/core` `defineRender` via `renderers`; optional controlled `document`.
+ * Pass `locale` / `messages` (or wrap with `I18nProvider`) for i18n.
  */
 export { DesignerShell } from "./DesignerShell"
 export type { DesignerShellProps } from "./DesignerShell"

@@ -1,0 +1,56 @@
+---
+import DemoAppLayout from "../../../layouts/DemoAppLayout.astro"
+import ReactPreviewIslandDemo from "../../../components/demos/ReactPreviewIslandDemo.tsx"
+import FormPreviewDemo from "../../../components/demos/FormPreviewDemo.vue"
+---
+
+<DemoAppLayout
+  title="React · preview"
+  packageName="@jfs/designer-react"
+  description="JSON Forms consumer preview nested inside the React demo island."
+  framework="react"
+  demoId="preview"
+>
+  <div class="jfs-react-preview-stack">
+    <ReactPreviewIslandDemo client:only="react" />
+    <section class="jfs-react-preview-stack__preview" data-testid="react-island-preview">
+      <p class="jfs-react-preview-stack__note">
+        Preview is nested in the React demo island (JSON Forms consumer demo).
+        <code>@jfs/designer-react</code> does not ship form preview.
+      </p>
+      <FormPreviewDemo client:only="vue" />
+    </section>
+  </div>
+</DemoAppLayout>
+
+<style>
+  .jfs-react-preview-stack {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    height: 100%;
+  }
+
+  .jfs-react-preview-stack > :first-child {
+    flex: 1 1 55%;
+    min-height: 16rem;
+  }
+
+  .jfs-react-preview-stack__preview {
+    flex: 0 0 auto;
+    border-top: 1px solid #e4e4e7;
+    background: #fafafa;
+  }
+
+  .jfs-react-preview-stack__note {
+    margin: 0;
+    padding: 0.75rem 1rem 0;
+    font-size: 0.8125rem;
+    color: #52525b;
+  }
+
+  .jfs-react-preview-stack__preview .jfs-demo-frame {
+    min-height: 18rem;
+    height: auto;
+  }
+</style>

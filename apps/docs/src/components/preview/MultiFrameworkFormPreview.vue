@@ -129,7 +129,7 @@ onBeforeUnmount(() => {
   <div class="jfs-pg-preview">
     <div class="jfs-pg-preview__toolbar">
       <label class="jfs-pg-preview__field">
-        <span>框架</span>
+        <span>Framework</span>
         <select v-model="framework">
           <option v-for="f in frameworks()" :key="f" :value="f">
             {{ frameworkLabel(f) }}
@@ -137,7 +137,7 @@ onBeforeUnmount(() => {
         </select>
       </label>
       <label class="jfs-pg-preview__field">
-        <span>UI 库</span>
+        <span>UI library</span>
         <select v-model="uiLibrary">
           <option v-for="ui in availableUi" :key="ui" :value="ui">
             {{ uiLibraryLabel(ui) }}
@@ -150,7 +150,7 @@ onBeforeUnmount(() => {
       </span>
     </div>
 
-    <p v-if="loading" class="jfs-pg-preview__status">加载预览…</p>
+    <p v-if="loading" class="jfs-pg-preview__status">Loading preview…</p>
     <p v-else-if="error" class="jfs-pg-preview__error">{{ error }}</p>
     <div ref="hostEl" class="jfs-pg-preview__host" />
   </div>

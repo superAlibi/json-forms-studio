@@ -26,8 +26,9 @@
 | 包管理 / 语言 | **pnpm** workspaces + **TypeScript**（ADR-0001，**Accepted**） |
 | v1 chrome | **Vue 3** + **Nuxt UI** `@jfs/designer-vue`；**React** `@jfs/designer-react` |
 | 可运行应用 | **`apps/docs`** Astro Starlight（文档 + demos） |
-| 表单预览 | 设计器包**不提供**；docs demos 本地多框架演示（ADR-0007） |
-| 扩展 | **`defineRender`** 三栏槽位（ADR-0008） |
+| 表单预览 | 设计器包**不提供**；嵌套在 Vue/React demo island（ADR-0007） |
+| 扩展 | **`defineRender`** 三栏槽位（ADR-0008）；左右槽提供 schema/DnD/selection 上下文 |
+| 产品边界 | 包只编辑 **ui-schema**；JSON Forms 自定义 renderer 仅 demos/docs 教程 |
 | 文档位置 | Project Library `docs/` 与仓库 `docs/` 同步镜像 |
 
 ## 交互模型摘要（不可轻易改动）

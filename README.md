@@ -29,8 +29,9 @@ This product designs and exports **ui-schema** (bound to an existing json-schema
 ```bash
 pnpm install
 pnpm --filter @jfs/core build
-pnpm dev              # apps/docs → http://127.0.0.1:4321
+pnpm dev              # apps/docs → http://127.0.0.1:4330
 ```
+
 
 Other scripts:
 

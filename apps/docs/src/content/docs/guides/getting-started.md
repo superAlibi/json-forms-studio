@@ -3,6 +3,16 @@ title: Getting started
 description: Install workspace packages and open the Starlight docs/demos app.
 ---
 
+## Product boundary
+
+**JSON Forms Studio packages only edit ui-schema** (bound to an existing json-schema). They do **not** ship product extras such as:
+
+- JSON Forms form preview / runtime renderers
+- Custom JSON Forms control renderers as package features
+- A general-purpose form builder beyond ui-schema
+
+Demos may still **show** JSON Forms consumer preview and custom renderer extras. Tutorials for those live in docs (see [Custom JSON Forms renderers](/guides/custom-json-forms-renderers/)) — they are not part of `@jfs/designer-*`.
+
 ## Monorepo layout
 
 | Path | Package | Role |
@@ -20,18 +30,35 @@ pnpm --filter @jfs/core build
 pnpm --filter @jfs/docs dev
 ```
 
-Open `http://127.0.0.1:4321`.
+Open `http://127.0.0.1:4330` (preferred local docs port).
 
 ## Docs vs demos
 
 - **Guides / reference** use the normal Starlight docs chrome (sidebar + TOC).
-- **Designer / preview demos** use an independent full-bleed app layout under `/demos/*` (no Starlight sidebar).
+- **Designer demos** use an independent full-bleed app layout under `/demos/*` (no Starlight sidebar).
+- Shared demo chrome links **Vue** and **React** only. **Preview** is nested inside each framework island (not the outer header).
+
+## Demo set
+
+| Route | What it shows |
+| --- | --- |
+| [`/demos/vue-designer/`](/demos/vue-designer/) | Default **minimal** Vue shell |
+| [`/demos/vue-designer/custom-left/`](/demos/vue-designer/custom-left/) | Custom left via `defineRender` / `isSlot("palette")` |
+| [`/demos/vue-designer/custom-right/`](/demos/vue-designer/custom-right/) | Custom right via `defineRender` / `isSlot("inspector")` |
+| [`/demos/vue-designer/preview/`](/demos/vue-designer/preview/) | Preview nested in the Vue island |
+| [`/demos/react-designer/`](/demos/react-designer/) | Default **minimal** React shell |
+| [`/demos/react-designer/custom-left/`](/demos/react-designer/custom-left/) | Custom left via `defineRender` / `isSlot("palette")` |
+| [`/demos/react-designer/custom-right/`](/demos/react-designer/custom-right/) | Custom right via `defineRender` / `isSlot("inspector")` |
+| [`/demos/react-designer/preview/`](/demos/react-designer/preview/) | Preview nested in the React island |
 
 ## Boundaries
 
 - Designer packages **do not** ship JSON Forms form preview.
-- Form preview lives under `/demos/form-preview/` (JSON Forms consumer).
+- `DesignerShell` is **palette / canvas / inspector** only — Sample schema / Import / Export live in the **demo app shell** outside the package component.
 - Customize palette / design area / inspector via `defineRender` (see [defineRender](/guides/define-render/)).
+- Left slot props include original `jsonSchema`, `containers`, and `dnd` guidance.
+- Right slot props include `selectionHierarchy`, `selectionType`, and `availablePropertiesSchema`.
+- Hosts may pass controlled `document` / `v-model:document` so app chrome can load schemas and export.
 
 ## Locale (i18n)
 

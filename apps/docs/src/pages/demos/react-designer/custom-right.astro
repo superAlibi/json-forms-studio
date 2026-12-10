@@ -1,0 +1,14 @@
+---
+import DemoAppLayout from "../../../layouts/DemoAppLayout.astro"
+import ReactDesignerDemo from "../../../components/demos/ReactDesignerDemo.tsx"
+---
+
+<DemoAppLayout
+  title="React · custom right"
+  packageName="@jfs/designer-react"
+  description="Custom inspector slot receiving selection hierarchy, type, and property schema."
+  framework="react"
+  demoId="custom-right"
+>
+  <ReactDesignerDemo client:only="react" variant="custom-right" />
+</DemoAppLayout>
