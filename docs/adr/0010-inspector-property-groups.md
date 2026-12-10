@@ -41,10 +41,11 @@ Control 的检查器原先把 `label` / `description`、`options.readonly`、Hid
 
 ## Related canvas layout note
 
-Panel **root** still fills parent height; **children** inside the panel are content-sized and start-aligned by default (not stretched). Implemented in `@jfs/designer-vue` / `@jfs/designer-react` canvas chrome alongside this Inspector work.
+Panel **root** still fills parent height. Vertical panel children keep **content height** (no `flex-grow` / vertical stretch) but take **full panel width** (`items-stretch` / `w-full` on the column axis). Do **not** use `items-start` on a vertical root list — that also shrinks cross-axis width and leaves a left-biased layout. Horizontal roots may still use `items-start` so row children do not stretch in height.
 
 ## Changelog
 
 - 2026-12-10：Accepted；落地 core 分组元数据与 Vue/React 消费。
 - 2026-12-10：同 PR 附带画布「根铺满 / 子不拉伸」布局约定。
 - 2026-12-10：`options` → Advanced options（可折叠）；`rule` → Side-effect conditions / 副作用条件（可折叠）。
+- 2026-12-10：画布澄清 — 子项内容高度 + 全宽（非 `items-start` 左贴）。

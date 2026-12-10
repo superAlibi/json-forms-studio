@@ -51,7 +51,7 @@ v1 交付物是 monorepo **`json-forms-studio`** 中的 **`@jfs/designer-vue`**�
 ```
 
 - **左侧**：Containers + json-schema 属性树（可拖入中栏）。
-- **中栏**：Tabs + 当前步骤 panel；点击节点选中。Panel **根**默认铺满父容器高度；根内子节点默认**内容高度 / start 对齐**，不拉伸填满（与 Inspector 分组无关的画布布局约定）。
+- **中栏**：Tabs + 当前步骤 panel；点击节点选中。Panel **根**默认铺满父容器高度；根内子节点默认**内容高度**（不纵向拉伸），但在垂直根上保持**全宽**（勿用 `items-start` 导致左贴窄条）。
 - **右侧**：选中节点的 JSON Forms 选项检查器（无选中时可编辑 panel 根）。Control：**顶层标量字段置顶**；深层对象成组列于下方且默认可折叠——`options` 为 **Advanced options**，`rule` 为 **Side-effect conditions（副作用条件）**（ADR-0010）；array Control 的 `options` 组含 `showSortButtons` / `elementLabelProp` / `detail` 摘要。
 - **非目标**：`@jfs/designer-vue` 内 Form preview / `@jfs/preview-*` 包。playground 本地预览演示允许。
 - 移动端：调色板 / 画布 / 检查器纵向堆叠。
