@@ -7,12 +7,7 @@
     "baseUrl": ".",
     "paths": {
       "@jfs/core": ["../../packages/core/src/index.ts"],
-      "@jfs/designer-vue": ["../../packages/designer-vue/src/index.ts"],
-      "@jfs/preview-registry": ["../../packages/preview-registry/src/index.ts"],
-      "@jfs/preview-vue/vanilla": ["../../packages/preview-vue/dist/vanilla.d.ts"],
-      "@jfs/preview-vue/vuetify": ["../../packages/preview-vue/dist/vuetify.d.ts"],
-      "@jfs/preview-react": ["../../packages/preview-react/dist/index.d.ts"],
-      "@jfs/preview-solid": ["../../packages/preview-solid/dist/index.d.ts"]
+      "@jfs/designer-vue": ["../../packages/designer-vue/src/index.ts"]
     },
     "noEmit": true
   },

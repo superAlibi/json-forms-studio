@@ -2,25 +2,20 @@
 
 Monorepo for a [JSON Forms](https://jsonforms.io/) **ui-schema designer**.
 
+This product designs and exports **ui-schema** (bound to an existing json-schema). It does **not** ship a live form preview — rendering belongs to JSON Forms consumers.
+
 - **Repository:** `json-forms-studio`
 - **npm scope:** `@jfs`
-- **Designer chrome:** Vue 3 + Nuxt UI (`@jfs/designer-vue`)
-- **Composition app:** `apps/playground` — designer + multi-framework form preview
-- **Form preview libraries:** Vue / React / Solid with switchable JSON Forms UI libraries (ADR-0007)
+- **Designer chrome:** Vue 3 + Nuxt UI component library (`@jfs/designer-vue`)
+- **Runnable app:** `apps/playground`
 
 ## Layout
 
 | Path | Package | Role |
 | --- | --- | --- |
 | `packages/core` | `@jfs/core` | Framework-agnostic `DesignerDocument`, commands, serialization |
-| `packages/designer-vue` | `@jfs/designer-vue` | **Component library**: `DesignerShell` (+ chrome pieces); Preview drawer shell + `#form-preview` slot |
-| `packages/preview-registry` | `@jfs/preview-registry` | Preview target catalog (`framework` × `uiLibrary`) |
-| `packages/preview-vue` | `@jfs/preview-vue` | Vue preview mounts: vanilla + Vuetify |
-| `packages/preview-react` | `@jfs/preview-react` | React preview mounts: vanilla + Material |
-| `packages/preview-solid` | `@jfs/preview-solid` | Solid preview mount: studio vanilla |
-| `apps/playground` | `@jfs/playground` | **Runnable app** composing chrome + multi-framework preview |
-
-`@jfs/designer-vue` does **not** depend on React/Solid preview packages. Framework switching lives in `apps/playground`.
+| `packages/designer-vue` | `@jfs/designer-vue` | **Component library**: `DesignerShell` (+ chrome pieces) |
+| `apps/playground` | `@jfs/playground` | **Runnable SPA** hosting `DesignerShell` |
 
 ## Prerequisites
 
@@ -31,7 +26,6 @@ Monorepo for a [JSON Forms](https://jsonforms.io/) **ui-schema designer**.
 
 ```bash
 pnpm install
-pnpm build:previews   # also runs via predev
 pnpm dev              # apps/playground → http://127.0.0.1:5173
 ```
 
@@ -42,8 +36,6 @@ pnpm build
 pnpm typecheck
 pnpm test
 ```
-
-`@jfs/designer-vue` is a **component package** (no `App.vue` / Vite app entry). The only runnable SPA is `apps/playground`.
 
 ## Docs
 

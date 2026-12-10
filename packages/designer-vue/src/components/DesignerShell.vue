@@ -35,7 +35,6 @@ import {
 import PanelCanvas from "./PanelCanvas.vue"
 import PropertyPalette from "./PropertyPalette.vue"
 import InspectorPanel from "./InspectorPanel.vue"
-import PreviewPane from "./PreviewPane.vue"
 import StepEditModal from "./StepEditModal.vue"
 
 const toast = useToast()
@@ -80,7 +79,6 @@ const selection = ref<SelectionPath | null>(null)
 
 const importOpen = ref(false)
 const exportOpen = ref(false)
-const previewOpen = ref(false)
 const stepEditOpen = ref(false)
 const importMode = ref<"schema" | "document">("schema")
 const importText = ref("")
@@ -423,16 +421,6 @@ function exportFormsBundle() {
         >
           Import document
         </UButton>
-        <UButton
-          color="neutral"
-          variant="soft"
-          size="sm"
-          icon="i-lucide-panel-bottom"
-          data-testid="open-preview"
-          @click="previewOpen = true"
-        >
-          Preview
-        </UButton>
         <UButton color="primary" size="sm" @click="exportOpen = true">
           Export
         </UButton>
@@ -535,16 +523,6 @@ function exportFormsBundle() {
                   orientation === "VerticalLayout" ? "Vertical" : "Horizontal"
                 }}
               </UButton>
-              <UButton
-                size="sm"
-                color="neutral"
-                variant="soft"
-                icon="i-lucide-panel-bottom"
-                data-testid="open-preview-canvas"
-                @click="previewOpen = true"
-              >
-                Preview
-              </UButton>
             </div>
           </div>
 
@@ -577,32 +555,6 @@ function exportFormsBundle() {
       :step="activeStep"
       @save="onSaveStepMeta"
     />
-
-    <UDrawer
-      v-model:open="previewOpen"
-      direction="bottom"
-      :handle="true"
-      :close="true"
-      title="Preview"
-      description="UI Schema JSON and live form for the active step. Form runtime is supplied by the playground app."
-      data-testid="preview-drawer"
-      :ui="{
-        content: 'max-h-[85vh] h-[min(70vh,40rem)]',
-        body: 'min-h-0 flex-1 overflow-hidden',
-      }"
-    >
-      <template #body>
-        <PreviewPane
-          :doc="doc"
-          :panel="activeStep?.panel"
-          :step-label="activeStep ? stepDisplayTitle(activeStep) : undefined"
-        >
-          <template #form-preview="slotProps">
-            <slot name="form-preview" v-bind="slotProps" />
-          </template>
-        </PreviewPane>
-      </template>
-    </UDrawer>
 
     <UModal v-model:open="importOpen">
       <template #content>

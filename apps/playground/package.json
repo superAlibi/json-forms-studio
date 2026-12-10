@@ -2,7 +2,7 @@
   "name": "@jfs/playground",
   "version": "0.0.0",
   "private": true,
-  "description": "Composition app: designer chrome + multi-framework JSON Forms preview",
+  "description": "Runnable SPA hosting @jfs/designer-vue (ui-schema designer)",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,10 +13,6 @@
   "dependencies": {
     "@jfs/core": "workspace:*",
     "@jfs/designer-vue": "workspace:*",
-    "@jfs/preview-react": "workspace:*",
-    "@jfs/preview-registry": "workspace:*",
-    "@jfs/preview-solid": "workspace:*",
-    "@jfs/preview-vue": "workspace:*",
     "@nuxt/ui": "^4.3.0",
     "tailwindcss": "^4.1.0",
     "vue": "^3.5.0"

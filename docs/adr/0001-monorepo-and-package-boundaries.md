@@ -13,20 +13,17 @@
 1. 使用 **pnpm workspaces + TypeScript** monorepo（仓库：`json-forms-studio`）。
 2. 包边界与 npm 名：
    - 目录 `packages/core` → 发布名 **`@jfs/core`**：框架无关的 designer document 模型、步骤/panel 结构、DnD 约束校验、序列化/反序列化、与 JSON Forms ui-schema 的映射。
-   - 目录 `packages/designer-vue` → 发布名 **`@jfs/designer-vue`**：**设计器 chrome 组件库**（导出 `DesignerShell` 等，无 App 入口），Vue 3 + Nuxt UI，依赖 `@jfs/core`；Preview **抽屉壳** + `#form-preview` slot；不依赖 React/Solid preview。
-   - 目录 `apps/playground` → **`@jfs/playground`**：**唯一可运行 SPA**，组合 designer 组件 + 多框架预览。
-   - 目录 `packages/preview-registry` → **`@jfs/preview-registry`**：框架无关的预览目标目录（framework × uiLibrary）。
-   - 目录 `packages/preview-vue` / `preview-react` / `preview-solid` → **`@jfs/preview-vue`** / **`@jfs/preview-react`** / **`@jfs/preview-solid`**：各框架 JSON Forms 预览 mount（见 ADR-0007）。
+   - 目录 `packages/designer-vue` → 发布名 **`@jfs/designer-vue`**：**设计器 chrome 组件库**（导出 `DesignerShell` 等，无 App 入口），Vue 3 + Nuxt UI，依赖 `@jfs/core`。
+   - 目录 `apps/playground` → **`@jfs/playground`**：**唯一可运行 SPA**，挂载 `DesignerShell`。
    - 预留（不做设计器宿主）：`packages/designer-react` → 未来 `@jfs/designer-react` 等，仅复用 `@jfs/core` API，不共享 DOM/组件。
-3. **组合应用**在 `apps/`：`apps/playground` → `@jfs/playground` 组合 designer chrome + 多框架预览（ADR-0007）。设计器包可保留 chrome-only 本地 smoke entry，但 **不是** 多框架预览宿主。
-4. JSON Forms **多框架**运行时预览：库在 `@jfs/preview-*`；**加载与切换**只在 `apps/playground`。**禁止**把 React/Solid/`@jsonforms/react*` 拉进 `@jfs/core` 或 `@jfs/designer-vue`（ADR-0007）。
-5. 公共配置（eslint/tsconfig/vitest）放在仓库根或 `tooling/`，各包通过 references / extends 复用。
+3. **不**在本仓库交付 JSON Forms **表单预览** runtime / `@jfs/preview-*`（见 ADR-0007 Superseded）。预览属于下游 JSON Forms 应用。
+4. 公共配置（eslint/tsconfig/vitest）放在仓库根或 `tooling/`，各包通过 references / extends 复用。
 
 ## Consequences
 
 - **正向**：模型与 UI 解耦；Vue 交付不阻塞未来 React；审计时可按包边界拆 PR；命名与 scope 已锁定便于脚手架。
 - **代价**：需提前约定 `@jfs/core` 的纯 TS API（无 Vue ref / React state）；DnD 适配层按框架各写一层。
-- **明确不做**：v1 不发布多框架**设计器**宿主；多框架仅限 **preview**（ADR-0007）；不把 Nuxt UI 类型泄漏进 `@jfs/core`；不复用 `json-schema-editor` 仓库。
+- **明确不做**：v1 不发布多框架**设计器**宿主；不把 Nuxt UI 类型泄漏进 `@jfs/core`；不复用 `json-schema-editor` 仓库；**不**在产品内做表单预览。
 
 ## Alternatives considered
 
@@ -41,5 +38,4 @@
 
 - 2026-12-10：Accepted；锁定 `json-forms-studio`、`@jfs/core`、`@jfs/designer-vue`、pnpm+TS、`packages/` 布局。
 - 2026-12-10：脚手架按本 ADR 落地；仓库 `docs/adr/` 同步本文件。
-- 2026-12-10：补充 `@jfs/preview-*` / registry；预览跨框架与设计器宿主解耦（见 ADR-0007）。
-- 2026-12-10：启用 `apps/playground` 组合层；撤回「v1 不建 playground」——多框架预览不得耦合进库包。
+- 2026-12-10：曾补充 `@jfs/preview-*`；同日按用户澄清**撤回**产品内预览包，保留 `apps/playground` 仅作设计器宿主。
