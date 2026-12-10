@@ -1,4 +1,5 @@
 /** @jsxImportSource react */
+import { useEffect, useMemo, useState } from "react"
 import {
   buildControlInspectorGroups,
   isDetailPath,
@@ -8,6 +9,7 @@ import {
   selectionLabel,
   type InspectorFieldDef,
   type InspectorFieldId,
+  type InspectorGroupId,
   type InspectorPropertyGroup,
   type InspectorSlotProps,
 } from "@jfs/core"
@@ -25,45 +27,38 @@ function FieldEditor(props: {
       </p>
     )
   }
-  if (field.control === "readonly-text") {
-    return (
-      <label className="jfs-react-field">
-        <span>{field.label}</span>
-        <code data-testid={field.testId}>{String(value)}</code>
-      </label>
-    )
-  }
   if (field.control === "checkbox") {
     return (
-      <label className="jfs-react-field jfs-react-field--check">
-        <input
-          type="checkbox"
-          checked={Boolean(value)}
-          data-testid={field.testId}
-          onChange={(e) => onChange(field.id, e.target.checked)}
-        />
-        <span>
-          {field.objectKey ? `${field.objectKey}.${field.label}` : field.label}
-        </span>
-      </label>
+      <div className="jfs-react-field">
+        <label className="jfs-react-field--check">
+          <input
+            type="checkbox"
+            checked={Boolean(value)}
+            data-testid={field.testId}
+            onChange={(e) => onChange(field.id, e.target.checked)}
+          />
+          <span>
+            {field.objectKey ? `${field.objectKey}.${field.label}` : field.label}
+          </span>
+        </label>
+        {field.description ? (
+          <p className="jfs-react-field__help">{field.description}</p>
+        ) : null}
+      </div>
     )
   }
-  if (field.control === "textarea") {
-    return (
-      <label className="jfs-react-field">
-        <span>{field.label}</span>
-        <textarea
-          rows={2}
-          value={String(value)}
-          data-testid={field.testId}
-          onChange={(e) => onChange(field.id, e.target.value)}
-        />
-      </label>
-    )
-  }
-  return (
-    <label className="jfs-react-field">
-      <span>{field.label}</span>
+
+  const control =
+    field.control === "textarea" ? (
+      <textarea
+        rows={2}
+        value={String(value)}
+        data-testid={field.testId}
+        onChange={(e) => onChange(field.id, e.target.value)}
+      />
+    ) : field.control === "readonly-text" ? (
+      <code data-testid={field.testId}>{String(value)}</code>
+    ) : (
       <input
         type="text"
         value={String(value)}
@@ -71,41 +66,107 @@ function FieldEditor(props: {
         data-testid={field.testId}
         onChange={(e) => onChange(field.id, e.target.value)}
       />
+    )
+
+  return (
+    <label className="jfs-react-field">
+      <span>{field.label}</span>
+      {field.description ? (
+        <p className="jfs-react-field__help">{field.description}</p>
+      ) : null}
+      {control}
     </label>
   )
 }
 
 function ControlGroups(props: {
   groups: InspectorPropertyGroup[]
+  selectionKey: string
   read: (field: InspectorFieldDef) => string | boolean
   onChange: (fieldId: InspectorFieldId, value: unknown) => void
 }) {
+  const [open, setOpen] = useState<Partial<Record<InspectorGroupId, boolean>>>(
+    {},
+  )
+  useEffect(() => {
+    setOpen({})
+  }, [props.selectionKey])
+
+  function expanded(group: InspectorPropertyGroup): boolean {
+    if (!group.collapsible) return true
+    const explicit = open[group.id]
+    if (explicit !== undefined) return explicit
+    return group.defaultCollapsed === false
+  }
+
+  function toggle(group: InspectorPropertyGroup) {
+    if (!group.collapsible) return
+    setOpen((prev) => ({ ...prev, [group.id]: !expanded(group) }))
+  }
+
   return (
     <div className="jfs-react-inspector-groups" data-testid="inspector-control">
-      {props.groups.map((group) => (
-        <section
-          key={group.id}
-          className="jfs-react-inspector-group"
-          data-testid={`inspector-group-${group.id}`}
-          data-group-kind={group.kind}
-          data-object-key={group.objectKey}
-        >
-          <header>
-            <h3>{group.title}</h3>
-            {group.description ? <p>{group.description}</p> : null}
-          </header>
-          <div className="jfs-react-inspector-group__fields">
-            {group.fields.map((field) => (
-              <FieldEditor
-                key={field.id}
-                field={field}
-                value={props.read(field)}
-                onChange={props.onChange}
-              />
-            ))}
-          </div>
-        </section>
-      ))}
+      {props.groups.map((group) => {
+        const isOpen = expanded(group)
+        return (
+          <section
+            key={group.id}
+            className="jfs-react-inspector-group"
+            data-testid={`inspector-group-${group.id}`}
+            data-group-kind={group.kind}
+            data-object-key={group.objectKey}
+            data-collapsible={group.collapsible ? "true" : undefined}
+            data-expanded={isOpen ? "true" : "false"}
+          >
+            {group.collapsible ? (
+              <button
+                type="button"
+                className="jfs-react-inspector-group__toggle"
+                data-testid={`inspector-group-toggle-${group.id}`}
+                aria-expanded={isOpen}
+                onClick={() => toggle(group)}
+              >
+                <span aria-hidden="true">{isOpen ? "▾" : "▸"}</span>
+                <span>
+                  <strong>{group.title}</strong>
+                  {group.subtitle ? (
+                    <span className="jfs-react-inspector-group__subtitle">
+                      {" "}
+                      （{group.subtitle}）
+                    </span>
+                  ) : null}
+                  {group.description ? <p>{group.description}</p> : null}
+                </span>
+              </button>
+            ) : (
+              <header>
+                <h3>
+                  {group.title}
+                  {group.subtitle ? (
+                    <span className="jfs-react-inspector-group__subtitle">
+                      {" "}
+                      （{group.subtitle}）
+                    </span>
+                  ) : null}
+                </h3>
+                {group.description ? <p>{group.description}</p> : null}
+              </header>
+            )}
+            {isOpen ? (
+              <div className="jfs-react-inspector-group__fields">
+                {group.fields.map((field) => (
+                  <FieldEditor
+                    key={field.id}
+                    field={field}
+                    value={props.read(field)}
+                    onChange={props.onChange}
+                  />
+                ))}
+              </div>
+            ) : null}
+          </section>
+        )
+      })}
     </div>
   )
 }
@@ -113,14 +174,17 @@ function ControlGroups(props: {
 export function InspectorPanel(props: InspectorSlotProps) {
   const target = resolveSelection(props.doc, props.selection)
 
-  const controlGroups =
-    target?.kind === "control"
-      ? buildControlInspectorGroups({
-          control: target.node,
-          path: target.path,
-          jsonSchema: props.doc.jsonSchema,
-        })
-      : []
+  const controlGroups = useMemo(
+    () =>
+      target?.kind === "control"
+        ? buildControlInspectorGroups({
+            control: target.node,
+            path: target.path,
+            jsonSchema: props.doc.jsonSchema,
+          })
+        : [],
+    [target, props.doc.jsonSchema],
+  )
 
   function onFieldChange(fieldId: InspectorFieldId, value: unknown) {
     if (target?.kind !== "control") return
@@ -147,6 +211,7 @@ export function InspectorPanel(props: InspectorSlotProps) {
           </p>
           <ControlGroups
             groups={controlGroups}
+            selectionKey={target.path}
             read={(field) =>
               readControlInspectorField(target.node, target.path, field.id)
             }

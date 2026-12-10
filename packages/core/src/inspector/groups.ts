@@ -142,12 +142,14 @@ function optionsGroup(ctx: ControlInspectorContext): InspectorPropertyGroup {
 
   return {
     id: "options",
-    title: "options",
+    title: "Advanced options",
     kind: "object",
     objectKey: "options",
     description: isArray
-      ? "JSON Forms Control `options` (includes array renderer options)."
-      : "JSON Forms Control `options`.",
+      ? "JSON Forms Control `options` — advanced renderer settings (includes array options)."
+      : "JSON Forms Control `options` — advanced renderer settings.",
+    collapsible: true,
+    defaultCollapsed: true,
     fields,
   }
 }
@@ -155,11 +157,14 @@ function optionsGroup(ctx: ControlInspectorContext): InspectorPropertyGroup {
 function ruleGroup(): InspectorPropertyGroup {
   return {
     id: "rule",
-    title: "rule",
+    title: "Side-effect conditions",
+    subtitle: "副作用条件",
     kind: "object",
     objectKey: "rule",
     description:
-      "JSON Forms `rule` — designer Hide writes `rule.effect = HIDE` only (never `options.hide`).",
+      "When / how side effects apply (e.g. always Hide → `rule.effect = HIDE`). Not mixed with basic fields; never writes `options.hide`.",
+    collapsible: true,
+    defaultCollapsed: true,
     fields: [
       {
         id: "rule.hide",
@@ -167,7 +172,7 @@ function ruleGroup(): InspectorPropertyGroup {
         control: "checkbox",
         objectKey: "rule",
         description:
-          "Writes JSON Forms `rule.effect = HIDE` (not `options.hide`).",
+          "Applies the HIDE effect via JSON Forms `rule` (not `options.hide`).",
         testId: "control-hide",
       },
     ],

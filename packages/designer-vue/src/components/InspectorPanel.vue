@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue"
+import { computed, ref, watch } from "vue"
 import {
   buildControlInspectorGroups,
   isDetailPath,
@@ -12,6 +12,7 @@ import {
   type DesignerDocument,
   type InspectorFieldDef,
   type InspectorFieldId,
+  type InspectorGroupId,
   type InspectorPropertyGroup,
   type SelectionPath,
 } from "@jfs/core"
@@ -39,6 +40,31 @@ const controlGroups = computed((): InspectorPropertyGroup[] => {
     jsonSchema: props.doc.jsonSchema,
   })
 })
+
+/** Explicit open state for collapsible advanced groups; resets on selection change. */
+const groupOpen = ref<Partial<Record<InspectorGroupId, boolean>>>({})
+
+watch(
+  () => (target.value?.kind === "control" ? target.value.path : null),
+  () => {
+    groupOpen.value = {}
+  },
+)
+
+function isGroupExpanded(group: InspectorPropertyGroup): boolean {
+  if (!group.collapsible) return true
+  const explicit = groupOpen.value[group.id]
+  if (explicit !== undefined) return explicit
+  return group.defaultCollapsed === false
+}
+
+function toggleGroup(group: InspectorPropertyGroup) {
+  if (!group.collapsible) return
+  groupOpen.value = {
+    ...groupOpen.value,
+    [group.id]: !isGroupExpanded(group),
+  }
+}
 
 function fieldValue(field: InspectorFieldDef): string | boolean {
   if (target.value?.kind !== "control") return ""
@@ -190,21 +216,70 @@ const panelTypeItems = [
       <section
         v-for="group in controlGroups"
         :key="group.id"
-        class="space-y-3 rounded-md border border-default bg-elevated/30 p-3"
+        class="rounded-md border border-default bg-elevated/30 p-3"
         :data-testid="`inspector-group-${group.id}`"
         :data-group-kind="group.kind"
         :data-object-key="group.objectKey ?? undefined"
+        :data-collapsible="group.collapsible ? 'true' : undefined"
+        :data-expanded="isGroupExpanded(group) ? 'true' : 'false'"
       >
         <header class="space-y-0.5">
-          <h3 class="text-xs font-semibold tracking-wide uppercase text-muted">
-            {{ group.title }}
-          </h3>
-          <p v-if="group.description" class="text-[11px] text-muted leading-snug">
-            {{ group.description }}
-          </p>
+          <button
+            v-if="group.collapsible"
+            type="button"
+            class="flex w-full items-start gap-2 text-left rounded-sm hover:bg-elevated/60 -mx-1 px-1 py-0.5"
+            :data-testid="`inspector-group-toggle-${group.id}`"
+            :aria-expanded="isGroupExpanded(group)"
+            @click="toggleGroup(group)"
+          >
+            <UIcon
+              :name="
+                isGroupExpanded(group)
+                  ? 'i-lucide-chevron-down'
+                  : 'i-lucide-chevron-right'
+              "
+              class="size-3.5 text-muted shrink-0 mt-0.5"
+            />
+            <span class="min-w-0 flex-1 space-y-0.5">
+              <span
+                class="flex flex-wrap items-baseline gap-x-1.5 text-xs font-semibold tracking-wide uppercase text-muted"
+              >
+                <span>{{ group.title }}</span>
+                <span
+                  v-if="group.subtitle"
+                  class="normal-case font-normal tracking-normal text-[11px]"
+                >
+                  （{{ group.subtitle }}）
+                </span>
+              </span>
+              <span
+                v-if="group.description"
+                class="block text-[11px] text-muted leading-snug font-normal normal-case tracking-normal"
+              >
+                {{ group.description }}
+              </span>
+            </span>
+          </button>
+          <div v-else class="space-y-0.5">
+            <h3 class="text-xs font-semibold tracking-wide uppercase text-muted">
+              {{ group.title }}
+              <span
+                v-if="group.subtitle"
+                class="ml-1.5 normal-case font-normal tracking-normal text-[11px]"
+              >
+                （{{ group.subtitle }}）
+              </span>
+            </h3>
+            <p
+              v-if="group.description"
+              class="text-[11px] text-muted leading-snug"
+            >
+              {{ group.description }}
+            </p>
+          </div>
         </header>
 
-        <div class="space-y-3">
+        <div v-show="isGroupExpanded(group)" class="mt-3 space-y-3">
           <template v-for="field in group.fields" :key="field.id">
             <p
               v-if="field.control === 'hint'"
@@ -217,8 +292,13 @@ const panelTypeItems = [
             <UFormField
               v-else-if="field.control === 'readonly-text'"
               :label="field.label"
-              :hint="field.description"
             >
+              <p
+                v-if="field.description"
+                class="text-[11px] text-muted leading-snug mb-1"
+              >
+                {{ field.description }}
+              </p>
               <p
                 class="text-xs font-mono break-all text-muted"
                 :data-testid="field.testId"
@@ -230,8 +310,13 @@ const panelTypeItems = [
             <UFormField
               v-else-if="field.control === 'text'"
               :label="field.label"
-              :hint="field.description"
             >
+              <p
+                v-if="field.description"
+                class="text-[11px] text-muted leading-snug mb-1"
+              >
+                {{ field.description }}
+              </p>
               <UInput
                 :model-value="String(fieldValue(field))"
                 :placeholder="field.placeholder"
@@ -243,8 +328,13 @@ const panelTypeItems = [
             <UFormField
               v-else-if="field.control === 'textarea'"
               :label="field.label"
-              :hint="field.description"
             >
+              <p
+                v-if="field.description"
+                class="text-[11px] text-muted leading-snug mb-1"
+              >
+                {{ field.description }}
+              </p>
               <UTextarea
                 :model-value="String(fieldValue(field))"
                 :rows="2"

@@ -53,5 +53,14 @@ export type InspectorPropertyGroup = {
   /** JSON Forms / Control object key for object groups. */
   objectKey?: "options" | "rule"
   description?: string
+  /** Optional gloss (e.g. Chinese) shown beside the title. */
+  subtitle?: string
+  /**
+   * Deep-object groups (`options` / `rule`) are collapsible advanced sections.
+   * Scalars (`basic`) stay always expanded.
+   */
+  collapsible?: boolean
+  /** When `collapsible`, start collapsed (default true for advanced groups). */
+  defaultCollapsed?: boolean
   fields: InspectorFieldDef[]
 }
