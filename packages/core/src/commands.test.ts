@@ -7,6 +7,7 @@ import {
   addStep,
   applyDrop,
   moveNode,
+  removeNode,
   removeStep,
   setJsonSchema,
   setPanelOrientation,
@@ -14,6 +15,7 @@ import {
 } from "./commands.ts"
 import { __resetIdCounter } from "./ids.ts"
 import { canDrop } from "./placement.ts"
+import { countScopeUsage } from "./scopes.ts"
 
 const sampleSchema = {
   type: "object",
@@ -146,5 +148,30 @@ describe("commands + placement", () => {
     if (panel.elements[0] && panel.elements[0].type !== "Control") {
       assert.equal(panel.elements[0].elements[0]?.scope, "#/properties/name")
     }
+  })
+
+  it("removes controls and frees used scopes for other steps", () => {
+    let doc = createEmptyDocument(sampleSchema)
+    doc = addControl(doc, "#/properties/name").doc
+    assert.equal(countScopeUsage(doc).get("#/properties/name"), 1)
+
+    doc = removeNode(doc, "root/0").doc
+    assert.equal(doc.steps[0]!.panel.elements.length, 0)
+    assert.equal(countScopeUsage(doc).get("#/properties/name"), undefined)
+
+    doc = addStep(doc, "Step 2").doc
+    doc = addControl(doc, "#/properties/name").doc
+    assert.equal(countScopeUsage(doc).get("#/properties/name"), 1)
+  })
+
+  it("removes a container and its nested controls from used scopes", () => {
+    let doc = createEmptyDocument(sampleSchema)
+    doc = addContainer(doc, "Group").doc
+    doc = addControl(doc, "#/properties/age", { containerIndex: 0 }).doc
+    assert.equal(countScopeUsage(doc).get("#/properties/age"), 1)
+
+    doc = removeNode(doc, "root/0").doc
+    assert.equal(doc.steps[0]!.panel.elements.length, 0)
+    assert.equal(countScopeUsage(doc).get("#/properties/age"), undefined)
   })
 })

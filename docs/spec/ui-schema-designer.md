@@ -87,6 +87,8 @@ object/array 中间节点不可拖。
 
 **已用属性：** 调色板根据全文档（所有 steps）Control `scope` 派生 used 状态并高亮（`Used ×N`）。重复拖入默认 toast 警告仍允许；`ScopePolicy=block` 可硬拒绝（见 ADR-0004）。
 
+**删除：** 画布节点可删除（悬停/选中垃圾桶、检查器「Remove from panel」、`Delete`/`Backspace`）。删除 Control 或含 Control 的容器后，used-scope 计数立即按文档重算，以便把同一属性放到其他步骤。
+
 ### 4.4 空状态
 
 - 无 json-schema：Properties 区提示导入；Containers 仍可用。
@@ -151,8 +153,9 @@ object/array 中间节点不可拖。
 4. **Palette**：顶部 containers + 下方 schema 属性树；叶子可拖入生成 Control。
 5. **绑定**：Control 带正确 `scope`；导出 JSON 可被 JSON Forms（Vue）消费或通过文档化映射消费。
 6. **持久化**：可导出/再导入 `DesignerDocument` 且往返一致（在合法文档前提下）。
-7. **技术**：`@jfs/designer-vue`（Vue + Nuxt UI）+ `@jfs/core`；`json-forms-studio` 为 pnpm+TS monorepo。
-8. **文档**：ADR/Spec 与实现无未记录的重大偏离。
+7. **删除**：可从 panel 移除选中 Control/容器；used-scope 随之更新。
+8. **技术**：`@jfs/designer-vue`（Vue + Nuxt UI）+ `@jfs/core`；`json-forms-studio` 为 pnpm+TS monorepo。
+9. **文档**：ADR/Spec 与实现无未记录的重大偏离。
 
 ## 9. 已锁定决策（原开放点）
 
@@ -169,4 +172,5 @@ object/array 中间节点不可拖。
 
 - 2026-12-10：命名与全部 v1 默认标为 Accepted；可进入脚手架。
 - 2026-12-10：布局改为左调色板 / 中画布 / 右检查器 + 底部 JSON & JSON Forms 预览（JFD-6）。
+- 2026-12-10：panel 节点可删除；used-scope 随文档重算。
 - 2026-12-10：Step 支持 icon / title / description 编辑与导出。

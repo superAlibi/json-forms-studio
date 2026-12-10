@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue"
+import { computed, onMounted, onUnmounted, ref, watch } from "vue"
 import {
   addStep,
   applyDrop,
@@ -223,10 +223,45 @@ function onCanvasReject(message: string) {
 }
 
 function onRemoveNode(path: string) {
-  applyResult(removeNode(doc.value, path), {
-    selectPath: selection.value === path ? null : selection.value,
+  const result = removeNode(doc.value, path)
+  if (result.issues.length > 0 && result.doc === doc.value) {
+    applyResult(result)
+    return
+  }
+  // Clearing selection lets coerceSelection run after doc update; used-scope
+  // badges recompute from countScopeUsage(doc) automatically.
+  applyResult(result, {
+    selectPath: null,
+    success: "Removed from panel",
   })
 }
+
+function isEditableTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return false
+  const tag = target.tagName
+  return (
+    tag === "INPUT" ||
+    tag === "TEXTAREA" ||
+    tag === "SELECT" ||
+    target.isContentEditable
+  )
+}
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key !== "Delete" && event.key !== "Backspace") return
+  if (isEditableTarget(event.target)) return
+  const path = selection.value
+  if (!path || path === "panel") return
+  event.preventDefault()
+  onRemoveNode(path)
+}
+
+onMounted(() => {
+  window.addEventListener("keydown", onKeydown)
+})
+onUnmounted(() => {
+  window.removeEventListener("keydown", onKeydown)
+})
 
 function onSelectNode(path: string) {
   selection.value = path
@@ -502,6 +537,7 @@ function exportFormsBundle() {
         @update-control="onUpdateControl"
         @update-container="onUpdateContainer"
         @set-orientation="onSetOrientation"
+        @remove="onRemoveNode"
       />
     </div>
 
