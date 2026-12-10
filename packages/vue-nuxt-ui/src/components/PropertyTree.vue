@@ -4,8 +4,7 @@ import {
   translate,
   type SchemaPropertyNode,
 } from "@jfs/core"
-import { setDragPayload } from "../dnd"
-import { useTranslation } from "../i18n"
+import { setDragPayload, useTranslation } from "@jfs/vue"
 
 defineProps<{
   nodes: SchemaPropertyNode[]

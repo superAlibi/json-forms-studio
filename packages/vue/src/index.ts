@@ -1,0 +1,66 @@
+/**
+ * @jfs/vue — headless (uiless) Vue designer core.
+ * Behavior, slots, state, DnD, i18n — no Nuxt UI / shadcn / JSON Forms renderer deps.
+ * Pair with `@jfs/vue-nuxt-ui` or `@jfs/vue-shadcn` for chrome skins.
+ */
+export { default as DesignerShell } from "./components/DesignerShell.vue"
+
+export {
+  provideTranslation,
+  provideI18nConfig,
+  useTranslation,
+  TranslationKey,
+} from "./i18n"
+
+export {
+  provideDesignerToast,
+  useDesignerToast,
+  DesignerToastKey,
+} from "./toast"
+export type {
+  DesignerNotice,
+  DesignerNoticeColor,
+  DesignerToastApi,
+} from "./toast"
+
+export {
+  JFS_DRAG_MIME,
+  JFS_DRAG_PREFIX,
+  getCurrentDragPayload,
+  setDragPayload,
+  readDragPayload,
+  isJfsDrag,
+} from "./dnd"
+
+export { useDesignerShell } from "./useDesignerShell"
+export type {
+  UseDesignerShellOptions,
+  UseDesignerShellResult,
+  DesignerTabItem,
+} from "./useDesignerShell"
+
+export {
+  defineRender,
+  defineRendererEntry,
+  createRenderRegistry,
+  dispatchRenderer,
+  rankWith,
+  isSlot,
+  NOT_APPLICABLE,
+  en,
+  zh,
+  DEFAULT_LOCALE,
+  resolveMessages,
+  registerLocale,
+  createTranslator,
+  translate,
+} from "@jfs/core"
+export type {
+  Translation,
+  I18nConfig,
+  MessageOverrides,
+  MessageKey,
+  LocaleCode,
+  DesignerDocument,
+  DesignerRendererEntry,
+} from "@jfs/core"

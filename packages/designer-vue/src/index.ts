@@ -1,24 +1,30 @@
 /**
- * @jfs/designer-vue — ui-schema designer chrome (component library).
- * DesignerShell is palette / canvas / inspector (+ optional #preview) only —
- * app toolbars (sample / import / export) belong in the host demo shell.
- * Optional `renderers` + `v-model:document` for defineRender / controlled docs.
- * Pass `locale` / `messages` (or `provideTranslation`) for i18n.
+ * @jfs/designer-vue — compatibility façade.
+ * Implementation lives in `@jfs/vue` (headless) + `@jfs/vue-nuxt-ui` (Nuxt UI skin).
+ * Prefer importing those packages directly in new code (ADR-0012).
  */
-export { default as DesignerShell } from "./components/DesignerShell.vue"
-export { default as PanelCanvas } from "./components/PanelCanvas.vue"
-export { default as PropertyPalette } from "./components/PropertyPalette.vue"
-export { default as InspectorPanel } from "./components/InspectorPanel.vue"
-export { default as StepEditModal } from "./components/StepEditModal.vue"
-
 export {
+  DesignerShell,
+  PanelCanvas,
+  PropertyPalette,
+  PropertyTree,
+  InspectorPanel,
+  StepEditModal,
+  cn,
   provideTranslation,
   provideI18nConfig,
   useTranslation,
   TranslationKey,
-} from "./i18n"
-
-export {
+  provideDesignerToast,
+  useDesignerToast,
+  DesignerToastKey,
+  useDesignerShell,
+  JFS_DRAG_MIME,
+  JFS_DRAG_PREFIX,
+  getCurrentDragPayload,
+  setDragPayload,
+  readDragPayload,
+  isJfsDrag,
   defineRender,
   defineRendererEntry,
   createRenderRegistry,
@@ -33,11 +39,21 @@ export {
   registerLocale,
   createTranslator,
   translate,
-} from "@jfs/core"
+} from "@jfs/vue-nuxt-ui"
+
 export type {
+  ClassValue,
+  DesignerNotice,
+  DesignerNoticeColor,
+  DesignerToastApi,
+  UseDesignerShellOptions,
+  UseDesignerShellResult,
+  DesignerTabItem,
   Translation,
   I18nConfig,
   MessageOverrides,
   MessageKey,
   LocaleCode,
-} from "@jfs/core"
+  DesignerDocument,
+  DesignerRendererEntry,
+} from "@jfs/vue-nuxt-ui"

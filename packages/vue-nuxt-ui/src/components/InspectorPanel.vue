@@ -17,7 +17,7 @@ import {
   type InspectorPropertyGroup,
   type SelectionPath,
 } from "@jfs/core"
-import { useTranslation } from "../i18n"
+import { useTranslation } from "@jfs/vue"
 
 const props = defineProps<{
   doc: DesignerDocument

@@ -13,10 +13,13 @@
 1. 使用 **pnpm workspaces + TypeScript** monorepo（仓库：`json-forms-studio`）。
 2. 包边界与 npm 名：
    - 目录 `packages/core` → 发布名 **`@jfs/core`**：框架无关的 designer document 模型、步骤/panel 结构、DnD 约束校验、序列化/反序列化、与 JSON Forms ui-schema 的映射。
-   - 目录 `packages/designer-vue` → 发布名 **`@jfs/designer-vue`**：**设计器 chrome 组件库**（导出 `DesignerShell` 等，无 App 入口），Vue 3 + Nuxt UI，依赖 `@jfs/core`；消费 `defineRender` 槽位（ADR-0008）。
+   - 目录 `packages/vue` → 发布名 **`@jfs/vue`**：**headless（uiless）Vue 设计器核心**（状态 / 槽位 / DnD / i18n），无 UI 库依赖（ADR-0012）。
+   - 目录 `packages/vue-nuxt-ui` / `packages/vue-shadcn` → **`@jfs/vue-nuxt-ui`** / **`@jfs/vue-shadcn`**：Vue chrome 皮肤；**Tailwind CSS** + 导出 **`cn`**（clsx + tailwind-merge）。
+   - 目录 `packages/designer-vue` → 发布名 **`@jfs/designer-vue`**：**兼容再导出** → `@jfs/vue-nuxt-ui`（历史 import 路径）。
    - 目录 `packages/designer-react` → 发布名 **`@jfs/designer-react`**：**React 设计器组件库**，复用 `@jfs/core` 槽位契约。
+   - 目录 `packages/jsonforms-*` → **`@jfs/jsonforms-*`**：JSON Forms 运行时 UI 适配（与设计器正交；ADR-0012）。
    - 目录 `apps/docs` → **`@jfs/docs`**：**Astro Starlight** 文档站 + 分框架 demos / 表单预览岛（ADR-0007）。
-3. **不**发布 `@jfs/preview-*` 包；**不**在 `@jfs/designer-*` 内置表单预览。预览仅作为 `apps/docs` 演示（ADR-0007）。
+3. **不**发布笼统的 `@jfs/preview-*` 包；**不**在设计器 / `@jfs/vue` 内置表单预览。可选 `@jfs/jsonforms-*` 由 demos/宿主显式依赖（ADR-0007 修订 + ADR-0012）。
 4. 公共配置（eslint/tsconfig/vitest）放在仓库根或 `tooling/`，各包通过 references / extends 复用。
 
 ## Consequences
@@ -41,3 +44,4 @@
 - 2026-12-10：曾补充 `@jfs/preview-*`；同日撤回产品内预览包。  
 - 2026-12-10：明确 playground 可承载本地预览演示；设计器包仍无预览（ADR-0007 修订）。
 - 2026-12-10：新增 `@jfs/designer-react`；可运行宿主改为 `apps/docs`（Starlight）；引入 ADR-0008 `defineRender`。
+- 2026-12-10：ADR-0012 — 拆出 `@jfs/vue` / chrome 皮肤 / `@jfs/jsonforms-*`；`designer-vue` 变为兼容层。

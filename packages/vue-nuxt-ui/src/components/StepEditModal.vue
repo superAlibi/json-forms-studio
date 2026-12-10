@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue"
 import type { Step, StepPatch } from "@jfs/core"
-import { useTranslation } from "../i18n"
+import { useTranslation } from "@jfs/vue"
 
 const open = defineModel<boolean>("open", { default: false })
 

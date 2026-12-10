@@ -1,0 +1,29 @@
+{
+  "name": "@jfs/vue",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Headless (uiless) Vue 3 designer core for JSON Forms Studio — state, slots, DnD, i18n; no UI library",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "build": "vue-tsc -p tsconfig.json --noEmit",
+    "typecheck": "vue-tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "dependencies": {
+    "@jfs/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^5.9.3",
+    "vue": "^3.5.0",
+    "vue-tsc": "^2.2.0"
+  }
+}

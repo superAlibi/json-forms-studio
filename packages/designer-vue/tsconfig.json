@@ -1,22 +1,18 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "composite": true,
     "jsx": "preserve",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["vite/client", "node"],
     "baseUrl": ".",
     "paths": {
-      "@jfs/core": ["../core/src/index.ts"]
+      "@jfs/core": ["../core/src/index.ts"],
+      "@jfs/vue": ["../vue/src/index.ts"],
+      "@jfs/vue-nuxt-ui": ["../vue-nuxt-ui/src/index.ts"]
     },
-    "noEmit": true
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false
   },
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.tsx",
-    "src/**/*.vue",
-    "auto-imports.d.ts",
-    "components.d.ts"
-  ],
-  "references": [{ "path": "../core" }]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"]
 }

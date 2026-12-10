@@ -2,7 +2,7 @@
   "name": "@jfs/designer-vue",
   "version": "0.0.0",
   "private": true,
-  "description": "Vue 3 + Nuxt UI designer chrome components for JSON Forms Studio",
+  "description": "Compatibility re-export of @jfs/vue-nuxt-ui (Vue + Nuxt UI designer chrome)",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
@@ -19,7 +19,9 @@
     "vue": "^3.5.0"
   },
   "dependencies": {
-    "@jfs/core": "workspace:*"
+    "@jfs/core": "workspace:*",
+    "@jfs/vue": "workspace:*",
+    "@jfs/vue-nuxt-ui": "workspace:*"
   },
   "devDependencies": {
     "@nuxt/ui": "^4.3.0",

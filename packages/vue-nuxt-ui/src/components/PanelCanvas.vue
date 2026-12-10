@@ -17,7 +17,7 @@ import {
   isJfsDrag,
   readDragPayload,
   setDragPayload,
-} from "../dnd"
+} from "@jfs/vue"
 
 const props = defineProps<{
   panel: PanelNode

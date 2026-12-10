@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue"
 import type { ContainerNode, SchemaPropertyNode } from "@jfs/core"
-import { setDragPayload } from "../dnd"
-import { useTranslation } from "../i18n"
+import { setDragPayload, useTranslation } from "@jfs/vue"
 import PropertyTree from "./PropertyTree.vue"
 
 defineProps<{
