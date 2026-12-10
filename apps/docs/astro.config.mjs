@@ -35,6 +35,7 @@ export default defineConfig({
           items: [
             { label: "Getting started", slug: "guides/getting-started" },
             { label: "defineRender", slug: "guides/define-render" },
+            { label: "Designer i18n", slug: "guides/i18n" },
             {
               label: "Custom JSON Forms renderers",
               slug: "guides/custom-json-forms-renderers",
@@ -56,6 +57,7 @@ export default defineConfig({
               link: "/demos/vue-designer/custom-right/",
             },
             { label: "Vue · preview", link: "/demos/vue-designer/preview/" },
+            { label: "Vue · i18n", link: "/demos/vue-designer/i18n/" },
             { label: "React · minimal", link: "/demos/react-designer/" },
             {
               label: "React · custom left",
@@ -69,6 +71,7 @@ export default defineConfig({
               label: "React · preview",
               link: "/demos/react-designer/preview/",
             },
+            { label: "React · i18n", link: "/demos/react-designer/i18n/" },
           ],
         },
         {

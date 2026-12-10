@@ -1,0 +1,14 @@
+---
+import DemoAppLayout from "../../../layouts/DemoAppLayout.astro"
+import VueDesignerI18nDemo from "../../../components/demos/VueDesignerI18nDemo.vue"
+---
+
+<DemoAppLayout
+  title="Vue · i18n"
+  packageName="@jfs/designer-vue"
+  description="Switch DesignerShell locale (en/zh) and optional messages overlay."
+  framework="vue"
+  demoId="i18n"
+>
+  <VueDesignerI18nDemo client:only="vue" />
+</DemoAppLayout>

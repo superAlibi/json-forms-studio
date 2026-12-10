@@ -8,7 +8,7 @@ interface Props {
   /** When set, show nested Minimal / Custom left / Custom right / Preview links. */
   framework?: "vue" | "react"
   /** Active nested demo id for aria-current. */
-  demoId?: "minimal" | "custom-left" | "custom-right" | "preview"
+  demoId?: "minimal" | "custom-left" | "custom-right" | "preview" | "i18n"
 }
 
 const { title, description, packageName, framework, demoId } = Astro.props
@@ -35,6 +35,11 @@ const islandLinks =
           id: "preview" as const,
           href: `${islandBase}/preview/`,
           label: "Preview",
+        },
+        {
+          id: "i18n" as const,
+          href: `${islandBase}/i18n/`,
+          label: "i18n",
         },
       ]
 ---
