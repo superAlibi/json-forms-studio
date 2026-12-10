@@ -10,10 +10,10 @@ import {
   removeAtPath,
   parsePath,
 } from "./paths.js"
+import { mapPalettePropertyDrop } from "./property-mapping.js"
 import type {
   ContainerNode,
   ContainerPatch,
-  ControlNode,
   ControlPatch,
   DesignerDocument,
   DesignerIssue,
@@ -349,32 +349,53 @@ export function applyDrop(
   }
 
   if (payload.kind === "palette-property") {
-    const control: ControlNode = {
-      type: "Control",
-      scope: payload.scope,
-    }
-    if (payload.label !== undefined) {
-      control.label = payload.label
-    }
+    // Object → Group on root; into an existing container → expand child Controls
+    // (ADR-0003: no nested Groups). Array → JSON Forms array Control (+ detail).
+    const mapped = mapPalettePropertyDrop(next.jsonSchema, payload.scope, {
+      label: payload.label,
+      propertyKind: payload.propertyKind,
+      asGroup: target.location === "root",
+    })
+
     if (target.location === "root") {
-      insertAtRoot(panel, control, target.index)
+      let insertIndex = target.index
+      for (const node of mapped.nodes) {
+        insertAtRoot(panel, node, insertIndex)
+        if (insertIndex !== undefined) insertIndex += 1
+      }
     } else {
-      const ok = insertIntoContainer(
-        panel,
-        target.containerIndex,
-        control,
-        target.index,
-      )
-      if (!ok) {
-        return {
-          doc,
-          issues: [
-            {
-              code: "CONTAINER_NOT_FOUND",
-              message: `No container at index ${target.containerIndex}.`,
-            },
-          ],
+      let insertIndex = target.index
+      for (const node of mapped.nodes) {
+        if (node.type !== "Control") {
+          return {
+            doc,
+            issues: [
+              {
+                code: "NESTING_TOO_DEEP",
+                message:
+                  "Object Groups can only be placed on the panel root — nested containers are not allowed.",
+              },
+            ],
+          }
         }
+        const ok = insertIntoContainer(
+          panel,
+          target.containerIndex,
+          node,
+          insertIndex,
+        )
+        if (!ok) {
+          return {
+            doc,
+            issues: [
+              {
+                code: "CONTAINER_NOT_FOUND",
+                message: `No container at index ${target.containerIndex}.`,
+              },
+            ],
+          }
+        }
+        if (insertIndex !== undefined) insertIndex += 1
       }
     }
     return { doc: next, issues: validatePanelNesting(panel) }

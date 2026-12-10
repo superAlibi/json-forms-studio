@@ -75,7 +75,7 @@ function onContainerDragStart(
         v-else
         class="rounded-md border border-dashed border-default px-3 py-6 text-center text-sm text-muted"
       >
-        Schema has no draggable leaf properties.
+        Schema has no draggable properties.
       </div>
     </div>
   </aside>

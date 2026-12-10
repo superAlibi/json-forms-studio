@@ -103,6 +103,11 @@ export type DragPayload =
       kind: "palette-property"
       scope: string
       label?: string | boolean
+      /**
+       * Schema shape at drag start (ADR-0004).
+       * object → Group (+ child Controls); array → array Control; leaf → Control.
+       */
+      propertyKind?: "leaf" | "object" | "array"
     }
   | {
       kind: "panel-node"
@@ -119,8 +124,13 @@ export type SchemaPropertyNode = {
   scope: string
   schemaType?: string
   title?: string
-  /** Only leaves are draggable (ADR-0004). */
+  /** Scalar / empty object — maps to a single Control. */
   leaf: boolean
+  /**
+   * Palette drag source. Leaves, object groups, and arrays are draggable;
+   * array-item property rows are browse-only (detail scopes, not panel Controls).
+   */
+  draggable: boolean
   children?: SchemaPropertyNode[]
 }
 

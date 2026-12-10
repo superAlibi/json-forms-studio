@@ -55,6 +55,22 @@ const SAMPLE_SCHEMA: JsonSchema = {
         city: { type: "string", title: "City" },
       },
     },
+    tags: {
+      type: "array",
+      title: "Tags",
+      items: { type: "string" },
+    },
+    comments: {
+      type: "array",
+      title: "Comments",
+      items: {
+        type: "object",
+        properties: {
+          message: { type: "string", title: "Message" },
+          date: { type: "string", title: "Date", format: "date" },
+        },
+      },
+    },
   },
   required: ["name"],
 }

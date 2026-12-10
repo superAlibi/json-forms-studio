@@ -22,8 +22,8 @@ function titleOf(schema: JsonSchema | undefined, fallback: string): string {
 
 /**
  * Build a property tree from a JSON Schema object.
- * Object / array intermediate nodes are non-leaf (not draggable).
- * Leaf properties (string/number/boolean/etc., or objects without nested properties) are draggable.
+ * Leaves, object nodes, and array nodes are palette-draggable (ADR-0004).
+ * Array item property rows are shown for structure but are not draggable onto the panel.
  */
 export function buildPropertyTree(
   schema: JsonSchema,
@@ -36,7 +36,9 @@ export function buildPropertyTree(
   const props = asRecord(root.properties)
   if (props) {
     return Object.entries(props).map(([key, value]) =>
-      toNode(key, value, `${baseScope}/properties/${escapePointer(key)}`),
+      toNode(key, value, `${baseScope}/properties/${escapePointer(key)}`, {
+        underArrayItems: false,
+      }),
     )
   }
 
@@ -48,6 +50,7 @@ export function buildPropertyTree(
       schemaType: schemaTypeOf(root),
       title: titleOf(root, "root"),
       leaf: true,
+      draggable: true,
     },
   ]
 }
@@ -56,6 +59,7 @@ function toNode(
   key: string,
   raw: unknown,
   scope: string,
+  ctx: { underArrayItems: boolean },
 ): SchemaPropertyNode {
   const schema = resolveSchema(asRecord(raw) ?? {})
   const type = schemaTypeOf(schema)
@@ -69,11 +73,14 @@ function toNode(
       schemaType: type ?? "object",
       title,
       leaf: false,
+      // Object groups are draggable unless they are nested under array items.
+      draggable: !ctx.underArrayItems,
       children: Object.entries(nestedProps).map(([childKey, childValue]) =>
         toNode(
           childKey,
           childValue,
           `${scope}/properties/${escapePointer(childKey)}`,
+          ctx,
         ),
       ),
     }
@@ -90,14 +97,25 @@ function toNode(
         schemaType: "array",
         title,
         leaf: false,
+        draggable: !ctx.underArrayItems,
         children: Object.entries(itemProps).map(([childKey, childValue]) =>
           toNode(
             childKey,
             childValue,
             `${scope}/items/properties/${escapePointer(childKey)}`,
+            { underArrayItems: true },
           ),
         ),
       }
+    }
+    // Primitive / empty-item arrays still drag as array Controls.
+    return {
+      key,
+      scope,
+      schemaType: "array",
+      title,
+      leaf: false,
+      draggable: !ctx.underArrayItems,
     }
   }
 
@@ -107,6 +125,8 @@ function toNode(
     schemaType: type,
     title,
     leaf: true,
+    // Item fields under arrays are not panel Controls (JSON Forms detail scopes).
+    draggable: !ctx.underArrayItems,
   }
 }
 
@@ -130,6 +150,21 @@ export function collectLeafScopes(nodes: SchemaPropertyNode[]): string[] {
   const walk = (list: SchemaPropertyNode[]) => {
     for (const node of list) {
       if (node.leaf) scopes.push(node.scope)
+      if (node.children) walk(node.children)
+    }
+  }
+  walk(nodes)
+  return scopes
+}
+
+/** Collect scopes that may appear as panel Control bindings (draggable leaves + arrays). */
+export function collectBindableScopes(nodes: SchemaPropertyNode[]): string[] {
+  const scopes: string[] = []
+  const walk = (list: SchemaPropertyNode[]) => {
+    for (const node of list) {
+      if (node.draggable && (node.leaf || node.schemaType === "array")) {
+        scopes.push(node.scope)
+      }
       if (node.children) walk(node.children)
     }
   }
