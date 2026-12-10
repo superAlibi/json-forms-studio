@@ -19,6 +19,7 @@ const emit = defineEmits<{
   updateControl: [path: string, patch: ControlPatch]
   updateContainer: [path: string, patch: ContainerPatch]
   setOrientation: [orientation: "VerticalLayout" | "HorizontalLayout"]
+  remove: [path: string]
 }>()
 
 const target = computed(() => resolveSelection(props.doc, props.selection))
@@ -162,6 +163,16 @@ const panelTypeItems = [
         <UInput v-model="containerLabel" placeholder="Optional group label" />
       </UFormField>
       <p class="text-xs text-muted font-mono break-all">{{ target.path }}</p>
+      <UButton
+        block
+        color="error"
+        variant="soft"
+        icon="i-lucide-trash-2"
+        data-testid="inspector-remove"
+        @click="emit('remove', target.path)"
+      >
+        Remove from panel
+      </UButton>
     </div>
 
     <div v-else-if="target.kind === 'control'" class="p-4 space-y-4">
@@ -177,6 +188,16 @@ const panelTypeItems = [
       <UCheckbox v-model="controlReadonly" label="options.readonly" />
       <UCheckbox v-model="controlHide" label="options.hide" />
       <p class="text-xs text-muted font-mono break-all">{{ target.path }}</p>
+      <UButton
+        block
+        color="error"
+        variant="soft"
+        icon="i-lucide-trash-2"
+        data-testid="inspector-remove"
+        @click="emit('remove', target.path)"
+      >
+        Remove from panel
+      </UButton>
     </div>
   </aside>
 </template>
