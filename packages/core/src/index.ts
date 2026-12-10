@@ -46,8 +46,20 @@ export { canDrop } from "./placement.js"
 export {
   buildPropertyTree,
   collectLeafScopes,
+  collectBindableScopes,
   schemaHasProperties,
 } from "./schema.js"
+
+export type { PalettePropertyKind } from "./property-mapping.js"
+export {
+  resolveSchemaAtPointer,
+  classifyPropertySchema,
+  classifyPropertyNode,
+  collectObjectChildControls,
+  buildArrayControl,
+  buildObjectGroup,
+  mapPalettePropertyDrop,
+} from "./property-mapping.js"
 
 export { validateDocument } from "./validate.js"
 

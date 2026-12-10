@@ -134,6 +134,94 @@ describe("commands + placement", () => {
     assert.equal(group.elements[0]?.scope, "#/properties/age")
   })
 
+  it("drops an object property as a Group with child Controls on root", () => {
+    let doc = createEmptyDocument(sampleSchema)
+    doc = setJsonSchema(doc, sampleSchema).doc
+    doc = applyDrop(
+      doc,
+      {
+        kind: "palette-property",
+        scope: "#/properties/address",
+        label: "Address",
+        propertyKind: "object",
+      },
+      { location: "root" },
+    ).doc
+    const panel = doc.steps[0]!.panel
+    assert.equal(panel.elements.length, 1)
+    const group = panel.elements[0]
+    assert.ok(group && group.type === "Group")
+    assert.equal(group.label, "Address")
+    assert.deepEqual(
+      group.elements.map((el) => el.scope),
+      [
+        "#/properties/address/properties/city",
+      ],
+    )
+  })
+
+  it("expands an object into Controls when dropped into a container", () => {
+    let doc = createEmptyDocument(sampleSchema)
+    doc = setJsonSchema(doc, sampleSchema).doc
+    doc = addContainer(doc, "VerticalLayout").doc
+    doc = applyDrop(
+      doc,
+      {
+        kind: "palette-property",
+        scope: "#/properties/address",
+        propertyKind: "object",
+      },
+      { location: "container", containerIndex: 0 },
+    ).doc
+    const layout = doc.steps[0]!.panel.elements[0]
+    assert.ok(layout && layout.type === "VerticalLayout")
+    assert.equal(layout.elements.length, 1)
+    assert.equal(
+      layout.elements[0]?.scope,
+      "#/properties/address/properties/city",
+    )
+  })
+
+  it("drops an array property as a JSON Forms array Control", () => {
+    const withArray = {
+      ...sampleSchema,
+      properties: {
+        ...sampleSchema.properties,
+        comments: {
+          type: "array",
+          title: "Comments",
+          items: {
+            type: "object",
+            properties: {
+              message: { type: "string", title: "Message" },
+            },
+          },
+        },
+      },
+    }
+    let doc = createEmptyDocument(withArray)
+    doc = setJsonSchema(doc, withArray).doc
+    doc = applyDrop(
+      doc,
+      {
+        kind: "palette-property",
+        scope: "#/properties/comments",
+        label: "Comments",
+        propertyKind: "array",
+      },
+      { location: "root" },
+    ).doc
+    const control = doc.steps[0]!.panel.elements[0]
+    assert.ok(control && control.type === "Control")
+    assert.equal(control.scope, "#/properties/comments")
+    const detail = control.options?.detail as {
+      type: string
+      elements: Array<{ scope: string }>
+    }
+    assert.equal(detail.type, "VerticalLayout")
+    assert.equal(detail.elements[0]?.scope, "#/properties/message")
+  })
+
   it("moves a control into a container", () => {
     let doc = createEmptyDocument(sampleSchema)
     doc = addControl(doc, "#/properties/name").doc

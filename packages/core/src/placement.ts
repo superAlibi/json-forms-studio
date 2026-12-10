@@ -29,6 +29,8 @@ export function canDrop(
   }
 
   if (payload.kind === "palette-property") {
+    // Objects map to Group on root, or expand to Controls inside a container.
+    // Arrays and leaves are always Controls and may land in either place.
     if (target.location === "root") return { ok: true }
     const container = panel.elements[target.containerIndex]
     if (!container || !isContainerNode(container)) {

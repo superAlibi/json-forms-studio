@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SchemaPropertyNode } from "@jfs/core"
+import { classifyPropertyNode, type SchemaPropertyNode } from "@jfs/core"
 import { setDragPayload } from "../dnd"
 
 defineProps<{
@@ -19,7 +19,7 @@ function usageCount(
 }
 
 function onDragStart(event: DragEvent, node: SchemaPropertyNode) {
-  if (!node.leaf) {
+  if (!node.draggable) {
     event.preventDefault()
     return
   }
@@ -27,7 +27,22 @@ function onDragStart(event: DragEvent, node: SchemaPropertyNode) {
     kind: "palette-property",
     scope: node.scope,
     label: node.title,
+    propertyKind: classifyPropertyNode(node),
   })
+}
+
+function typeIcon(node: SchemaPropertyNode) {
+  if (!node.draggable) return "i-lucide-folder-tree"
+  if (node.schemaType === "array") return "i-lucide-list"
+  if (!node.leaf) return "i-lucide-box"
+  return "i-lucide-grip-vertical"
+}
+
+function dragHint(node: SchemaPropertyNode) {
+  if (!node.draggable) return "Browse only"
+  if (node.schemaType === "array") return "Drag → array Control"
+  if (!node.leaf) return "Drag → Group"
+  return null
 }
 </script>
 
@@ -37,30 +52,37 @@ function onDragStart(event: DragEvent, node: SchemaPropertyNode) {
       <div
         class="flex items-center gap-2 rounded-md border px-2 py-1.5 text-sm select-none"
         :class="
-          !node.leaf
+          !node.draggable
             ? 'cursor-default border-default bg-elevated/40 text-muted'
             : usageCount(usedScopeCounts, node.scope) > 0
               ? 'cursor-grab border-warning/40 bg-warning/5 hover:bg-warning/10'
               : 'cursor-grab border-default bg-default hover:bg-elevated'
         "
-        :draggable="node.leaf"
-        :data-testid="node.leaf ? `palette-property-${node.key}` : undefined"
+        :draggable="node.draggable"
+        :data-testid="
+          node.draggable ? `palette-property-${node.key}` : undefined
+        "
+        :data-property-kind="
+          node.draggable ? classifyPropertyNode(node) : undefined
+        "
         :data-used="
-          node.leaf && usageCount(usedScopeCounts, node.scope) > 0
+          node.draggable &&
+          node.leaf &&
+          usageCount(usedScopeCounts, node.scope) > 0
             ? 'true'
             : 'false'
         "
         @dragstart="onDragStart($event, node)"
       >
         <UIcon
-          :name="node.leaf ? 'i-lucide-grip-vertical' : 'i-lucide-folder-tree'"
+          :name="typeIcon(node)"
           class="size-3.5 shrink-0 opacity-60 pointer-events-none"
         />
         <div class="min-w-0 flex-1 pointer-events-none">
           <p
             class="truncate font-medium"
             :class="
-              usageCount(usedScopeCounts, node.scope) > 0
+              node.leaf && usageCount(usedScopeCounts, node.scope) > 0
                 ? 'text-muted'
                 : 'text-default'
             "
@@ -68,11 +90,18 @@ function onDragStart(event: DragEvent, node: SchemaPropertyNode) {
             {{ node.title || node.key }}
           </p>
           <p class="truncate text-[11px] text-muted">
-            {{ node.schemaType || "unknown" }} · {{ node.scope }}
+            {{ node.schemaType || "unknown" }} · {{ node.scope
+            }}<template v-if="dragHint(node)">
+              · {{ dragHint(node) }}</template
+            >
           </p>
         </div>
         <UBadge
-          v-if="node.leaf && usageCount(usedScopeCounts, node.scope) > 0"
+          v-if="
+            node.draggable &&
+            node.leaf &&
+            usageCount(usedScopeCounts, node.scope) > 0
+          "
           color="warning"
           variant="subtle"
           size="sm"

@@ -81,11 +81,13 @@ v1 交付物是 monorepo **`json-forms-studio`** 中的 **`@jfs/designer-vue`**�
 | --- | --- | --- |
 | Container | Panel 根子槽 | 新增一层容器；若目标已在容器内 → 拒绝 |
 | Property leaf | Panel 根或一层容器内 | `Control` + `scope`（允许重复 scope；默认 **warn**） |
+| Property object | Panel 根 → `Group` + 子 Control；已有容器内 → 仅展开子 Control | 嵌套 object 叶子扁平进同一 Group；不造二层容器 |
+| Property array | Panel 根或一层容器内 | `Control` + array `scope`；object items 时带 `options.detail`（item 相对 scope） |
 | 已有节点 | 同级重排 / 合法父级间移动 | `moveNode`；违反嵌套则拒绝 |
 
 画布在根与单层容器内提供 **带 index 的插入槽**（项与项之间），拖拽已有节点落到槽位即可同级重排；`ui-schema` / `DesignerDocument` 的 `elements` 顺序随之同步。无 index 的根落点仍为末尾追加。
 
-object/array 中间节点不可拖。
+array **items** 下的属性行只读浏览，不可拖入 panel。
 
 **已用属性：** 调色板根据全文档（所有 steps）Control `scope` 派生 used 状态并高亮（`Used ×N`）。重复拖入默认 toast 警告仍允许；`ScopePolicy=block` 可硬拒绝（见 ADR-0004）。
 
@@ -152,7 +154,7 @@ object/array 中间节点不可拖。
 1. **步骤**：可新增/切换/删除 Tabs；每步 panel 内容互不影响。
 2. **Panel**：默认垂直布局；可切换水平/垂直。
 3. **嵌套**：只能加一层容器；试图再嵌套容器时被拒绝并有提示。
-4. **Palette**：顶部 containers + 下方 schema 属性树；叶子可拖入生成 Control。
+4. **Palette**：顶部 containers + 下方 schema 属性树；叶子 / object / array 可拖入（object→Group，array→Control+detail）。
 5. **绑定**：Control 带正确 `scope`；导出 JSON 可被 JSON Forms（Vue）消费或通过文档化映射消费。
 6. **持久化**：可导出/再导入 `DesignerDocument` 且往返一致（在合法文档前提下）。
 7. **删除**：可从 panel 移除选中 Control/容器；used-scope 随之更新。
@@ -180,3 +182,4 @@ object/array 中间节点不可拖。
 - 2026-12-10：Control hide 仅用 JSON Forms `rule` HIDE；剥离 `options.hide`/`hidden`（JFD-11）。
 - 2026-12-10：容器 Layout type 切换反映到画布子项排列（Horizontal 横排）。
 - 2026-12-10：画布同级节点可通过带 index 的插入槽拖拽重排；导出 ui-schema 顺序同步。
+- 2026-12-10：object → Group（± 子 Control）与 array → Control（`options.detail`）可从调色板拖入。
