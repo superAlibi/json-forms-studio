@@ -14,16 +14,16 @@
 2. 包边界与 npm 名：
    - 目录 `packages/core` → 发布名 **`@jfs/core`**：框架无关的 designer document 模型、步骤/panel 结构、DnD 约束校验、序列化/反序列化、与 JSON Forms ui-schema 的映射。
    - 目录 `packages/designer-vue` → 发布名 **`@jfs/designer-vue`**：**设计器 chrome 组件库**（导出 `DesignerShell` 等，无 App 入口），Vue 3 + Nuxt UI，依赖 `@jfs/core`。
-   - 目录 `apps/playground` → **`@jfs/playground`**：**唯一可运行 SPA**，挂载 `DesignerShell`。
+   - 目录 `apps/playground` → **`@jfs/playground`**：**唯一可运行 SPA**，挂载 `DesignerShell`，并在应用内本地实现 JSON Forms 多框架预览演示（见 ADR-0007）。
    - 预留（不做设计器宿主）：`packages/designer-react` → 未来 `@jfs/designer-react` 等，仅复用 `@jfs/core` API，不共享 DOM/组件。
-3. **不**在本仓库交付 JSON Forms **表单预览** runtime / `@jfs/preview-*`（见 ADR-0007 Superseded）。预览属于下游 JSON Forms 应用。
+3. **不**发布 `@jfs/preview-*` 包；**不**在 `@jfs/designer-vue` 内置表单预览。预览仅作为 `apps/playground` 本地消费方演示（ADR-0007）。
 4. 公共配置（eslint/tsconfig/vitest）放在仓库根或 `tooling/`，各包通过 references / extends 复用。
 
 ## Consequences
 
 - **正向**：模型与 UI 解耦；Vue 交付不阻塞未来 React；审计时可按包边界拆 PR；命名与 scope 已锁定便于脚手架。
 - **代价**：需提前约定 `@jfs/core` 的纯 TS API（无 Vue ref / React state）；DnD 适配层按框架各写一层。
-- **明确不做**：v1 不发布多框架**设计器**宿主；不把 Nuxt UI 类型泄漏进 `@jfs/core`；不复用 `json-schema-editor` 仓库；**不**在产品内做表单预览。
+- **明确不做**：v1 不发布多框架**设计器**宿主；不把 Nuxt UI 类型泄漏进 `@jfs/core`；不复用 `json-schema-editor` 仓库；**不**在设计器包内做表单预览；**不**以 `@jfs/preview-*` 发包。
 
 ## Alternatives considered
 
@@ -38,4 +38,5 @@
 
 - 2026-12-10：Accepted；锁定 `json-forms-studio`、`@jfs/core`、`@jfs/designer-vue`、pnpm+TS、`packages/` 布局。
 - 2026-12-10：脚手架按本 ADR 落地；仓库 `docs/adr/` 同步本文件。
-- 2026-12-10：曾补充 `@jfs/preview-*`；同日按用户澄清**撤回**产品内预览包，保留 `apps/playground` 仅作设计器宿主。
+- 2026-12-10：曾补充 `@jfs/preview-*`；同日撤回产品内预览包。  
+- 2026-12-10：明确 playground 可承载本地预览演示；设计器包仍无预览（ADR-0007 修订）。

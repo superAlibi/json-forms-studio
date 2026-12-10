@@ -1,0 +1,33 @@
+.jfs-pg-solid-vanilla {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.jfs-pg-solid-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.jfs-pg-solid-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.jfs-pg-solid-vanilla input[type="text"],
+.jfs-pg-solid-vanilla input[type="number"] {
+  border: 1px solid #d4d4d8;
+  border-radius: 0.375rem;
+  padding: 0.35rem 0.5rem;
+  width: 100%;
+  max-width: 36rem;
+  background: #fff;
+}
+
+.jfs-pg-solid-errors {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: #dc2626;
+  font-size: 0.75rem;
+}

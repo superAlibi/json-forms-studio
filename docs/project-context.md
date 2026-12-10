@@ -3,11 +3,11 @@
 > Project: jamie jojo / json-forms-designer  
 > 仓库名：**json-forms-studio**（npm scope：**`@jfs`**）  
 > 更新：2026-12-10（Asia/Shanghai）  
-> 阶段：ui-schema 设计器 v1（无产品内表单预览）
+> 阶段：ui-schema 设计器 v1（预览仅在 playground）
 
 ## 一句话目标
 
-为 [JSON Forms](https://jsonforms.io/) 构建可拖拽编辑的 **ui-schema designer**，支持多步骤表单；以 ADR/Spec 为门禁，monorepo（`@jfs/core` + `@jfs/designer-vue` + `apps/playground`）。**不**内置表单预览——预览属于下游 JSON Forms 应用。
+为 [JSON Forms](https://jsonforms.io/) 构建可拖拽编辑的 **ui-schema designer**，支持多步骤表单；以 ADR/Spec 为门禁，monorepo（`@jfs/core` + `@jfs/designer-vue` + `apps/playground`）。设计器包**不**内置表单预览；多框架预览演示仅在 `apps/playground`。
 
 ## 稳定目标
 
@@ -25,8 +25,8 @@
 | npm scope | **`@jfs`** → `@jfs/core`、`@jfs/designer-vue`、`@jfs/playground` |
 | 包管理 / 语言 | **pnpm** workspaces + **TypeScript**（ADR-0001，**Accepted**） |
 | v1 chrome | **Vue 3** + **Nuxt UI** 组件库 `@jfs/designer-vue`（ADR-0006；无 App 入口） |
-| 可运行应用 | **`apps/playground`** 挂载 `DesignerShell` |
-| 表单预览 | **不提供**（ADR-0007 **Superseded**）；由 JSON Forms 消费方渲染 |
+| 可运行应用 | **`apps/playground`** 挂载 `DesignerShell` + 本地预览演示 |
+| 表单预览 | 设计器包**不提供**；playground 本地多框架演示（ADR-0007 **Accepted** 修订） |
 | 后续框架 | 多框架**设计器**宿主仍后续 |
 | 文档位置 | Project Library `docs/` 与仓库 `docs/` 同步镜像 |
 
@@ -49,19 +49,19 @@
 | [ADR-0004](./adr/0004-dnd-property-palette.md) | DnD 属性调色板与 schema 绑定 | **Accepted** |
 | [ADR-0005](./adr/0005-designer-document-serialization.md) | 设计器文档状态与序列化 | **Accepted** |
 | [ADR-0006](./adr/0006-vue-nuxt-ui-host.md) | v1 宿主：Vue + Nuxt UI + Vite SPA | **Accepted** |
-| [ADR-0007](./adr/0007-multi-framework-preview.md) | 产品内多框架预览 | **Superseded / Rejected** |
+| [ADR-0007](./adr/0007-multi-framework-preview.md) | 预览边界（仅 playground） | **Accepted**（修订） |
 
 ### Changelog（决策）
 
 - 2026-12-10：确认仓库名 `json-forms-studio`、scope `@jfs`；Vue/Nuxt UI Accepted。
 - 2026-12-10：脚手架前将 Tabs、单层嵌套、pnpm+TS、Vite SPA、序列化等 v1 默认全部标为 **Accepted**。
-- 2026-12-10：曾 Accepted ADR-0007 产品内多框架预览；同日用户澄清后 **Superseded**，移除 preview 包与 UI。
+- 2026-12-10：ADR-0007 经产品内预览否决后修订为：设计器无预览；playground 可本地多框架预览；不发 `@jfs/preview-*`。
 
 ## 非目标（v1）
 
 - 不实现完整 json-schema 可视化编辑器（属性树来自既有 schema）。
 - 不在 v1 交付 React / Angular / Solid **设计器**包。
-- **不提供表单预览**（含多框架 / 多 UI 库演示）。
+- **不在 `@jfs/designer-vue` 提供表单预览**；不发布 `@jfs/preview-*`。
 - 不以深层嵌套布局为目标；复杂表单通过多步骤拆分。
 - 不与 `json-schema-editor` 仓库混用。
 - 不以 Nuxt UI 作为 JSON Forms renderer。

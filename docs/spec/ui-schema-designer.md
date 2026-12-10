@@ -37,7 +37,7 @@ v1 交付物是 monorepo **`json-forms-studio`** 中的 **`@jfs/designer-vue`**�
 
 ## 3. UI 结构
 
-三栏（桌面，2026-12-10 确认）：左 = 拖拽源；中 = 结构；右 = 选中节点检查器。**不**提供表单预览（ADR-0007 Superseded）；产出经 Export。
+三栏（桌面，2026-12-10 确认）：左 = 拖拽源；中 = 结构；右 = 选中节点检查器。设计器**不**内置表单预览；`apps/playground` 可通过 `#preview` 插槽做多框架演示（ADR-0007）。产出经 Export。
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
@@ -53,7 +53,7 @@ v1 交付物是 monorepo **`json-forms-studio`** 中的 **`@jfs/designer-vue`**�
 - **左侧**：Containers + json-schema 属性树（可拖入中栏）。
 - **中栏**：Tabs + 当前步骤 panel；点击节点选中。
 - **右侧**：选中节点的 JSON Forms 选项检查器（无选中时可编辑 panel 根）。
-- **非目标**：产品内 Form preview / 多框架渲染演示（由下游 JSON Forms 应用负责）。
+- **非目标**：`@jfs/designer-vue` 内 Form preview / `@jfs/preview-*` 包。playground 本地预览演示允许。
 - 移动端：调色板 / 画布 / 检查器纵向堆叠。
 
 ## 4. 交互细节
@@ -175,7 +175,7 @@ array **items** 下的属性行只读浏览，不可拖入 panel。
 
 - 2026-12-10：命名与全部 v1 默认标为 Accepted；可进入脚手架。
 - 2026-12-10：布局改为左调色板 / 中画布 / 右检查器（JFD-6）；曾含底部预览，后按用户澄清移除。
-- 2026-12-10：产品不提供 Form preview（ADR-0007 Superseded）；产出经 Export。
+- 2026-12-10：设计器不提供 Form preview；playground 可本地多框架预览（ADR-0007 修订）。
 - 2026-12-10：panel 节点可删除；used-scope 随文档重算。
 - 2026-12-10：Step 支持 icon / title / description 编辑与导出。
 - 2026-12-10：Control hide 仅用 JSON Forms `rule` HIDE；剥离 `options.hide`/`hidden`（JFD-11）。

@@ -1,41 +1,49 @@
 # ADR-0007：多框架表单预览边界
 
-- Status: **Superseded / Rejected**（用户 2026-12-10 澄清：本产品**不提供**表单预览）
+- Status: **Accepted**（修订：预览仅存在于 `apps/playground`）
 - Date: 2026-12-10
 - Deciders: jamie jojo / Project json-forms-designer
 
 ## Context
 
-曾规划将设计器 chrome 与 JSON Forms 实时预览解耦，并支持 Vue / React / Solid 及多种 UI renderer；为此引入 `@jfs/preview-*` 与 `apps/playground` 组合层。
+本仓库产品是 **ui-schema 设计器**。设计器包不应耦合 JSON Forms 运行时预览，否则会把 Vue/React/Solid renderer 矩阵拖进组件库边界。
 
-用户随后明确：
-
-> 本仓库是 **ui-schema 设计器**，不提供预览；预览属于 **JSON Forms 消费层**。
-
-因此「产品内多框架预览」不再是目标。
+同时，playground 作为 JSON Forms **消费方演示**，需要能切换框架与 UI 库，验证导出的 schema / ui-schema 可被真实 renderer 消费。
 
 ## Decision
 
-1. **本产品不交付表单预览 UI**（无 Preview 抽屉、无 Form preview、无框架/UI 库切换）。  
-2. 设计器职责止于：编辑 / 校验 / 序列化 **ui-schema**（及绑定既有 json-schema），并通过 Export 产出给 JSON Forms 使用。  
-3. **删除** `@jfs/preview-registry` / `@jfs/preview-vue` / `@jfs/preview-react` / `@jfs/preview-solid` 及一切产品内 preview mount。  
-4. **`apps/playground` 保留**，但仅作为挂载 `@jfs/designer-vue`（`DesignerShell`）的可运行 SPA，不再承担预览组合。  
-5. `@jfs/designer-vue` 保持**组件库**（无 App 入口）。
+1. **`@jfs/designer-vue` 不交付表单预览**  
+   - 无内置 Preview 抽屉、无 JSON Forms renderer 依赖。  
+   - 仅提供可选 `#preview` 插槽，由宿主决定是否渲染预览。
+
+2. **预览只存在于 `apps/playground`**  
+   - playground-local 模块（`apps/playground/src/preview/`）挂载 Vue / React / Solid 预览，并切换 UI 库。  
+   - **不**创建 `@jfs/preview-*` 发布包，除非后续明确需要把某段逻辑抽成 playground 本地共享模块。
+
+3. **首批目标矩阵（playground）**  
+   - Vue：vanilla + vuetify  
+   - React：vanilla + material  
+   - Solid：vanilla（基于 `@jsonforms/core` 的轻量挂载）
+
+4. **可运行入口**  
+   - `apps/playground` 挂载 `DesignerShell`，并通过 `#preview` 插槽接入上述预览。
 
 ## Consequences
 
-- 包图收敛为 `core` + `designer-vue` + `apps/playground`。  
-- 跨框架渲染由下游 JSON Forms 应用自行负责；本仓库不维护 renderer 演示矩阵。  
-- 早期基于本 ADR Accepted 文稿实现的 preview 包与接线已从仓库移除。
+- 包图保持：`@jfs/core` + `@jfs/designer-vue` + `apps/playground`。  
+- playground 会引入 JSON Forms / React / Solid / Vuetify / MUI 等依赖；设计器包保持精简。  
+- 产品文档需区分「设计器能力」与「playground 演示能力」。
 
 ## Alternatives considered
 
 | 方案 | 结论 |
 | --- | --- |
-| 预览留在 playground / Astro | **否决** — 产品不提供预览 |
-| 仅保留 UI Schema JSON 抽屉 | 不需要单独 Preview 面；Export 已覆盖产出 |
+| `@jfs/preview-*` 包 | **否决**（当前）— 增加包边界与发布面；预览属 playground 本地即可 |
+| 产品内嵌预览 | **否决** — 设计器职责止于 ui-schema |
+| 完全无预览 | **否决** — playground 需要消费方验证 |
 
 ## Changelog
 
-- 2026-12-10：曾 Accepted（chrome/preview 分离、`@jfs/preview-*`、apps 组合层）。  
-- 2026-12-10：**Superseded / Rejected** — 用户否决产品内预览；移除 preview 包与 UI。
+- 2026-12-10：曾 Accepted（chrome/preview 分离、`@jfs/preview-*`）。  
+- 2026-12-10：曾 Superseded / Rejected（否决产品内预览）。  
+- 2026-12-10：**Accepted（修订）** — 产品/设计器包仍无预览；预览仅在 `apps/playground` 本地实现，不重建 `@jfs/preview-*`。

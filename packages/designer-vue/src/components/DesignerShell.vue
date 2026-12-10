@@ -386,6 +386,10 @@ function exportFormsBundle() {
 
 <template>
   <div class="min-h-screen bg-default text-default flex flex-col">
+    <!--
+      Optional #preview slot: host apps (e.g. playground) may render JSON Forms
+      preview here. This package does not ship preview UI or JSON Forms renderers.
+    -->
     <header
       class="flex items-center justify-between gap-4 border-b border-default px-4 py-3 shrink-0"
     >
@@ -428,7 +432,7 @@ function exportFormsBundle() {
     </header>
 
     <!-- Desktop: left palette | center canvas | right inspector -->
-    <div class="flex flex-1 min-h-0 flex-col lg:flex-row">
+    <div class="flex flex-1 min-h-0 flex-col lg:flex-row min-h-0">
       <PropertyPalette
         class="order-2 lg:order-1 max-h-56 lg:max-h-none"
         :property-tree="propertyTree"
@@ -620,5 +624,18 @@ function exportFormsBundle() {
         </div>
       </template>
     </UModal>
+
+    <aside
+      v-if="$slots.preview"
+      class="shrink-0 border-t border-default bg-default"
+      data-testid="designer-preview-slot"
+    >
+      <slot
+        name="preview"
+        :doc="doc"
+        :panel="activeStep?.panel"
+        :step-label="activeStep ? stepDisplayTitle(activeStep) : undefined"
+      />
+    </aside>
   </div>
 </template>

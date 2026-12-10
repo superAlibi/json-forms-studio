@@ -17,5 +17,9 @@
     "src/**/*.vue",
     "auto-imports.d.ts",
     "components.d.ts"
+  ],
+  "exclude": [
+    "src/preview/react/**",
+    "src/preview/solid/**"
   ]
 }
