@@ -35,15 +35,40 @@ export default defineConfig({
           items: [
             { label: "Getting started", slug: "guides/getting-started" },
             { label: "defineRender", slug: "guides/define-render" },
+            {
+              label: "Custom JSON Forms renderers",
+              slug: "guides/custom-json-forms-renderers",
+            },
           ],
         },
         {
           label: "Demos",
           items: [
             // Independent full-bleed app layout (src/pages/demos/*), not Starlight doc chrome.
-            { label: "Vue designer", link: "/demos/vue-designer/" },
-            { label: "React designer", link: "/demos/react-designer/" },
-            { label: "Form preview", link: "/demos/form-preview/" },
+            // Preview is nested under each framework island — not a top-level chrome link.
+            { label: "Vue · minimal", link: "/demos/vue-designer/" },
+            {
+              label: "Vue · custom left",
+              link: "/demos/vue-designer/custom-left/",
+            },
+            {
+              label: "Vue · custom right",
+              link: "/demos/vue-designer/custom-right/",
+            },
+            { label: "Vue · preview", link: "/demos/vue-designer/preview/" },
+            { label: "React · minimal", link: "/demos/react-designer/" },
+            {
+              label: "React · custom left",
+              link: "/demos/react-designer/custom-left/",
+            },
+            {
+              label: "React · custom right",
+              link: "/demos/react-designer/custom-right/",
+            },
+            {
+              label: "React · preview",
+              link: "/demos/react-designer/preview/",
+            },
           ],
         },
         {

@@ -3,14 +3,19 @@ import { useMemo, useState, type ComponentType } from "react"
 import {
   addControl,
   addStep,
+  buildAvailablePropertiesSchema,
   buildPropertyTree,
+  buildSelectionHierarchy,
   coerceSelection,
   countScopeUsage,
   createEmptyDocument,
+  DEFAULT_PALETTE_CONTAINERS,
+  DEFAULT_PALETTE_DND_GUIDE,
   dispatchRenderer,
   removeNode,
   removeStep,
   schemaHasProperties,
+  selectionTypeOf,
   setActiveStep,
   setJsonSchema,
   setPanelOrientation,
@@ -112,6 +117,9 @@ function DesignerShellInner(props: {
     propertyTree,
     hasSchema,
     usedScopeCounts,
+    jsonSchema: doc.jsonSchema,
+    containers: DEFAULT_PALETTE_CONTAINERS,
+    dnd: DEFAULT_PALETTE_DND_GUIDE,
   }
 
   const designAreaProps: DesignAreaSlotProps = {
@@ -139,6 +147,9 @@ function DesignerShellInner(props: {
   const inspectorProps: InspectorSlotProps = {
     doc,
     selection,
+    selectionHierarchy: buildSelectionHierarchy(doc, selection),
+    selectionType: selectionTypeOf(doc, selection),
+    availablePropertiesSchema: buildAvailablePropertiesSchema(doc, selection),
     onSelectPanel: () => setSelection("panel"),
     onUpdateControl: (path: string, patch: ControlPatch) => {
       applyDoc(updateControl(doc, path, patch).doc)

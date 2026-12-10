@@ -1,0 +1,14 @@
+---
+import DemoAppLayout from "../../../layouts/DemoAppLayout.astro"
+import VueDesignerDemo from "../../../components/demos/VueDesignerDemo.vue"
+---
+
+<DemoAppLayout
+  title="Vue designer"
+  packageName="@jfs/designer-vue"
+  description="Default minimal Vue designer demo (ui-schema only)."
+  framework="vue"
+  demoId="minimal"
+>
+  <VueDesignerDemo client:only="vue" variant="minimal" />
+</DemoAppLayout>

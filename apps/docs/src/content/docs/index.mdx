@@ -3,12 +3,12 @@ title: JSON Forms Studio
 description: ui-schema designer monorepo (@jfs) — docs, ADRs, and live demos.
 template: splash
 hero:
-  tagline: Design JSON Forms ui-schema. Customize chrome with defineRender. Preview as a JSON Forms consumer in demos.
+  tagline: Packages edit ui-schema only. Customize designer chrome with defineRender. Preview and custom JSON Forms renderers live in demos and docs tutorials.
   actions:
     - text: Getting started
       link: /guides/getting-started/
       icon: right-arrow
-    - text: Vue designer demo
+    - text: Vue · minimal demo
       link: /demos/vue-designer/
       icon: external
       variant: minimal
@@ -20,15 +20,15 @@ import { Card, CardGrid } from "@astrojs/starlight/components"
 
 <CardGrid stagger>
   <Card title="@jfs/core" icon="puzzle">
-    Document model, commands, and `defineRender` slot contracts.
+    Document model and `defineRender` slot contracts (ui-schema only).
   </Card>
   <Card title="@jfs/designer-vue" icon="seti:vue">
-    Vue 3 + Nuxt UI designer chrome. Consumes core renderers.
+    Vue 3 + Nuxt UI designer chrome. No form preview package.
   </Card>
   <Card title="@jfs/designer-react" icon="seti:react">
     React designer chrome on the same core contracts.
   </Card>
   <Card title="Starlight docs" icon="document">
-    This site ships with releases and hosts per-framework demos.
+    Docs + framework islands (minimal / custom left / custom right / nested preview).
   </Card>
 </CardGrid>

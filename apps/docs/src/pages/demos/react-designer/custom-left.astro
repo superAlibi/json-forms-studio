@@ -1,0 +1,14 @@
+---
+import DemoAppLayout from "../../../layouts/DemoAppLayout.astro"
+import ReactDesignerDemo from "../../../components/demos/ReactDesignerDemo.tsx"
+---
+
+<DemoAppLayout
+  title="React · custom left"
+  packageName="@jfs/designer-react"
+  description="Custom palette slot receiving json-schema, containers, and DnD guide."
+  framework="react"
+  demoId="custom-left"
+>
+  <ReactDesignerDemo client:only="react" variant="custom-left" />
+</DemoAppLayout>

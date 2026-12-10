@@ -1,0 +1,14 @@
+---
+import DemoAppLayout from "../../../layouts/DemoAppLayout.astro"
+import VuePreviewIslandDemo from "../../../components/demos/VuePreviewIslandDemo.vue"
+---
+
+<DemoAppLayout
+  title="Vue · preview"
+  packageName="@jfs/designer-vue"
+  description="JSON Forms consumer preview nested inside the Vue demo island."
+  framework="vue"
+  demoId="preview"
+>
+  <VuePreviewIslandDemo client:only="vue" />
+</DemoAppLayout>

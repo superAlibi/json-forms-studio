@@ -1,11 +1,7 @@
 ---
-import DemoAppLayout from "../../layouts/DemoAppLayout.astro"
-import FormPreviewDemo from "../../components/demos/FormPreviewDemo.vue"
+/**
+ * Legacy top-level Preview route — redirects into the Vue island.
+ * Preview is no longer linked from shared demo chrome.
+ */
+return Astro.redirect("/demos/vue-designer/preview/")
 ---
-
-<DemoAppLayout
-  title="Form preview"
-  description="JSON Forms consumer preview demo (docs-app only; not inside designer packages)."
->
-  <FormPreviewDemo client:only="vue" />
-</DemoAppLayout>

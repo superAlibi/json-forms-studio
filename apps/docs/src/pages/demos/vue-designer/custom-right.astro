@@ -1,0 +1,14 @@
+---
+import DemoAppLayout from "../../../layouts/DemoAppLayout.astro"
+import VueDesignerDemo from "../../../components/demos/VueDesignerDemo.vue"
+---
+
+<DemoAppLayout
+  title="Vue · custom right"
+  packageName="@jfs/designer-vue"
+  description="Custom inspector slot receiving selection hierarchy, type, and property schema."
+  framework="vue"
+  demoId="custom-right"
+>
+  <VueDesignerDemo client:only="vue" variant="custom-right" />
+</DemoAppLayout>

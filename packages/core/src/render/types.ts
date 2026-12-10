@@ -4,11 +4,17 @@ import type {
   DesignerDocument,
   DragPayload,
   DropTarget,
+  JsonSchema,
   LayoutOrientation,
   PanelNode,
   SchemaPropertyNode,
   SelectionPath,
 } from "../types.js"
+import type {
+  PaletteContainerInfo,
+  PaletteDndGuide,
+  SelectionHierarchyLevel,
+} from "./slot-context.js"
 
 /**
  * Coarse designer chrome slots (host customization surface).
@@ -44,6 +50,12 @@ export type PaletteSlotProps = {
   propertyTree: SchemaPropertyNode[]
   hasSchema: boolean
   usedScopeCounts: ReadonlyMap<string, number>
+  /** Original document json-schema (designer never mutates it in place). */
+  jsonSchema: JsonSchema
+  /** Available grouping containers for a custom left panel. */
+  containers: readonly PaletteContainerInfo[]
+  /** How DnD should work when hosts replace the default palette. */
+  dnd: PaletteDndGuide
 }
 
 /** Framework-agnostic props for the design / canvas slot. */
@@ -65,6 +77,18 @@ export type DesignAreaSlotProps = {
 export type InspectorSlotProps = {
   doc: DesignerDocument
   selection: SelectionPath | null
+  /**
+   * Hierarchy from panel root → selected node in the UI edit area
+   * (empty when nothing is selected).
+   */
+  selectionHierarchy: SelectionHierarchyLevel[]
+  /** ui-schema `type` of the selection, or null. */
+  selectionType: string | null
+  /**
+   * JSON Schema of properties available to edit for the selection's type
+   * (panel orientation, container fields, or Control inspector + bound schema).
+   */
+  availablePropertiesSchema: JsonSchema | null
   onSelectPanel: () => void
   onUpdateControl: (path: string, patch: ControlPatch) => void
   onUpdateContainer: (path: string, patch: ContainerPatch) => void

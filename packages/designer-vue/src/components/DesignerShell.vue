@@ -3,10 +3,14 @@ import { computed, onMounted, onUnmounted, ref, watch } from "vue"
 import {
   addStep,
   applyDrop,
+  buildAvailablePropertiesSchema,
   buildPropertyTree,
+  buildSelectionHierarchy,
   coerceSelection,
   countScopeUsage,
   createEmptyDocument,
+  DEFAULT_PALETTE_CONTAINERS,
+  DEFAULT_PALETTE_DND_GUIDE,
   dispatchRenderer,
   evaluateScopePlacement,
   exportJsonFormsBundle,
@@ -16,6 +20,7 @@ import {
   removeStep,
   resolveMessages,
   schemaHasProperties,
+  selectionTypeOf,
   serializeDocument,
   setActiveStep,
   setJsonSchema,
@@ -157,6 +162,9 @@ const paletteSlotProps = computed(() => ({
   propertyTree: propertyTree.value,
   hasSchema: hasSchema.value,
   usedScopeCounts: usedScopeCounts.value,
+  jsonSchema: doc.value.jsonSchema,
+  containers: DEFAULT_PALETTE_CONTAINERS,
+  dnd: DEFAULT_PALETTE_DND_GUIDE,
 }))
 
 const designAreaSlotProps = computed(() => ({
@@ -180,6 +188,12 @@ const designAreaSlotProps = computed(() => ({
 const inspectorSlotProps = computed(() => ({
   doc: doc.value,
   selection: selection.value,
+  selectionHierarchy: buildSelectionHierarchy(doc.value, selection.value),
+  selectionType: selectionTypeOf(doc.value, selection.value),
+  availablePropertiesSchema: buildAvailablePropertiesSchema(
+    doc.value,
+    selection.value,
+  ),
   onSelectPanel,
   onUpdateControl,
   onUpdateContainer,

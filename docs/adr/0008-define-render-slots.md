@@ -27,13 +27,18 @@
    - v1 仅三栏槽位。行级/控件级扩展留待后续（可对齐 JSE 更细 `EditorSlot`）。
 
 4. **文档与演示**  
-   - 可运行文档站为 **`apps/docs`（Astro Starlight）**，内含分框架 demos；不在 designer 包内放表单预览。
+   - 可运行文档站为 **`apps/docs`（Astro Starlight）**，内含分框架 demos；不在 designer 包内放表单预览。  
+   - 左槽 props 提供原始 `jsonSchema`、containers、DnD 指南；右槽提供 selection hierarchy / type / availablePropertiesSchema。
+
+5. **产品边界**  
+   - 包只编辑 **ui-schema**；JSON Forms 自定义 runtime renderer 属于 demos/docs 教程，不是 `@jfs/designer-*` 产品功能。
 
 ## Consequences
 
 - 宿主可在不改包源码的情况下换皮三栏。  
 - core 保持无 UI 依赖；组件类型以 `TComponent = unknown` 参数化。  
-- 与 JSE 命名略有差异（`defineRender`），文档需注明对照。
+- 与 JSE 命名略有差异（`defineRender`），文档需注明对照。  
+- 自定义左右栏可拿到编辑所需上下文，无需 fork shell。
 
 ## Alternatives considered
 
@@ -46,3 +51,4 @@
 ## Changelog
 
 - 2026-12-10：Accepted；落地 core API 与 designer 消费约定。
+- 2026-12-10：补充左右槽上下文 props；明确 ui-schema-only 与 demos 教程边界。
