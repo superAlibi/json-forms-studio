@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue"
+import { computed, ref } from "vue"
 import {
   canDrop,
   controlIsHidden,
@@ -39,6 +39,9 @@ function onSelect(event: MouseEvent, path: string) {
 }
 
 const activeTarget = ref<string | null>(null)
+const draggingPath = ref<string | null>(null)
+
+const isHorizontalRoot = computed(() => props.panel.type === "HorizontalLayout")
 
 function targetKey(target: DropTarget): string {
   if (target.location === "root") {
@@ -64,13 +67,6 @@ function onDragOver(event: DragEvent, target: DropTarget) {
     const allowed = canDrop(props.panel, payload, target)
     if (!allowed.ok) {
       if (event.dataTransfer) event.dataTransfer.dropEffect = "none"
-      // Still preventDefault so we can show reject toast on drop for nested containers.
-      // For nested container attempts onto a container target, keep dropEffect none.
-      if (target.location === "container") {
-        event.preventDefault()
-        activeTarget.value = null
-        return
-      }
       event.preventDefault()
       activeTarget.value = null
       return
@@ -84,7 +80,6 @@ function onDragOver(event: DragEvent, target: DropTarget) {
     return
   }
 
-  // Payload not readable during dragover in some browsers — still allow drop.
   event.preventDefault()
   if (event.dataTransfer) event.dataTransfer.dropEffect = "copy"
   activeTarget.value = targetKey(target)
@@ -100,6 +95,7 @@ function onDrop(event: DragEvent, target: DropTarget) {
   event.preventDefault()
   event.stopPropagation()
   activeTarget.value = null
+  draggingPath.value = null
   const payload = resolvePayload(event)
   if (!payload) {
     emit("reject", "Could not read drag payload. Try again.")
@@ -118,7 +114,13 @@ function isActive(target: DropTarget) {
 }
 
 function onNodeDragStart(event: DragEvent, path: string) {
+  draggingPath.value = path
   setDragPayload(event, { kind: "panel-node", path })
+}
+
+function onNodeDragEnd() {
+  draggingPath.value = null
+  activeTarget.value = null
 }
 
 function scopeLabel(scope: string) {
@@ -128,6 +130,22 @@ function scopeLabel(scope: string) {
 
 function controlCaption(el: ControlNode) {
   return typeof el.label === "string" ? el.label : scopeLabel(el.scope)
+}
+
+function slotClass(target: DropTarget, horizontal: boolean) {
+  const active = isActive(target)
+  // Keep a generous hit target (hard to aim at 6px gaps) while the
+  // visual fill stays subtle until dragover highlights the slot.
+  if (horizontal) {
+    return [
+      "shrink-0 self-stretch rounded transition-colors min-w-3",
+      active ? "w-3 bg-primary/70" : "w-3 bg-transparent hover:bg-primary/15",
+    ]
+  }
+  return [
+    "w-full rounded transition-colors min-h-3",
+    active ? "h-3 bg-primary/70" : "h-3 bg-transparent",
+  ]
 }
 </script>
 
@@ -157,27 +175,37 @@ function controlCaption(el: ControlNode) {
 
     <template v-else>
       <div
-        class="flex flex-1 gap-2"
-        :class="
-          panel.type === 'HorizontalLayout'
-            ? 'flex-row flex-wrap items-start'
-            : 'flex-col'
-        "
+        class="flex flex-1 gap-1"
+        :class="isHorizontalRoot ? 'flex-row flex-wrap items-start' : 'flex-col'"
+        data-testid="panel-root-list"
       >
+        <!-- Insert before first root sibling -->
+        <div
+          class="reorder-slot"
+          :class="slotClass({ location: 'root', index: 0 }, isHorizontalRoot)"
+          data-testid="root-slot-0"
+          @dragover.stop="onDragOver($event, { location: 'root', index: 0 })"
+          @dragleave.stop="onDragLeave({ location: 'root', index: 0 })"
+          @drop.stop="onDrop($event, { location: 'root', index: 0 })"
+        />
+
         <template v-for="(el, index) in panel.elements" :key="index">
           <div
             v-if="isControlNode(el)"
             class="group flex items-center gap-2 rounded-md border bg-default px-3 py-2 text-sm cursor-grab"
-            :class="
+            :class="[
               isSelected(`root/${index}`)
                 ? 'border-primary ring-2 ring-primary/30'
-                : 'border-default'
-            "
+                : 'border-default',
+              draggingPath === `root/${index}` ? 'opacity-50' : '',
+            ]"
             draggable="true"
+            :data-testid="`root-node-${index}`"
             @click="onSelect($event, `root/${index}`)"
             @dragstart="onNodeDragStart($event, `root/${index}`)"
+            @dragend="onNodeDragEnd"
           >
-            <UIcon name="i-lucide-component" class="size-4 text-muted" />
+            <UIcon name="i-lucide-grip-vertical" class="size-4 text-muted shrink-0" />
             <div class="min-w-0 flex-1">
               <p class="font-medium truncate flex items-center gap-1.5">
                 <span class="truncate">{{ controlCaption(el) }}</span>
@@ -220,11 +248,13 @@ function controlCaption(el: ControlNode) {
               isSelected(`root/${index}`)
                 ? 'border-primary ring-2 ring-primary/30'
                 : 'border-default',
+              draggingPath === `root/${index}` ? 'opacity-50' : '',
             ]"
             data-testid="panel-container"
             draggable="true"
             @click="onSelect($event, `root/${index}`)"
             @dragstart="onNodeDragStart($event, `root/${index}`)"
+            @dragend="onNodeDragEnd"
             @dragover.stop="
               onDragOver($event, {
                 location: 'container',
@@ -245,6 +275,7 @@ function controlCaption(el: ControlNode) {
               <div
                 class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted min-w-0"
               >
+                <UIcon name="i-lucide-grip-vertical" class="size-3.5 shrink-0" />
                 <UIcon
                   :name="
                     el.type === 'HorizontalLayout'
@@ -273,13 +304,27 @@ function controlCaption(el: ControlNode) {
 
             <div
               v-if="el.elements.length === 0"
-              class="rounded border border-dashed border-default px-3 py-4 text-center text-xs text-muted pointer-events-none"
+              class="rounded border border-dashed border-default px-3 py-4 text-center text-xs text-muted"
+              @dragover.stop="
+                onDragOver($event, {
+                  location: 'container',
+                  containerIndex: index,
+                  index: 0,
+                })
+              "
+              @drop.stop="
+                onDrop($event, {
+                  location: 'container',
+                  containerIndex: index,
+                  index: 0,
+                })
+              "
             >
               Drop fields here (containers are not allowed inside)
             </div>
             <ul
               v-else
-              class="gap-1.5"
+              class="gap-1"
               :class="
                 el.type === 'HorizontalLayout'
                   ? 'flex flex-row flex-wrap items-stretch'
@@ -287,62 +332,167 @@ function controlCaption(el: ControlNode) {
               "
               data-testid="container-children"
             >
-              <li
-                v-for="(child, childIndex) in el.elements"
-                :key="childIndex"
-                class="group flex items-center gap-2 rounded-md border bg-elevated/50 px-2 py-1.5 text-sm cursor-grab min-w-0"
-                :class="[
-                  isSelected(`root/${index}/elements/${childIndex}`)
-                    ? 'border-primary ring-2 ring-primary/30'
-                    : 'border-default',
-                  el.type === 'HorizontalLayout' ? 'flex-1 basis-40' : '',
-                ]"
-                draggable="true"
-                @click="onSelect($event, `root/${index}/elements/${childIndex}`)"
-                @dragstart.stop="
-                  onNodeDragStart(
-                    $event,
-                    `root/${index}/elements/${childIndex}`,
+              <div
+                class="reorder-slot"
+                :class="
+                  slotClass(
+                    {
+                      location: 'container',
+                      containerIndex: index,
+                      index: 0,
+                    },
+                    el.type === 'HorizontalLayout',
                   )
                 "
+                :data-testid="`container-${index}-slot-0`"
+                @dragover.stop="
+                  onDragOver($event, {
+                    location: 'container',
+                    containerIndex: index,
+                    index: 0,
+                  })
+                "
+                @dragleave.stop="
+                  onDragLeave({
+                    location: 'container',
+                    containerIndex: index,
+                    index: 0,
+                  })
+                "
+                @drop.stop="
+                  onDrop($event, {
+                    location: 'container',
+                    containerIndex: index,
+                    index: 0,
+                  })
+                "
+              />
+
+              <template
+                v-for="(child, childIndex) in el.elements"
+                :key="childIndex"
               >
-                <div class="min-w-0 flex-1">
-                  <p class="font-medium truncate flex items-center gap-1.5">
-                    <span class="truncate">{{ controlCaption(child) }}</span>
-                    <UBadge
-                      v-if="controlIsHidden(child)"
-                      color="neutral"
-                      variant="subtle"
-                      size="sm"
-                      class="shrink-0"
-                    >
-                      Hidden
-                    </UBadge>
-                  </p>
-                  <p class="text-[11px] text-muted truncate">
-                    {{ child.scope }}
-                  </p>
-                </div>
-                <UButton
-                  icon="i-lucide-trash-2"
-                  size="xs"
-                  color="neutral"
-                  variant="ghost"
-                  class="shrink-0"
-                  :class="
+                <li
+                  class="group flex items-center gap-2 rounded-md border bg-elevated/50 px-2 py-1.5 text-sm cursor-grab min-w-0"
+                  :class="[
                     isSelected(`root/${index}/elements/${childIndex}`)
-                      ? 'opacity-100'
-                      : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
+                      ? 'border-primary ring-2 ring-primary/30'
+                      : 'border-default',
+                    el.type === 'HorizontalLayout' ? 'flex-1 basis-40' : '',
+                    draggingPath === `root/${index}/elements/${childIndex}`
+                      ? 'opacity-50'
+                      : '',
+                  ]"
+                  draggable="true"
+                  :data-testid="`container-${index}-node-${childIndex}`"
+                  @click="
+                    onSelect($event, `root/${index}/elements/${childIndex}`)
                   "
-                  aria-label="Remove control"
-                  data-testid="canvas-remove"
-                  @click.stop="
-                    emit('remove', `root/${index}/elements/${childIndex}`)
+                  @dragstart.stop="
+                    onNodeDragStart(
+                      $event,
+                      `root/${index}/elements/${childIndex}`,
+                    )
+                  "
+                  @dragend="onNodeDragEnd"
+                >
+                  <UIcon
+                    name="i-lucide-grip-vertical"
+                    class="size-3.5 text-muted shrink-0"
+                  />
+                  <div class="min-w-0 flex-1">
+                    <p class="font-medium truncate flex items-center gap-1.5">
+                      <span class="truncate">{{ controlCaption(child) }}</span>
+                      <UBadge
+                        v-if="controlIsHidden(child)"
+                        color="neutral"
+                        variant="subtle"
+                        size="sm"
+                        class="shrink-0"
+                      >
+                        Hidden
+                      </UBadge>
+                    </p>
+                    <p class="text-[11px] text-muted truncate">
+                      {{ child.scope }}
+                    </p>
+                  </div>
+                  <UButton
+                    icon="i-lucide-trash-2"
+                    size="xs"
+                    color="neutral"
+                    variant="ghost"
+                    class="shrink-0"
+                    :class="
+                      isSelected(`root/${index}/elements/${childIndex}`)
+                        ? 'opacity-100'
+                        : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
+                    "
+                    aria-label="Remove control"
+                    data-testid="canvas-remove"
+                    @click.stop="
+                      emit('remove', `root/${index}/elements/${childIndex}`)
+                    "
+                  />
+                </li>
+
+                <div
+                  class="reorder-slot"
+                  :class="
+                    slotClass(
+                      {
+                        location: 'container',
+                        containerIndex: index,
+                        index: childIndex + 1,
+                      },
+                      el.type === 'HorizontalLayout',
+                    )
+                  "
+                  :data-testid="`container-${index}-slot-${childIndex + 1}`"
+                  @dragover.stop="
+                    onDragOver($event, {
+                      location: 'container',
+                      containerIndex: index,
+                      index: childIndex + 1,
+                    })
+                  "
+                  @dragleave.stop="
+                    onDragLeave({
+                      location: 'container',
+                      containerIndex: index,
+                      index: childIndex + 1,
+                    })
+                  "
+                  @drop.stop="
+                    onDrop($event, {
+                      location: 'container',
+                      containerIndex: index,
+                      index: childIndex + 1,
+                    })
                   "
                 />
-              </li>
+              </template>
             </ul>
           </div>
+
+          <!-- Insert after this root sibling -->
+          <div
+            class="reorder-slot"
+            :class="
+              slotClass(
+                { location: 'root', index: index + 1 },
+                isHorizontalRoot,
+              )
+            "
+            :data-testid="`root-slot-${index + 1}`"
+            @dragover.stop="
+              onDragOver($event, { location: 'root', index: index + 1 })
+            "
+            @dragleave.stop="
+              onDragLeave({ location: 'root', index: index + 1 })
+            "
+            @drop.stop="onDrop($event, { location: 'root', index: index + 1 })"
+          />
         </template>
       </div>
 
@@ -357,7 +507,7 @@ function controlCaption(el: ControlNode) {
         @dragover="onDragOver($event, { location: 'root' })"
         @drop="onDrop($event, { location: 'root' })"
       >
-        Drop on panel root
+        Drop on panel root (append)
       </div>
     </template>
   </div>

@@ -83,6 +83,8 @@ v1 交付物是 monorepo **`json-forms-studio`** 中的 **`@jfs/designer-vue`**�
 | Property leaf | Panel 根或一层容器内 | `Control` + `scope`（允许重复 scope；默认 **warn**） |
 | 已有节点 | 同级重排 / 合法父级间移动 | `moveNode`；违反嵌套则拒绝 |
 
+画布在根与单层容器内提供 **带 index 的插入槽**（项与项之间），拖拽已有节点落到槽位即可同级重排；`ui-schema` / `DesignerDocument` 的 `elements` 顺序随之同步。无 index 的根落点仍为末尾追加。
+
 object/array 中间节点不可拖。
 
 **已用属性：** 调色板根据全文档（所有 steps）Control `scope` 派生 used 状态并高亮（`Used ×N`）。重复拖入默认 toast 警告仍允许；`ScopePolicy=block` 可硬拒绝（见 ADR-0004）。
@@ -154,8 +156,9 @@ object/array 中间节点不可拖。
 5. **绑定**：Control 带正确 `scope`；导出 JSON 可被 JSON Forms（Vue）消费或通过文档化映射消费。
 6. **持久化**：可导出/再导入 `DesignerDocument` 且往返一致（在合法文档前提下）。
 7. **删除**：可从 panel 移除选中 Control/容器；used-scope 随之更新。
-8. **技术**：`@jfs/designer-vue`（Vue + Nuxt UI）+ `@jfs/core`；`json-forms-studio` 为 pnpm+TS monorepo。
-9. **文档**：ADR/Spec 与实现无未记录的重大偏离。
+8. **重排**：可拖拽画布同级 Control/容器到插入槽，更新 panel `elements` 顺序并反映到导出 ui-schema。
+9. **技术**：`@jfs/designer-vue`（Vue + Nuxt UI）+ `@jfs/core`；`json-forms-studio` 为 pnpm+TS monorepo。
+10. **文档**：ADR/Spec 与实现无未记录的重大偏离。
 
 ## 9. 已锁定决策（原开放点）
 
@@ -176,3 +179,4 @@ object/array 中间节点不可拖。
 - 2026-12-10：Step 支持 icon / title / description 编辑与导出。
 - 2026-12-10：Control hide 仅用 JSON Forms `rule` HIDE；剥离 `options.hide`/`hidden`（JFD-11）。
 - 2026-12-10：容器 Layout type 切换反映到画布子项排列（Horizontal 横排）。
+- 2026-12-10：画布同级节点可通过带 index 的插入槽拖拽重排；导出 ui-schema 顺序同步。
