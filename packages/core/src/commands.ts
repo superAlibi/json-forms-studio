@@ -22,7 +22,11 @@ import type {
   JsonSchema,
   StepPatch,
 } from "./types.js"
-import { applyControlHide, coerceHideOption } from "./visibility.js"
+import {
+  applyControlHide,
+  hasLegacyHideOptions,
+  stripLegacyHideOptions,
+} from "./visibility.js"
 
 export type CommandResult = {
   doc: DesignerDocument
@@ -520,32 +524,44 @@ export function updateControl(
       node.description = patch.description
     }
   }
+  let legacyHide: unknown
+  if (hasLegacyHideOptions(node.options as Record<string, unknown> | undefined)) {
+    legacyHide =
+      (node.options as Record<string, unknown>).hide ??
+      (node.options as Record<string, unknown>).hidden
+  }
+
   if ("options" in patch) {
     if (patch.options === null) {
       delete node.options
-      if (node.rule) delete node.rule
     } else if (patch.options !== undefined) {
-      const nextOptions = { ...(node.options ?? {}), ...patch.options }
-      const hideTouched = Object.prototype.hasOwnProperty.call(
-        patch.options,
-        "hide",
-      )
-      if (hideTouched) {
-        const hide = coerceHideOption(patch.options.hide)
-        // Remove raw hide before applyControlHide rewrites options + rule.
-        delete nextOptions.hide
-        node.options =
-          Object.keys(nextOptions).length > 0 ? nextOptions : undefined
-        if (!node.options) delete node.options
-        applyControlHide(node, hide === true)
-      } else {
-        node.options = nextOptions
-        for (const [k, v] of Object.entries(node.options)) {
-          if (v === undefined) delete node.options[k]
-        }
-        if (Object.keys(node.options).length === 0) delete node.options
+      const merged = {
+        ...(node.options ?? {}),
+        ...patch.options,
+      } as Record<string, unknown>
+      for (const [k, v] of Object.entries(merged)) {
+        if (v === undefined) delete merged[k]
       }
+      if ("hide" in merged || "hidden" in merged) {
+        legacyHide = merged.hide ?? merged.hidden ?? legacyHide
+      }
+      const cleaned = stripLegacyHideOptions(merged)
+      if (cleaned) node.options = cleaned
+      else delete node.options
     }
+  } else if (node.options) {
+    const cleaned = stripLegacyHideOptions(
+      node.options as Record<string, unknown>,
+    )
+    if (cleaned) node.options = cleaned
+    else delete node.options
+  }
+
+  if ("hide" in patch && patch.hide !== undefined) {
+    applyControlHide(node, patch.hide === true)
+  } else if (legacyHide !== undefined) {
+    // Migrate leftover options.hide / options.hidden into rule-only hide.
+    applyControlHide(node, Boolean(legacyHide))
   }
 
   return { doc: next, issues: [] }

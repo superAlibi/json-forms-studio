@@ -1,8 +1,9 @@
 import type { ControlNode, ControlRule } from "./types.js"
 
 /**
- * JSON Forms ignores `options.hide`. Visibility comes from `rule` + `RuleEffect.HIDE`.
- * A condition with `schema: true` is always fulfilled, so HIDE always hides the control.
+ * JSON Forms visibility is driven by `rule` (`HIDE` / `SHOW`), not by
+ * `options.hide` / `options.hidden` (those are not honored by the runtime).
+ * A condition with `schema: true` is always fulfilled, so HIDE always hides.
  */
 export function createAlwaysHideRule(): ControlRule {
   return {
@@ -24,45 +25,47 @@ export function isAlwaysHideRule(rule: ControlRule | undefined): boolean {
   )
 }
 
-/** Coerce inspector / imported values to a real boolean. */
-export function coerceHideOption(value: unknown): boolean | undefined {
-  if (value === undefined) return undefined
-  if (value === null) return false
-  if (typeof value === "boolean") return value
-  if (typeof value === "string") {
-    const normalized = value.trim().toLowerCase()
-    if (normalized === "true" || normalized === "1") return true
-    if (normalized === "false" || normalized === "0" || normalized === "") {
-      return false
-    }
+/** Legacy designer flags that must never appear on exported Controls. */
+const LEGACY_HIDE_OPTION_KEYS = ["hide", "hidden"] as const
+
+export function stripLegacyHideOptions(
+  options: Record<string, unknown> | undefined,
+): Record<string, unknown> | undefined {
+  if (!options) return undefined
+  const next = { ...options }
+  for (const key of LEGACY_HIDE_OPTION_KEYS) {
+    delete next[key]
   }
-  if (typeof value === "number") return value !== 0
-  return Boolean(value)
+  return Object.keys(next).length > 0 ? next : undefined
+}
+
+export function hasLegacyHideOptions(
+  options: Record<string, unknown> | undefined,
+): boolean {
+  if (!options) return false
+  return LEGACY_HIDE_OPTION_KEYS.some((key) => key in options)
 }
 
 export function controlIsHidden(node: ControlNode): boolean {
-  if (isAlwaysHideRule(node.rule)) return true
-  return coerceHideOption(node.options?.hide) === true
+  return isAlwaysHideRule(node.rule)
 }
 
 /**
- * Apply designer "hide" toggle onto a Control: keep `options.hide` for the
- * inspector, and mirror it to a JSON Forms always-HIDE rule for preview/runtime.
+ * Apply designer hide toggle: only JSON Forms `rule`. Always strip legacy
+ * `options.hide` / `options.hidden` so they never linger on the document.
  */
-export function applyControlHide(
-  node: ControlNode,
-  hide: boolean | undefined,
-): void {
+export function applyControlHide(node: ControlNode, hide: boolean): void {
+  const cleaned = stripLegacyHideOptions(
+    node.options as Record<string, unknown> | undefined,
+  )
+  if (cleaned) node.options = cleaned
+  else delete node.options
+
   if (hide) {
-    node.options = { ...(node.options ?? {}), hide: true }
     node.rule = createAlwaysHideRule()
     return
   }
 
-  if (node.options && "hide" in node.options) {
-    delete node.options.hide
-    if (Object.keys(node.options).length === 0) delete node.options
-  }
   if (isAlwaysHideRule(node.rule)) {
     delete node.rule
   }

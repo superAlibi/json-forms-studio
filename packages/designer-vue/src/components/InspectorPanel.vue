@@ -70,9 +70,9 @@ const controlHide = computed({
       : false,
   set: (value: boolean) => {
     if (target.value?.kind !== "control") return
-    // Must be a real boolean — JSON Forms hide is mirrored to `rule`, not a string option.
+    // Only JSON Forms `rule` — never write options.hide / options.hidden.
     emit("updateControl", target.value.path, {
-      options: { hide: value === true ? true : undefined },
+      hide: value === true,
     })
   },
 })
@@ -190,12 +190,12 @@ const panelTypeItems = [
       <UCheckbox v-model="controlReadonly" label="options.readonly" />
       <UCheckbox
         v-model="controlHide"
-        label="Hide in form (rule HIDE)"
+        label="Hide in form"
         data-testid="control-hide"
       />
       <p class="text-xs text-muted">
-        JSON Forms does not read <code>options.hide</code>; the designer writes
-        an always-on <code>rule.effect = HIDE</code> so the preview matches.
+        Writes JSON Forms <code>rule.effect = HIDE</code> (not
+        <code>options.hide</code>).
       </p>
       <p class="text-xs text-muted font-mono break-all">{{ target.path }}</p>
       <UButton

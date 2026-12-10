@@ -10,11 +10,6 @@ export type LayoutOrientation = "VerticalLayout" | "HorizontalLayout"
 /** Common JSON Forms Control `options` used by the inspector (extensible). */
 export type ControlOptions = {
   readonly?: boolean
-  /**
-   * Designer convenience flag. JSON Forms does **not** honor `options.hide`;
-   * the designer mirrors this onto `rule.effect = HIDE` (see `applyControlHide`).
-   */
-  hide?: boolean
   showUnfocusedDescription?: boolean
   [key: string]: unknown
 }
@@ -133,6 +128,8 @@ export type ControlPatch = {
   label?: string | boolean | null
   description?: string | null
   options?: ControlOptions | null
+  /** Designer hide toggle — maps to JSON Forms `rule.effect = HIDE` only. */
+  hide?: boolean
 }
 
 export type ContainerPatch = {

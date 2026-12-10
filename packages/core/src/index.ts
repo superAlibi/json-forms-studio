@@ -54,7 +54,8 @@ export { validateDocument } from "./validate.js"
 export {
   createAlwaysHideRule,
   isAlwaysHideRule,
-  coerceHideOption,
+  stripLegacyHideOptions,
+  hasLegacyHideOptions,
   controlIsHidden,
   applyControlHide,
 } from "./visibility.js"
