@@ -3,14 +3,39 @@
 
 /* Include designer package utilities used by live demos */
 @source "../../../../packages/designer-vue/src/**/*.{vue,ts,js}";
+@source "../../../../packages/vue-nuxt-ui/src/**/*.{vue,ts,js}";
 @source "../components/demos/**/*.{vue,tsx,ts}";
 
+/*
+ * Nuxt UI maps --ui-bg / --ui-text* / --ui-border* to --ui-color-neutral-* under
+ * .dark. Those shade aliases are normally injected by the Vue colors plugin after
+ * island hydrate — too late (and missing on React demos) for DemoAppLayout chrome.
+ * Bridge to the static Tailwind old-neutral palette shipped by @nuxt/ui.
+ */
+@layer theme {
+  :root,
+  :host {
+    --ui-color-neutral-50: var(--color-old-neutral-50);
+    --ui-color-neutral-100: var(--color-old-neutral-100);
+    --ui-color-neutral-200: var(--color-old-neutral-200);
+    --ui-color-neutral-300: var(--color-old-neutral-300);
+    --ui-color-neutral-400: var(--color-old-neutral-400);
+    --ui-color-neutral-500: var(--color-old-neutral-500);
+    --ui-color-neutral-600: var(--color-old-neutral-600);
+    --ui-color-neutral-700: var(--color-old-neutral-700);
+    --ui-color-neutral-800: var(--color-old-neutral-800);
+    --ui-color-neutral-900: var(--color-old-neutral-900);
+    --ui-color-neutral-950: var(--color-old-neutral-950);
+  }
+}
+
 .jfs-demo-frame {
-  border: 1px solid var(--sl-color-gray-5);
+  border: 1px solid var(--sl-color-gray-5, var(--ui-border, #e4e4e7));
   border-radius: 0.75rem;
   overflow: auto;
   min-height: 28rem;
-  background: #fff;
+  background: var(--ui-bg, #fff);
+  color: var(--ui-text-highlighted, #18181b);
 }
 
 .jfs-demo-frame--tall {

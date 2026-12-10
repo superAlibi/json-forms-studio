@@ -238,7 +238,7 @@ defineExpose({ loadSampleSchema })
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  background: #fff;
+  /* Colors from DemoAppLayout / Nuxt UI --ui-* (follow html.dark). */
 }
 
 .jfs-demo-host__toolbar {
@@ -248,8 +248,6 @@ defineExpose({ loadSampleSchema })
   gap: 1rem;
   flex-wrap: wrap;
   padding: 0.65rem 1rem;
-  border-bottom: 1px solid #e4e4e7;
-  background: #fff;
   flex-shrink: 0;
 }
 
@@ -258,7 +256,6 @@ defineExpose({ loadSampleSchema })
   font-size: 0.7rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #71717a;
 }
 
 .jfs-demo-host__title {
