@@ -89,14 +89,14 @@
   overflow: auto;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
   justify-content: flex-start;
 }
 
 .jfs-react-canvas__nodes {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
   justify-content: flex-start;
   gap: 0.5rem;
   width: 100%;
@@ -108,9 +108,10 @@
   padding: 0.5rem 0.75rem;
   background: #fff;
   cursor: pointer;
-  align-self: flex-start;
+  width: 100%;
   max-width: 100%;
-  flex: 0 0 auto;
+  flex: 0 0 auto; /* content height; no vertical grow */
+  box-sizing: border-box;
 }
 
 .jfs-react-node[data-selected="true"] {
