@@ -1,0 +1,70 @@
+<script setup lang="ts">
+import type { ContainerNode, SchemaPropertyNode } from "@jfs/core"
+import { setDragPayload } from "../dnd"
+import PropertyTree from "./PropertyTree.vue"
+
+defineProps<{
+  propertyTree: SchemaPropertyNode[]
+  hasSchema: boolean
+}>()
+
+const containers: Array<{
+  type: ContainerNode["type"]
+  label: string
+}> = [
+  { type: "VerticalLayout", label: "Vertical layout" },
+  { type: "HorizontalLayout", label: "Horizontal layout" },
+  { type: "Group", label: "Group" },
+]
+
+function onContainerDragStart(
+  event: DragEvent,
+  item: { type: ContainerNode["type"]; label: string },
+) {
+  setDragPayload(event, {
+    kind: "palette-container",
+    containerType: item.type,
+    label: item.type === "Group" ? item.label : undefined,
+  })
+}
+</script>
+
+<template>
+  <aside
+    class="w-80 shrink-0 flex flex-col gap-5 p-4 overflow-y-auto border-l border-default"
+  >
+    <div>
+      <h2 class="text-sm font-semibold mb-2">Containers</h2>
+      <ul class="space-y-2">
+        <li
+          v-for="item in containers"
+          :key="item.type"
+          class="rounded-md border border-default px-3 py-2 text-sm cursor-grab bg-default hover:bg-elevated"
+          draggable="true"
+          @dragstart="onContainerDragStart($event, item)"
+        >
+          <span class="font-medium">{{ item.label }}</span>
+          <span class="ml-2 text-xs text-muted">{{ item.type }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="flex-1 min-h-0">
+      <h2 class="text-sm font-semibold mb-2">Properties</h2>
+      <div
+        v-if="!hasSchema"
+        class="rounded-md border border-dashed border-default px-3 py-6 text-center text-sm text-muted"
+      >
+        Import a json-schema to populate the property tree. Containers remain
+        available.
+      </div>
+      <PropertyTree v-else-if="propertyTree.length" :nodes="propertyTree" />
+      <div
+        v-else
+        class="rounded-md border border-dashed border-default px-3 py-6 text-center text-sm text-muted"
+      >
+        Schema has no draggable leaf properties.
+      </div>
+    </div>
+  </aside>
+</template>

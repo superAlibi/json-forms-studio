@@ -7,6 +7,9 @@ export type {
   Step,
   DesignerDocument,
   DesignerIssue,
+  DragPayload,
+  DropTarget,
+  SchemaPropertyNode,
 } from "./types.js"
 
 export {
@@ -14,27 +17,49 @@ export {
   createStep,
   createEmptyDocument,
   getActiveStep,
+  isStepEmpty,
 } from "./document.js"
 
 export {
   isControlNode,
   isContainerNode,
   validatePanelNesting,
-  canPlaceContainerOnRoot,
 } from "./nesting.js"
+
+export {
+  parsePath,
+  rootPath,
+  insidePath,
+  getNodeAtPath,
+  getActivePanel,
+} from "./paths.js"
+
+export { canDrop } from "./placement.js"
+
+export {
+  buildPropertyTree,
+  collectLeafScopes,
+  schemaHasProperties,
+} from "./schema.js"
+
+export { validateDocument } from "./validate.js"
 
 export type { CommandResult } from "./commands.js"
 export {
   setActiveStep,
   addStep,
+  renameStep,
   removeStep,
+  setJsonSchema,
   addControl,
   addContainer,
   moveNode,
   removeNode,
   setPanelOrientation,
+  applyDrop,
 } from "./commands.js"
 
+export type { JsonFormsBundle } from "./serialize.js"
 export {
   serializeDocument,
   parseDocument,

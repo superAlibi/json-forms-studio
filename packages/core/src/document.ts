@@ -37,3 +37,7 @@ export function getActiveStep(doc: DesignerDocument): Step | undefined {
   }
   return doc.steps[0]
 }
+
+export function isStepEmpty(step: Step): boolean {
+  return step.panel.elements.length === 0
+}
