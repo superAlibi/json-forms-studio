@@ -1,0 +1,31 @@
+export type {
+  DesignerRenderSlot,
+  DesignerRenderContext,
+  RankedTester,
+  DesignerRendererEntry,
+  PaletteSlotProps,
+  DesignAreaSlotProps,
+  InspectorSlotProps,
+  DesignerSlotPropsMap,
+} from "./types.js"
+
+export {
+  NOT_APPLICABLE,
+  rankWith,
+  and,
+  or,
+  not,
+  isSlot,
+  always,
+  type ContextPredicate,
+} from "./testers.js"
+
+export { dispatchRenderer, mergeRendererEntries } from "./dispatch.js"
+
+export {
+  defineRender,
+  defineRendererEntry,
+  createRenderRegistry,
+  type RenderRegistry,
+  type CreateRenderRegistryOptions,
+} from "./registry.js"

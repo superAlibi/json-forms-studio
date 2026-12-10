@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+/* Include designer package utilities used by live demos */
+@source "../../../../packages/designer-vue/src/**/*.{vue,ts,js}";
+@source "../components/demos/**/*.{vue,tsx,ts}";
+
+.jfs-demo-frame {
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.75rem;
+  overflow: auto;
+  min-height: 28rem;
+  background: #fff;
+}
+
+.jfs-demo-frame--tall {
+  min-height: 42rem;
+  max-height: 75vh;
+}
+
+/* DesignerShell defaults to min-h-screen; constrain inside Starlight demos. */
+.jfs-demo-frame .min-h-screen {
+  min-height: 100% !important;
+  height: 100%;
+}

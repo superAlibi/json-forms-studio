@@ -1,0 +1,12 @@
+---
+import DemoAppLayout from "../../layouts/DemoAppLayout.astro"
+import ReactDesignerDemo from "../../components/demos/ReactDesignerDemo.tsx"
+---
+
+<DemoAppLayout
+  title="React designer"
+  packageName="@jfs/designer-react"
+  description="Full-bleed React designer demo (independent of Starlight docs chrome)."
+>
+  <ReactDesignerDemo client:only="react" />
+</DemoAppLayout>

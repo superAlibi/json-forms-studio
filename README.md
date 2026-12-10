@@ -2,20 +2,22 @@
 
 Monorepo for a [JSON Forms](https://jsonforms.io/) **ui-schema designer**.
 
-This product designs and exports **ui-schema** (bound to an existing json-schema). It does **not** ship a live form preview — rendering belongs to JSON Forms consumers.
+This product designs and exports **ui-schema** (bound to an existing json-schema). Designer packages do **not** ship a live form preview — rendering demos live in the Starlight docs app as JSON Forms consumers.
 
 - **Repository:** `json-forms-studio`
 - **npm scope:** `@jfs`
-- **Designer chrome:** Vue 3 + Nuxt UI component library (`@jfs/designer-vue`)
-- **Runnable app:** `apps/playground`
+- **Designer chrome:** `@jfs/designer-vue` (Vue 3 + Nuxt UI), `@jfs/designer-react`
+- **Docs + demos:** `apps/docs` (Astro Starlight)
+- **Extension API:** `defineRender` in `@jfs/core` (palette / designArea / inspector)
 
 ## Layout
 
 | Path | Package | Role |
 | --- | --- | --- |
-| `packages/core` | `@jfs/core` | Framework-agnostic `DesignerDocument`, commands, serialization |
-| `packages/designer-vue` | `@jfs/designer-vue` | **Component library**: `DesignerShell` (+ chrome pieces) |
-| `apps/playground` | `@jfs/playground` | **Runnable SPA** hosting `DesignerShell` |
+| `packages/core` | `@jfs/core` | Document model, commands, `defineRender` |
+| `packages/designer-vue` | `@jfs/designer-vue` | Vue designer component library |
+| `packages/designer-react` | `@jfs/designer-react` | React designer component library |
+| `apps/docs` | `@jfs/docs` | Starlight docs + per-framework demos |
 
 ## Prerequisites
 
@@ -26,7 +28,8 @@ This product designs and exports **ui-schema** (bound to an existing json-schema
 
 ```bash
 pnpm install
-pnpm dev              # apps/playground → http://127.0.0.1:5173
+pnpm --filter @jfs/core build
+pnpm dev              # apps/docs → http://127.0.0.1:4321
 ```
 
 Other scripts:

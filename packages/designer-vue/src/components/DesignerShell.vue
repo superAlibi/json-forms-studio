@@ -7,6 +7,7 @@ import {
   coerceSelection,
   countScopeUsage,
   createEmptyDocument,
+  dispatchRenderer,
   evaluateScopePlacement,
   exportJsonFormsBundle,
   isStepEmpty,
@@ -25,6 +26,7 @@ import {
   type ContainerPatch,
   type ControlPatch,
   type DesignerDocument,
+  type DesignerRendererEntry,
   type DragPayload,
   type DropTarget,
   type JsonSchema,
@@ -32,10 +34,19 @@ import {
   type SelectionPath,
   type StepPatch,
 } from "@jfs/core"
+import type { Component } from "vue"
 import PanelCanvas from "./PanelCanvas.vue"
 import PropertyPalette from "./PropertyPalette.vue"
 import InspectorPanel from "./InspectorPanel.vue"
 import StepEditModal from "./StepEditModal.vue"
+
+const props = withDefaults(
+  defineProps<{
+    /** Optional defineRender entries; higher rank overrides default Nuxt UI panes. */
+    renderers?: DesignerRendererEntry<Component>[]
+  }>(),
+  { renderers: () => [] },
+)
 
 const toast = useToast()
 
@@ -114,6 +125,53 @@ const hasSchema = computed(() => schemaHasProperties(doc.value.jsonSchema))
 /** Global used scopes across all steps (ADR-0004: duplicates allowed; UI warns). */
 const usedScopeCounts = computed(() => countScopeUsage(doc.value))
 const scopePolicy: ScopePolicy = "warn"
+
+const paletteRenderer = computed(
+  () =>
+    dispatchRenderer(props.renderers, { slot: "palette" })?.renderer ?? null,
+)
+const designAreaRenderer = computed(
+  () =>
+    dispatchRenderer(props.renderers, { slot: "designArea" })?.renderer ?? null,
+)
+const inspectorRenderer = computed(
+  () =>
+    dispatchRenderer(props.renderers, { slot: "inspector" })?.renderer ?? null,
+)
+
+const paletteSlotProps = computed(() => ({
+  propertyTree: propertyTree.value,
+  hasSchema: hasSchema.value,
+  usedScopeCounts: usedScopeCounts.value,
+}))
+
+const designAreaSlotProps = computed(() => ({
+  doc: doc.value,
+  panel: activeStep.value?.panel,
+  selection: selection.value,
+  stepLabel: activeStep.value
+    ? stepDisplayTitle(activeStep.value)
+    : undefined,
+  orientation: orientation.value,
+  onDrop: onCanvasDrop,
+  onSelect: (path: SelectionPath | null) => {
+    selection.value = path
+  },
+  onRemove: onRemoveNode,
+  onReject: onCanvasReject,
+  onSelectPanel,
+  onToggleOrientation: toggleOrientation,
+}))
+
+const inspectorSlotProps = computed(() => ({
+  doc: doc.value,
+  selection: selection.value,
+  onSelectPanel,
+  onUpdateControl,
+  onUpdateContainer,
+  onSetOrientation,
+  onRemove: onRemoveNode,
+}))
 
 watch(
   doc,
@@ -433,7 +491,14 @@ function exportFormsBundle() {
 
     <!-- Desktop: left palette | center canvas | right inspector -->
     <div class="flex flex-1 min-h-0 flex-col lg:flex-row min-h-0">
+      <component
+        :is="paletteRenderer"
+        v-if="paletteRenderer"
+        class="order-2 lg:order-1 max-h-56 lg:max-h-none"
+        v-bind="paletteSlotProps"
+      />
       <PropertyPalette
+        v-else
         class="order-2 lg:order-1 max-h-56 lg:max-h-none"
         :property-tree="propertyTree"
         :has-schema="hasSchema"
@@ -530,8 +595,13 @@ function exportFormsBundle() {
             </div>
           </div>
 
+          <component
+            :is="designAreaRenderer"
+            v-if="designAreaRenderer"
+            v-bind="designAreaSlotProps"
+          />
           <PanelCanvas
-            v-if="activeStep"
+            v-else-if="activeStep"
             :panel="activeStep.panel"
             :selection="selection"
             @drop="onCanvasDrop"
@@ -542,7 +612,14 @@ function exportFormsBundle() {
         </section>
       </div>
 
+      <component
+        :is="inspectorRenderer"
+        v-if="inspectorRenderer"
+        class="order-3"
+        v-bind="inspectorSlotProps"
+      />
       <InspectorPanel
+        v-else
         class="order-3"
         :doc="doc"
         :selection="selection"

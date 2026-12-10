@@ -1,0 +1,171 @@
+---
+import "../styles/global.css"
+
+interface Props {
+  title: string
+  description?: string
+  packageName?: string
+}
+
+const { title, description, packageName } = Astro.props
+const pageTitle = `${title} · JSON Forms Studio`
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    {description ? <meta name="description" content={description} /> : null}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="jfs-demo-app">
+    <header class="jfs-demo-app__chrome">
+      <div class="jfs-demo-app__brand">
+        <a class="jfs-demo-app__home" href="/">JSON Forms Studio</a>
+        <span class="jfs-demo-app__sep" aria-hidden="true">/</span>
+        <span class="jfs-demo-app__title">{title}</span>
+        {
+          packageName ? (
+            <code class="jfs-demo-app__pkg">{packageName}</code>
+          ) : null
+        }
+      </div>
+      <nav class="jfs-demo-app__nav" aria-label="Demo navigation">
+        <a href="/demos/vue-designer/">Vue</a>
+        <a href="/demos/react-designer/">React</a>
+        <a href="/demos/form-preview/">Preview</a>
+        <a class="jfs-demo-app__docs" href="/guides/getting-started/">Docs</a>
+      </nav>
+    </header>
+    <main class="jfs-demo-app__stage">
+      <slot />
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  html,
+  body.jfs-demo-app {
+    margin: 0;
+    height: 100%;
+  }
+
+  body.jfs-demo-app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    background: #f4f4f5;
+    color: #18181b;
+    font-family:
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      Segoe UI,
+      Roboto,
+      Helvetica,
+      Arial,
+      sans-serif;
+  }
+
+  .jfs-demo-app__chrome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 0.55rem 1rem;
+    border-bottom: 1px solid #e4e4e7;
+    background: #fff;
+    flex-shrink: 0;
+  }
+
+  .jfs-demo-app__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .jfs-demo-app__home {
+    color: #2563eb;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .jfs-demo-app__home:hover {
+    text-decoration: underline;
+  }
+
+  .jfs-demo-app__sep {
+    color: #a1a1aa;
+  }
+
+  .jfs-demo-app__title {
+    font-weight: 600;
+  }
+
+  .jfs-demo-app__pkg {
+    font-size: 0.75rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 0.35rem;
+    background: #f4f4f5;
+    color: #52525b;
+  }
+
+  .jfs-demo-app__nav {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .jfs-demo-app__nav a {
+    color: #3f3f46;
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .jfs-demo-app__nav a:hover {
+    color: #2563eb;
+  }
+
+  .jfs-demo-app__docs {
+    padding: 0.25rem 0.6rem;
+    border-radius: 0.375rem;
+    border: 1px solid #d4d4d8;
+    background: #fafafa;
+  }
+
+  .jfs-demo-app__stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .jfs-demo-app__stage > * {
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* Full-bleed islands: drop inset demo frame inside app layout */
+  .jfs-demo-app .jfs-demo-frame,
+  .jfs-demo-app .jfs-demo-frame--tall {
+    border: 0;
+    border-radius: 0;
+    min-height: 100%;
+    max-height: none;
+    height: 100%;
+    overflow: auto;
+    background: #fff;
+  }
+
+  .jfs-demo-app .jfs-demo-frame .min-h-screen {
+    min-height: 100% !important;
+    height: 100%;
+  }
+</style>

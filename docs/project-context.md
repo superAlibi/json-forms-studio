@@ -3,11 +3,11 @@
 > Project: jamie jojo / json-forms-designer  
 > 仓库名：**json-forms-studio**（npm scope：**`@jfs`**）  
 > 更新：2026-12-10（Asia/Shanghai）  
-> 阶段：ui-schema 设计器 v1（预览仅在 playground）
+> 阶段：ui-schema 设计器 v1（Starlight 文档站 + defineRender）
 
 ## 一句话目标
 
-为 [JSON Forms](https://jsonforms.io/) 构建可拖拽编辑的 **ui-schema designer**，支持多步骤表单；以 ADR/Spec 为门禁，monorepo（`@jfs/core` + `@jfs/designer-vue` + `apps/playground`）。设计器包**不**内置表单预览；多框架预览演示仅在 `apps/playground`。
+为 [JSON Forms](https://jsonforms.io/) 构建可拖拽编辑的 **ui-schema designer**，支持多步骤表单；以 ADR/Spec 为门禁，monorepo（`@jfs/core` + `@jfs/designer-vue` + `@jfs/designer-react` + `apps/docs`）。设计器包**不**内置表单预览；文档与演示由 Astro Starlight 承载。
 
 ## 稳定目标
 
@@ -22,12 +22,12 @@
 | 项 | 约定 |
 | --- | --- |
 | 仓库 | **`json-forms-studio`**（**不是** `json-schema-editor`） |
-| npm scope | **`@jfs`** → `@jfs/core`、`@jfs/designer-vue`、`@jfs/playground` |
+| npm scope | **`@jfs`** → `core`、`designer-vue`、`designer-react`、`docs` |
 | 包管理 / 语言 | **pnpm** workspaces + **TypeScript**（ADR-0001，**Accepted**） |
-| v1 chrome | **Vue 3** + **Nuxt UI** 组件库 `@jfs/designer-vue`（ADR-0006；无 App 入口） |
-| 可运行应用 | **`apps/playground`** 挂载 `DesignerShell` + 本地预览演示 |
-| 表单预览 | 设计器包**不提供**；playground 本地多框架演示（ADR-0007 **Accepted** 修订） |
-| 后续框架 | 多框架**设计器**宿主仍后续 |
+| v1 chrome | **Vue 3** + **Nuxt UI** `@jfs/designer-vue`；**React** `@jfs/designer-react` |
+| 可运行应用 | **`apps/docs`** Astro Starlight（文档 + demos） |
+| 表单预览 | 设计器包**不提供**；docs demos 本地多框架演示（ADR-0007） |
+| 扩展 | **`defineRender`** 三栏槽位（ADR-0008） |
 | 文档位置 | Project Library `docs/` 与仓库 `docs/` 同步镜像 |
 
 ## 交互模型摘要（不可轻易改动）
@@ -49,7 +49,8 @@
 | [ADR-0004](./adr/0004-dnd-property-palette.md) | DnD 属性调色板与 schema 绑定 | **Accepted** |
 | [ADR-0005](./adr/0005-designer-document-serialization.md) | 设计器文档状态与序列化 | **Accepted** |
 | [ADR-0006](./adr/0006-vue-nuxt-ui-host.md) | v1 宿主：Vue + Nuxt UI + Vite SPA | **Accepted** |
-| [ADR-0007](./adr/0007-multi-framework-preview.md) | 预览边界（仅 playground） | **Accepted**（修订） |
+| [ADR-0007](./adr/0007-multi-framework-preview.md) | 预览边界（仅 demos） | **Accepted**（修订） |
+| [ADR-0008](./adr/0008-define-render-slots.md) | `defineRender` 三栏槽位 | **Accepted** |
 
 ### Changelog（决策）
 
