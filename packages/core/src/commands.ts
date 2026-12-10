@@ -24,8 +24,14 @@ export type CommandResult = {
   issues: DesignerIssue[]
 }
 
+/**
+ * Deep-clone a DesignerDocument.
+ * Prefer JSON round-trip over structuredClone: Vue reactive proxies (and some
+ * host objects) throw in structuredClone, which broke addStep / applyDrop in
+ * the designer UI.
+ */
 function cloneDoc(doc: DesignerDocument): DesignerDocument {
-  return structuredClone(doc)
+  return JSON.parse(JSON.stringify(doc)) as DesignerDocument
 }
 
 export function setActiveStep(

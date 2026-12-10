@@ -39,12 +39,15 @@ function onContainerDragStart(
         <li
           v-for="item in containers"
           :key="item.type"
-          class="rounded-md border border-default px-3 py-2 text-sm cursor-grab bg-default hover:bg-elevated"
+          class="rounded-md border border-default px-3 py-2 text-sm cursor-grab bg-default hover:bg-elevated select-none"
           draggable="true"
+          :data-testid="`palette-container-${item.type}`"
           @dragstart="onContainerDragStart($event, item)"
         >
-          <span class="font-medium">{{ item.label }}</span>
-          <span class="ml-2 text-xs text-muted">{{ item.type }}</span>
+          <span class="font-medium pointer-events-none">{{ item.label }}</span>
+          <span class="ml-2 text-xs text-muted pointer-events-none">{{
+            item.type
+          }}</span>
         </li>
       </ul>
     </div>

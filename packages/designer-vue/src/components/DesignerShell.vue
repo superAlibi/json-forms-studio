@@ -165,9 +165,15 @@ function openImport(mode: "schema" | "document") {
 }
 
 function loadSampleSchema() {
-  applyResult(setJsonSchema(doc.value, structuredClone(SAMPLE_SCHEMA)), {
-    success: "Sample schema loaded",
-  })
+  applyResult(
+    setJsonSchema(
+      doc.value,
+      JSON.parse(JSON.stringify(SAMPLE_SCHEMA)) as JsonSchema,
+    ),
+    {
+      success: "Sample schema loaded",
+    },
+  )
 }
 
 function applyImport() {
@@ -281,35 +287,46 @@ function exportFormsBundle() {
 
     <div class="flex flex-1 min-h-0">
       <main class="flex flex-1 flex-col min-w-0">
-        <div class="flex items-center gap-2 border-b border-default px-3 py-2">
+        <div
+          class="flex items-center gap-2 border-b border-default px-3 py-2"
+          data-testid="steps-bar"
+        >
+          <!-- content=false: tab list only; panel lives below (Nuxt UI default content broke add/switch). -->
           <UTabs
             v-model="activeStepId"
             :items="tabs"
+            :content="false"
             class="flex-1 min-w-0"
           />
           <UButton
+            type="button"
             icon="i-lucide-pencil"
             size="sm"
             color="neutral"
             variant="ghost"
             aria-label="Rename step"
+            data-testid="rename-step"
             @click="onRenameActiveStep"
           />
           <UButton
+            type="button"
             icon="i-lucide-plus"
             size="sm"
             color="neutral"
             variant="ghost"
             aria-label="Add step"
+            data-testid="add-step"
             @click="onAddStep"
           />
           <UButton
+            type="button"
             icon="i-lucide-x"
             size="sm"
             color="neutral"
             variant="ghost"
             :disabled="doc.steps.length <= 1"
             aria-label="Remove step"
+            data-testid="remove-step"
             @click="onRemoveActiveStep"
           />
         </div>

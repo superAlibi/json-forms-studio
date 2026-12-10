@@ -8,9 +8,14 @@ import {
   type DropTarget,
   type PanelNode,
 } from "@jfs/core"
-import { getCurrentDragPayload, readDragPayload, setDragPayload } from "../dnd"
+import {
+  getCurrentDragPayload,
+  isJfsDrag,
+  readDragPayload,
+  setDragPayload,
+} from "../dnd"
 
-defineProps<{
+const props = defineProps<{
   panel: PanelNode
 }>()
 
@@ -30,22 +35,45 @@ function targetKey(target: DropTarget): string {
 }
 
 function resolvePayload(event: DragEvent): DragPayload | null {
-  return getCurrentDragPayload() ?? readDragPayload(event)
+  return readDragPayload(event) ?? getCurrentDragPayload()
 }
 
-function onDragOver(event: DragEvent, panel: PanelNode, target: DropTarget) {
+/**
+ * Always allow drop for JFS drags at the event level (preventDefault),
+ * then refine with canDrop. Without preventDefault on dragover, browsers
+ * never fire drop — which looked like "containers won't drag in".
+ */
+function onDragOver(event: DragEvent, target: DropTarget) {
+  if (!isJfsDrag(event)) return
+
   const payload = resolvePayload(event)
-  if (!payload) return
-  const allowed = canDrop(panel, payload, target)
-  if (!allowed.ok) {
-    if (event.dataTransfer) event.dataTransfer.dropEffect = "none"
+  if (payload) {
+    const allowed = canDrop(props.panel, payload, target)
+    if (!allowed.ok) {
+      if (event.dataTransfer) event.dataTransfer.dropEffect = "none"
+      // Still preventDefault so we can show reject toast on drop for nested containers.
+      // For nested container attempts onto a container target, keep dropEffect none.
+      if (target.location === "container") {
+        event.preventDefault()
+        activeTarget.value = null
+        return
+      }
+      event.preventDefault()
+      activeTarget.value = null
+      return
+    }
+    event.preventDefault()
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect =
+        payload.kind === "panel-node" ? "move" : "copy"
+    }
+    activeTarget.value = targetKey(target)
     return
   }
+
+  // Payload not readable during dragover in some browsers — still allow drop.
   event.preventDefault()
-  if (event.dataTransfer) {
-    event.dataTransfer.dropEffect =
-      payload.kind === "panel-node" ? "move" : "copy"
-  }
+  if (event.dataTransfer) event.dataTransfer.dropEffect = "copy"
   activeTarget.value = targetKey(target)
 }
 
@@ -55,12 +83,16 @@ function onDragLeave(target: DropTarget) {
   }
 }
 
-function onDrop(event: DragEvent, panel: PanelNode, target: DropTarget) {
+function onDrop(event: DragEvent, target: DropTarget) {
   event.preventDefault()
+  event.stopPropagation()
   activeTarget.value = null
   const payload = resolvePayload(event)
-  if (!payload) return
-  const allowed = canDrop(panel, payload, target)
+  if (!payload) {
+    emit("reject", "Could not read drag payload. Try again.")
+    return
+  }
+  const allowed = canDrop(props.panel, payload, target)
   if (!allowed.ok) {
     emit("reject", allowed.issue?.message ?? "Drop rejected.")
     return
@@ -85,16 +117,18 @@ function scopeLabel(scope: string) {
 <template>
   <div
     class="flex flex-1 flex-col rounded-lg border border-default bg-elevated/30 min-h-64 p-3 gap-2"
-    @dragover="onDragOver($event, panel, { location: 'root' })"
+    data-testid="panel-canvas"
+    @dragover="onDragOver($event, { location: 'root' })"
     @dragleave="onDragLeave({ location: 'root' })"
-    @drop="onDrop($event, panel, { location: 'root' })"
+    @drop="onDrop($event, { location: 'root' })"
   >
     <div
       v-if="panel.elements.length === 0"
-      class="flex flex-1 items-center justify-center rounded-md border border-dashed border-default p-8 text-center"
+      class="flex flex-1 items-center justify-center rounded-md border border-dashed border-default p-8 text-center pointer-events-none"
       :class="
         isActive({ location: 'root' }) ? 'border-primary bg-primary/5' : ''
       "
+      data-testid="panel-empty"
     >
       <div class="max-w-sm space-y-2">
         <p class="text-sm font-medium">Empty panel</p>
@@ -148,10 +182,11 @@ function scopeLabel(scope: string) {
                 ? 'ring-2 ring-primary'
                 : ''
             "
+            data-testid="panel-container"
             draggable="true"
             @dragstart="onNodeDragStart($event, `root/${index}`)"
             @dragover.stop="
-              onDragOver($event, panel, {
+              onDragOver($event, {
                 location: 'container',
                 containerIndex: index,
               })
@@ -160,7 +195,7 @@ function scopeLabel(scope: string) {
               onDragLeave({ location: 'container', containerIndex: index })
             "
             @drop.stop="
-              onDrop($event, panel, {
+              onDrop($event, {
                 location: 'container',
                 containerIndex: index,
               })
@@ -185,7 +220,7 @@ function scopeLabel(scope: string) {
 
             <div
               v-if="el.elements.length === 0"
-              class="rounded border border-dashed border-default px-3 py-4 text-center text-xs text-muted"
+              class="rounded border border-dashed border-default px-3 py-4 text-center text-xs text-muted pointer-events-none"
             >
               Drop fields here (containers are not allowed inside)
             </div>
@@ -232,12 +267,15 @@ function scopeLabel(scope: string) {
       </div>
 
       <div
-        class="mt-2 h-8 rounded border border-dashed border-transparent text-center text-[11px] text-muted leading-8"
+        class="mt-2 h-8 rounded border border-dashed text-center text-[11px] text-muted leading-8"
         :class="
           isActive({ location: 'root' })
             ? 'border-primary bg-primary/5 text-primary'
-            : ''
+            : 'border-default'
         "
+        data-testid="panel-root-drop"
+        @dragover="onDragOver($event, { location: 'root' })"
+        @drop="onDrop($event, { location: 'root' })"
       >
         Drop on panel root
       </div>
