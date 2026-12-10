@@ -150,6 +150,112 @@ describe("commands + placement", () => {
     }
   })
 
+  it("reorders sibling controls on the panel root by index", () => {
+    let doc = createEmptyDocument(sampleSchema)
+    doc = addControl(doc, "#/properties/name").doc
+    doc = addControl(doc, "#/properties/age").doc
+    doc = addControl(doc, "#/properties/address/properties/city").doc
+
+    // Drag root/0 (name) to insert before former index 2 → ends at index 1.
+    doc = moveNode(doc, "root/0", { location: "root", index: 2 }).doc
+    const panel = doc.steps[0]!.panel
+    assert.deepEqual(
+      panel.elements.map((el) =>
+        el.type === "Control" ? el.scope : el.type,
+      ),
+      [
+        "#/properties/age",
+        "#/properties/name",
+        "#/properties/address/properties/city",
+      ],
+    )
+
+    // Drag last item to the front.
+    doc = moveNode(doc, "root/2", { location: "root", index: 0 }).doc
+    assert.deepEqual(
+      doc.steps[0]!.panel.elements.map((el) =>
+        el.type === "Control" ? el.scope : el.type,
+      ),
+      [
+        "#/properties/address/properties/city",
+        "#/properties/age",
+        "#/properties/name",
+      ],
+    )
+
+    // No-op: drop on own index or immediate next slot.
+    const before = doc.steps[0]!.panel.elements
+    const same = moveNode(doc, "root/1", { location: "root", index: 1 })
+    assert.equal(same.doc.steps[0]!.panel.elements, before)
+    const next = moveNode(doc, "root/1", { location: "root", index: 2 })
+    assert.equal(next.doc.steps[0]!.panel.elements, before)
+  })
+
+  it("reorders sibling controls inside a container by index", () => {
+    let doc = createEmptyDocument(sampleSchema)
+    doc = addContainer(doc, "Group", "Fields").doc
+    doc = addControl(doc, "#/properties/name", { containerIndex: 0 }).doc
+    doc = addControl(doc, "#/properties/age", { containerIndex: 0 }).doc
+    doc = addControl(doc, "#/properties/address/properties/city", {
+      containerIndex: 0,
+    }).doc
+
+    doc = moveNode(doc, "root/0/elements/0", {
+      location: "container",
+      containerIndex: 0,
+      index: 2,
+    }).doc
+    const group = doc.steps[0]!.panel.elements[0]
+    assert.ok(group && group.type === "Group")
+    assert.deepEqual(
+      group.elements.map((el) => el.scope),
+      [
+        "#/properties/age",
+        "#/properties/name",
+        "#/properties/address/properties/city",
+      ],
+    )
+
+    doc = moveNode(doc, "root/0/elements/2", {
+      location: "container",
+      containerIndex: 0,
+      index: 0,
+    }).doc
+    const regrouped = doc.steps[0]!.panel.elements[0]
+    assert.ok(regrouped && regrouped.type === "Group")
+    assert.deepEqual(
+      regrouped.elements.map((el) => el.scope),
+      [
+        "#/properties/address/properties/city",
+        "#/properties/age",
+        "#/properties/name",
+      ],
+    )
+  })
+
+  it("reorders root containers relative to sibling controls", () => {
+    let doc = createEmptyDocument(sampleSchema)
+    doc = addControl(doc, "#/properties/name").doc
+    doc = addContainer(doc, "VerticalLayout").doc
+    doc = addControl(doc, "#/properties/age").doc
+
+    doc = moveNode(doc, "root/1", { location: "root", index: 0 }).doc
+    const panel = doc.steps[0]!.panel
+    assert.equal(panel.elements[0]?.type, "VerticalLayout")
+    assert.equal(
+      panel.elements[1]?.type === "Control"
+        ? panel.elements[1].scope
+        : null,
+      "#/properties/name",
+    )
+    assert.equal(
+      panel.elements[2]?.type === "Control"
+        ? panel.elements[2].scope
+        : null,
+      "#/properties/age",
+    )
+  })
+
   it("removes controls and frees used scopes for other steps", () => {
     let doc = createEmptyDocument(sampleSchema)
     doc = addControl(doc, "#/properties/name").doc
