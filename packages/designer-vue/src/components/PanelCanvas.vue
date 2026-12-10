@@ -2,7 +2,9 @@
 import { computed, ref } from "vue"
 import {
   canDrop,
+  controlHasDetail,
   controlIsHidden,
+  getControlDetail,
   isContainerNode,
   isControlNode,
   type ControlNode,
@@ -47,7 +49,18 @@ function targetKey(target: DropTarget): string {
   if (target.location === "root") {
     return `root:${target.index ?? "end"}`
   }
+  if (target.location === "detail") {
+    return `detail:${target.controlPath}:${target.index ?? "end"}`
+  }
   return `container:${target.containerIndex}:${target.index ?? "end"}`
+}
+
+function arrayDetail(el: ControlNode) {
+  return getControlDetail(el)
+}
+
+function hasArrayDetail(el: ControlNode) {
+  return controlHasDetail(el)
 }
 
 function resolvePayload(event: DragEvent): DragPayload | null {
@@ -190,8 +203,9 @@ function slotClass(target: DropTarget, horizontal: boolean) {
         />
 
         <template v-for="(el, index) in panel.elements" :key="index">
+          <!-- Leaf Control (no array detail) -->
           <div
-            v-if="isControlNode(el)"
+            v-if="isControlNode(el) && !hasArrayDetail(el)"
             class="group flex items-center gap-2 rounded-md border bg-default px-3 py-2 text-sm cursor-grab"
             :class="[
               isSelected(`root/${index}`)
@@ -236,6 +250,210 @@ function slotClass(target: DropTarget, horizontal: boolean) {
               data-testid="canvas-remove"
               @click.stop="emit('remove', `root/${index}`)"
             />
+          </div>
+
+          <!-- Array Control with expandable options.detail children (ADR-0009) -->
+          <div
+            v-else-if="isControlNode(el) && hasArrayDetail(el)"
+            class="rounded-md border bg-default p-2 min-w-48 flex-1"
+            :class="[
+              isSelected(`root/${index}`)
+                ? 'border-primary ring-2 ring-primary/30'
+                : 'border-default',
+              draggingPath === `root/${index}` ? 'opacity-50' : '',
+            ]"
+            :data-testid="`root-node-${index}`"
+            data-array-control="true"
+          >
+            <div
+              class="group mb-2 flex items-center gap-2 rounded-md px-1 py-1 text-sm cursor-grab"
+              draggable="true"
+              @click="onSelect($event, `root/${index}`)"
+              @dragstart="onNodeDragStart($event, `root/${index}`)"
+              @dragend="onNodeDragEnd"
+            >
+              <UIcon name="i-lucide-grip-vertical" class="size-4 text-muted shrink-0" />
+              <UIcon name="i-lucide-list" class="size-3.5 text-muted shrink-0" />
+              <div class="min-w-0 flex-1">
+                <p class="font-medium truncate flex items-center gap-1.5">
+                  <span class="truncate">{{ controlCaption(el) }}</span>
+                  <UBadge color="neutral" variant="subtle" size="sm" class="shrink-0">
+                    Array
+                  </UBadge>
+                  <UBadge
+                    v-if="controlIsHidden(el)"
+                    color="neutral"
+                    variant="subtle"
+                    size="sm"
+                    class="shrink-0"
+                  >
+                    Hidden
+                  </UBadge>
+                </p>
+                <p class="text-[11px] text-muted truncate">{{ el.scope }}</p>
+              </div>
+              <UButton
+                icon="i-lucide-trash-2"
+                size="xs"
+                color="neutral"
+                variant="ghost"
+                class="shrink-0"
+                :class="
+                  isSelected(`root/${index}`)
+                    ? 'opacity-100'
+                    : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
+                "
+                aria-label="Remove array control"
+                data-testid="canvas-remove"
+                @click.stop="emit('remove', `root/${index}`)"
+              />
+            </div>
+
+            <p class="mb-1 px-1 text-[10px] font-semibold uppercase tracking-wide text-muted">
+              Array item fields
+            </p>
+
+            <ul
+              class="flex flex-col gap-1"
+              data-testid="array-detail-children"
+              :data-control-path="`root/${index}`"
+            >
+              <div
+                class="reorder-slot"
+                :class="
+                  slotClass(
+                    { location: 'detail', controlPath: `root/${index}`, index: 0 },
+                    false,
+                  )
+                "
+                :data-testid="`detail-root-${index}-slot-0`"
+                @dragover.stop="
+                  onDragOver($event, {
+                    location: 'detail',
+                    controlPath: `root/${index}`,
+                    index: 0,
+                  })
+                "
+                @dragleave.stop="
+                  onDragLeave({
+                    location: 'detail',
+                    controlPath: `root/${index}`,
+                    index: 0,
+                  })
+                "
+                @drop.stop="
+                  onDrop($event, {
+                    location: 'detail',
+                    controlPath: `root/${index}`,
+                    index: 0,
+                  })
+                "
+              />
+
+              <template
+                v-for="(child, childIndex) in arrayDetail(el)?.elements ?? []"
+                :key="childIndex"
+              >
+                <li
+                  class="group flex items-center gap-2 rounded-md border bg-elevated/50 px-2 py-1.5 text-sm cursor-grab min-w-0"
+                  :class="[
+                    isSelected(`root/${index}/detail/${childIndex}`)
+                      ? 'border-primary ring-2 ring-primary/30'
+                      : 'border-default',
+                    draggingPath === `root/${index}/detail/${childIndex}`
+                      ? 'opacity-50'
+                      : '',
+                  ]"
+                  draggable="true"
+                  :data-testid="`detail-root-${index}-node-${childIndex}`"
+                  @click="
+                    onSelect($event, `root/${index}/detail/${childIndex}`)
+                  "
+                  @dragstart.stop="
+                    onNodeDragStart(
+                      $event,
+                      `root/${index}/detail/${childIndex}`,
+                    )
+                  "
+                  @dragend="onNodeDragEnd"
+                >
+                  <UIcon
+                    name="i-lucide-grip-vertical"
+                    class="size-3.5 text-muted shrink-0"
+                  />
+                  <div class="min-w-0 flex-1">
+                    <p class="font-medium truncate flex items-center gap-1.5">
+                      <span class="truncate">{{ controlCaption(child) }}</span>
+                      <UBadge
+                        v-if="controlIsHidden(child)"
+                        color="neutral"
+                        variant="subtle"
+                        size="sm"
+                        class="shrink-0"
+                      >
+                        Hidden
+                      </UBadge>
+                    </p>
+                    <p class="text-[11px] text-muted truncate">
+                      {{ child.scope }}
+                    </p>
+                  </div>
+                  <UButton
+                    icon="i-lucide-trash-2"
+                    size="xs"
+                    color="neutral"
+                    variant="ghost"
+                    class="shrink-0"
+                    :class="
+                      isSelected(`root/${index}/detail/${childIndex}`)
+                        ? 'opacity-100'
+                        : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
+                    "
+                    aria-label="Remove array item field"
+                    data-testid="canvas-remove"
+                    @click.stop="
+                      emit('remove', `root/${index}/detail/${childIndex}`)
+                    "
+                  />
+                </li>
+
+                <div
+                  class="reorder-slot"
+                  :class="
+                    slotClass(
+                      {
+                        location: 'detail',
+                        controlPath: `root/${index}`,
+                        index: childIndex + 1,
+                      },
+                      false,
+                    )
+                  "
+                  :data-testid="`detail-root-${index}-slot-${childIndex + 1}`"
+                  @dragover.stop="
+                    onDragOver($event, {
+                      location: 'detail',
+                      controlPath: `root/${index}`,
+                      index: childIndex + 1,
+                    })
+                  "
+                  @dragleave.stop="
+                    onDragLeave({
+                      location: 'detail',
+                      controlPath: `root/${index}`,
+                      index: childIndex + 1,
+                    })
+                  "
+                  @drop.stop="
+                    onDrop($event, {
+                      location: 'detail',
+                      controlPath: `root/${index}`,
+                      index: childIndex + 1,
+                    })
+                  "
+                />
+              </template>
+            </ul>
           </div>
 
           <div
@@ -372,7 +590,214 @@ function slotClass(target: DropTarget, horizontal: boolean) {
                 v-for="(child, childIndex) in el.elements"
                 :key="childIndex"
               >
+                <!-- Array Control inside container: expand options.detail -->
                 <li
+                  v-if="hasArrayDetail(child)"
+                  class="rounded-md border bg-elevated/30 p-2 min-w-0 list-none"
+                  :class="[
+                    isSelected(`root/${index}/elements/${childIndex}`)
+                      ? 'border-primary ring-2 ring-primary/30'
+                      : 'border-default',
+                    el.type === 'HorizontalLayout' ? 'flex-1 basis-40' : '',
+                    draggingPath === `root/${index}/elements/${childIndex}`
+                      ? 'opacity-50'
+                      : '',
+                  ]"
+                  :data-testid="`container-${index}-node-${childIndex}`"
+                  data-array-control="true"
+                >
+                  <div
+                    class="group mb-2 flex items-center gap-2 text-sm cursor-grab"
+                    draggable="true"
+                    @click="
+                      onSelect($event, `root/${index}/elements/${childIndex}`)
+                    "
+                    @dragstart.stop="
+                      onNodeDragStart(
+                        $event,
+                        `root/${index}/elements/${childIndex}`,
+                      )
+                    "
+                    @dragend="onNodeDragEnd"
+                  >
+                    <UIcon
+                      name="i-lucide-grip-vertical"
+                      class="size-3.5 text-muted shrink-0"
+                    />
+                    <UIcon name="i-lucide-list" class="size-3.5 text-muted shrink-0" />
+                    <div class="min-w-0 flex-1">
+                      <p class="font-medium truncate flex items-center gap-1.5">
+                        <span class="truncate">{{ controlCaption(child) }}</span>
+                        <UBadge color="neutral" variant="subtle" size="sm">
+                          Array
+                        </UBadge>
+                      </p>
+                      <p class="text-[11px] text-muted truncate">
+                        {{ child.scope }}
+                      </p>
+                    </div>
+                    <UButton
+                      icon="i-lucide-trash-2"
+                      size="xs"
+                      color="neutral"
+                      variant="ghost"
+                      class="shrink-0"
+                      aria-label="Remove array control"
+                      data-testid="canvas-remove"
+                      @click.stop="
+                        emit(
+                          'remove',
+                          `root/${index}/elements/${childIndex}`,
+                        )
+                      "
+                    />
+                  </div>
+                  <p class="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted">
+                    Array item fields
+                  </p>
+                  <ul
+                    class="flex flex-col gap-1"
+                    data-testid="array-detail-children"
+                    :data-control-path="`root/${index}/elements/${childIndex}`"
+                  >
+                    <div
+                      class="reorder-slot"
+                      :class="
+                        slotClass(
+                          {
+                            location: 'detail',
+                            controlPath: `root/${index}/elements/${childIndex}`,
+                            index: 0,
+                          },
+                          false,
+                        )
+                      "
+                      :data-testid="`detail-c${index}-${childIndex}-slot-0`"
+                      @dragover.stop="
+                        onDragOver($event, {
+                          location: 'detail',
+                          controlPath: `root/${index}/elements/${childIndex}`,
+                          index: 0,
+                        })
+                      "
+                      @dragleave.stop="
+                        onDragLeave({
+                          location: 'detail',
+                          controlPath: `root/${index}/elements/${childIndex}`,
+                          index: 0,
+                        })
+                      "
+                      @drop.stop="
+                        onDrop($event, {
+                          location: 'detail',
+                          controlPath: `root/${index}/elements/${childIndex}`,
+                          index: 0,
+                        })
+                      "
+                    />
+                    <template
+                      v-for="(detailChild, detailIndex) in arrayDetail(child)
+                        ?.elements ?? []"
+                      :key="detailIndex"
+                    >
+                      <li
+                        class="group flex items-center gap-2 rounded-md border bg-default px-2 py-1.5 text-sm cursor-grab min-w-0"
+                        :class="[
+                          isSelected(
+                            `root/${index}/elements/${childIndex}/detail/${detailIndex}`,
+                          )
+                            ? 'border-primary ring-2 ring-primary/30'
+                            : 'border-default',
+                          draggingPath ===
+                          `root/${index}/elements/${childIndex}/detail/${detailIndex}`
+                            ? 'opacity-50'
+                            : '',
+                        ]"
+                        draggable="true"
+                        :data-testid="`detail-c${index}-${childIndex}-node-${detailIndex}`"
+                        @click="
+                          onSelect(
+                            $event,
+                            `root/${index}/elements/${childIndex}/detail/${detailIndex}`,
+                          )
+                        "
+                        @dragstart.stop="
+                          onNodeDragStart(
+                            $event,
+                            `root/${index}/elements/${childIndex}/detail/${detailIndex}`,
+                          )
+                        "
+                        @dragend="onNodeDragEnd"
+                      >
+                        <UIcon
+                          name="i-lucide-grip-vertical"
+                          class="size-3.5 text-muted shrink-0"
+                        />
+                        <div class="min-w-0 flex-1">
+                          <p class="font-medium truncate">
+                            {{ controlCaption(detailChild) }}
+                          </p>
+                          <p class="text-[11px] text-muted truncate">
+                            {{ detailChild.scope }}
+                          </p>
+                        </div>
+                        <UButton
+                          icon="i-lucide-trash-2"
+                          size="xs"
+                          color="neutral"
+                          variant="ghost"
+                          class="shrink-0"
+                          aria-label="Remove array item field"
+                          data-testid="canvas-remove"
+                          @click.stop="
+                            emit(
+                              'remove',
+                              `root/${index}/elements/${childIndex}/detail/${detailIndex}`,
+                            )
+                          "
+                        />
+                      </li>
+                      <div
+                        class="reorder-slot"
+                        :class="
+                          slotClass(
+                            {
+                              location: 'detail',
+                              controlPath: `root/${index}/elements/${childIndex}`,
+                              index: detailIndex + 1,
+                            },
+                            false,
+                          )
+                        "
+                        :data-testid="`detail-c${index}-${childIndex}-slot-${detailIndex + 1}`"
+                        @dragover.stop="
+                          onDragOver($event, {
+                            location: 'detail',
+                            controlPath: `root/${index}/elements/${childIndex}`,
+                            index: detailIndex + 1,
+                          })
+                        "
+                        @dragleave.stop="
+                          onDragLeave({
+                            location: 'detail',
+                            controlPath: `root/${index}/elements/${childIndex}`,
+                            index: detailIndex + 1,
+                          })
+                        "
+                        @drop.stop="
+                          onDrop($event, {
+                            location: 'detail',
+                            controlPath: `root/${index}/elements/${childIndex}`,
+                            index: detailIndex + 1,
+                          })
+                        "
+                      />
+                    </template>
+                  </ul>
+                </li>
+
+                <li
+                  v-else
                   class="group flex items-center gap-2 rounded-md border bg-elevated/50 px-2 py-1.5 text-sm cursor-grab min-w-0"
                   :class="[
                     isSelected(`root/${index}/elements/${childIndex}`)

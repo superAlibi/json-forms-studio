@@ -85,7 +85,7 @@ v1 交付物是 monorepo **`json-forms-studio`** 中的 **`@jfs/designer-vue`**�
 
 画布在根与单层容器内提供 **带 index 的插入槽**（项与项之间），拖拽已有节点落到槽位即可同级重排；`ui-schema` / `DesignerDocument` 的 `elements` 顺序随之同步。无 index 的根落点仍为末尾追加。
 
-array **items** 下的属性行只读浏览，不可拖入 panel。
+array **items** 下的属性行只读浏览，不可拖入 panel。已放入 panel 的 array Control（object items）在画布上展开 `options.detail` 子字段，可选择、检查器编辑与同 detail 内重排（ADR-0009）；不可把 detail 子节点拖出，也不可从调色板拖入 detail。
 
 **已用属性：** 调色板根据全文档（所有 steps）Control `scope` 派生 used 状态并高亮（`Used ×N`）。重复拖入默认 toast 警告仍允许；`ScopePolicy=block` 可硬拒绝（见 ADR-0004）。
 
@@ -182,3 +182,4 @@ array **items** 下的属性行只读浏览，不可拖入 panel。
 - 2026-12-10：容器 Layout type 切换反映到画布子项排列（Horizontal 横排）。
 - 2026-12-10：画布同级节点可通过带 index 的插入槽拖拽重排；导出 ui-schema 顺序同步。
 - 2026-12-10：object → Group（± 子 Control）与 array → Control（`options.detail`）可从调色板拖入。
+- 2026-12-10：画布展开 array `options.detail` 子字段（选中 / 检查器 / 同 detail 重排）；见 ADR-0009。

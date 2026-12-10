@@ -1,6 +1,58 @@
 /** @jsxImportSource react */
 import type { DesignAreaSlotProps } from "@jfs/core"
-import { isContainerNode, isControlNode } from "@jfs/core"
+import {
+  getControlDetail,
+  isContainerNode,
+  isControlNode,
+  type ControlNode,
+} from "@jfs/core"
+
+function controlCaption(node: ControlNode) {
+  return typeof node.label === "string"
+    ? node.label
+    : node.scope.split("/").pop() || node.scope
+}
+
+function ArrayDetailBlock(props: {
+  control: ControlNode
+  controlPath: string
+  selection?: string | null
+  onSelect: (path: string) => void
+}) {
+  const detail = getControlDetail(props.control)
+  if (!detail) return null
+  return (
+    <div
+      style={{ marginTop: "0.5rem", paddingLeft: "0.5rem" }}
+      data-testid="array-detail-children"
+      data-control-path={props.controlPath}
+    >
+      <p className="jfs-react-muted" style={{ fontSize: "0.7rem", margin: "0 0 0.35rem" }}>
+        Array item fields
+      </p>
+      {detail.elements.map((child, k) => {
+        const detailPath = `${props.controlPath}/detail/${k}`
+        return (
+          <div
+            key={detailPath}
+            className="jfs-react-node"
+            data-selected={props.selection === detailPath ? "true" : "false"}
+            data-testid={`detail-node-${k}`}
+            onClick={(e) => {
+              e.stopPropagation()
+              props.onSelect(detailPath)
+            }}
+          >
+            Array item · {controlCaption(child)}
+            <div className="jfs-react-muted" style={{ fontSize: "0.7rem" }}>
+              {child.scope}
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
 
 export function PanelCanvas(props: DesignAreaSlotProps) {
   const panel = props.panel
@@ -31,14 +83,28 @@ export function PanelCanvas(props: DesignAreaSlotProps) {
           const path = `root/${index}`
           const selected = props.selection === path
           if (isControlNode(node)) {
+            const detail = getControlDetail(node)
             return (
               <div
                 key={path}
                 className="jfs-react-node"
                 data-selected={selected ? "true" : "false"}
+                data-array-control={detail ? "true" : undefined}
                 onClick={() => props.onSelect(path)}
               >
-                Control · {node.scope}
+                {detail ? "Array · " : "Control · "}
+                {controlCaption(node)}
+                <div className="jfs-react-muted" style={{ fontSize: "0.7rem" }}>
+                  {node.scope}
+                </div>
+                {detail ? (
+                  <ArrayDetailBlock
+                    control={node}
+                    controlPath={path}
+                    selection={props.selection}
+                    onSelect={props.onSelect}
+                  />
+                ) : null}
               </div>
             )
           }
@@ -54,20 +120,37 @@ export function PanelCanvas(props: DesignAreaSlotProps) {
                 <div style={{ marginTop: "0.5rem" }}>
                   {node.elements.map((child, j) => {
                     const childPath = `${path}/elements/${j}`
-                    const label = isControlNode(child)
-                      ? child.scope
-                      : "Control"
+                    if (!isControlNode(child)) return null
+                    const childDetail = getControlDetail(child)
                     return (
                       <div
                         key={childPath}
                         className="jfs-react-node"
-                        data-selected={props.selection === childPath ? "true" : "false"}
+                        data-selected={
+                          props.selection === childPath ? "true" : "false"
+                        }
+                        data-array-control={childDetail ? "true" : undefined}
                         onClick={(e) => {
                           e.stopPropagation()
                           props.onSelect(childPath)
                         }}
                       >
-                        {label}
+                        {childDetail ? "Array · " : ""}
+                        {controlCaption(child)}
+                        <div
+                          className="jfs-react-muted"
+                          style={{ fontSize: "0.7rem" }}
+                        >
+                          {child.scope}
+                        </div>
+                        {childDetail ? (
+                          <ArrayDetailBlock
+                            control={child}
+                            controlPath={childPath}
+                            selection={props.selection}
+                            onSelect={props.onSelect}
+                          />
+                        ) : null}
                       </div>
                     )
                   })}

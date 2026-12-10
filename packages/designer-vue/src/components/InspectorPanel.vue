@@ -2,6 +2,7 @@
 import { computed } from "vue"
 import {
   controlIsHidden,
+  isDetailPath,
   resolveSelection,
   selectionLabel,
   type ContainerPatch,
@@ -207,6 +208,14 @@ const panelTypeItems = [
       <UFormField label="Scope">
         <p class="text-xs font-mono break-all text-muted">{{ target.node.scope }}</p>
       </UFormField>
+      <p
+        v-if="isDetailPath(target.path)"
+        class="text-xs text-muted rounded-md border border-default bg-elevated/40 px-2 py-1.5"
+        data-testid="array-item-hint"
+      >
+        Array item field (<code>options.detail</code>) — scope is relative to
+        each array item, not the panel root.
+      </p>
       <UFormField label="Label">
         <UInput v-model="controlLabel" placeholder="Default from schema title" />
       </UFormField>
@@ -232,7 +241,7 @@ const panelTypeItems = [
         data-testid="inspector-remove"
         @click="emit('remove', target.path)"
       >
-        Remove from panel
+        {{ isDetailPath(target.path) ? "Remove from array item" : "Remove from panel" }}
       </UButton>
     </div>
   </aside>

@@ -1,6 +1,7 @@
 export type {
   JsonSchema,
   LayoutOrientation,
+  ArrayDetailLayout,
   ControlOptions,
   ControlRule,
   ControlNode,
@@ -17,6 +18,12 @@ export type {
   ControlPatch,
   ContainerPatch,
 } from "./types.js"
+
+export {
+  getControlDetail,
+  controlHasDetail,
+  ensureControlDetail,
+} from "./array-detail.js"
 
 export {
   createEmptyPanel,
@@ -37,6 +44,9 @@ export {
   parsePath,
   rootPath,
   insidePath,
+  detailPath,
+  isDetailPath,
+  isControlHostPath,
   getNodeAtPath,
   getActivePanel,
 } from "./paths.js"

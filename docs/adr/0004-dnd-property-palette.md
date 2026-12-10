@@ -42,3 +42,4 @@
 - 2026-12-10：Accepted；允许重复 scope；仅叶子可拖；命令 API 落在 `@jfs/core`。
 - 2026-12-10：调色板标记全局已用 scope；默认 `warn` 策略（可切 `block`）；状态由文档派生。
 - 2026-12-10：开放 object → Group（± 子 Control）与 array → Control（+ `options.detail`）拖入；items 行不可拖。
+- 2026-12-10：画布侧展开并编辑已放置 array 的 `options.detail`（ADR-0009）；不改变「items 行不可拖入 panel」规则。

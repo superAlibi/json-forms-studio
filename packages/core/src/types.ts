@@ -7,10 +7,22 @@ export type JsonSchema = Record<string, unknown>
 
 export type LayoutOrientation = "VerticalLayout" | "HorizontalLayout"
 
+/**
+ * JSON Forms array Control `options.detail` — item UI schema with
+ * **item-relative** Control scopes (ADR-0009). Not a panel nesting layer.
+ */
+export type ArrayDetailLayout = {
+  type: "VerticalLayout" | "HorizontalLayout" | "Group"
+  label?: string
+  elements: ControlNode[]
+}
+
 /** Common JSON Forms Control `options` used by the inspector (extensible). */
 export type ControlOptions = {
   readonly?: boolean
   showUnfocusedDescription?: boolean
+  /** Array-of-object item layout (JSON Forms default array renderer). */
+  detail?: ArrayDetailLayout
   [key: string]: unknown
 }
 
@@ -82,7 +94,12 @@ export type DesignerDocument = {
 
 /**
  * Transient UI selection — not part of DesignerDocument serialization.
- * Path format: `root/{i}` or `root/{i}/elements/{j}` or `panel` (root layout).
+ * Path format:
+ * - `panel` (root layout)
+ * - `root/{i}`
+ * - `root/{i}/elements/{j}`
+ * - `root/{i}/detail/{k}` (array Control `options.detail` child)
+ * - `root/{i}/elements/{j}/detail/{k}`
  */
 export type SelectionPath = string
 
@@ -111,13 +128,22 @@ export type DragPayload =
     }
   | {
       kind: "panel-node"
-      /** Path: `root/{i}` or `root/{i}/elements/{j}` */
+      /**
+       * Path: `root/{i}`, `root/{i}/elements/{j}`, or `…/detail/{k}`
+       * (array item field inside `options.detail`).
+       */
       path: string
     }
 
 export type DropTarget =
   | { location: "root"; index?: number }
   | { location: "container"; containerIndex: number; index?: number }
+  /**
+   * Reorder slot inside an array Control's `options.detail`.
+   * `controlPath` is the array Control path (`root/{i}` or
+   * `root/{i}/elements/{j}`) — never a detail path itself.
+   */
+  | { location: "detail"; controlPath: string; index?: number }
 
 export type SchemaPropertyNode = {
   key: string
