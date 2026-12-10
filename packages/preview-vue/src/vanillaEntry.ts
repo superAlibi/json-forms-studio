@@ -1,0 +1,1 @@
+export { mountVueVanilla } from "./mountVanilla"

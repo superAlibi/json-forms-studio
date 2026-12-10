@@ -3,11 +3,11 @@
 > Project: jamie jojo / json-forms-designer  
 > 仓库名：**json-forms-studio**（npm scope：**`@jfs`**）  
 > 更新：2026-12-10（Asia/Shanghai）  
-> 阶段：脚手架进行中（docs 已镜像进 `json-forms-studio` 仓库）
+> 阶段：设计器 v1 + 多框架预览拆分（docs 镜像进 `json-forms-studio` 仓库）
 
 ## 一句话目标
 
-为 [JSON Forms](https://jsonforms.io/) 构建可拖拽编辑的 **ui-schema designer**，支持多步骤表单；以 ADR/Spec 为门禁，脚手架 monorepo（`@jfs/core` + `@jfs/designer-vue`），以便后续跨框架扩展。
+为 [JSON Forms](https://jsonforms.io/) 构建可拖拽编辑的 **ui-schema designer**，支持多步骤表单；以 ADR/Spec 为门禁，monorepo（`@jfs/core` + `@jfs/designer-vue` + `@jfs/preview-*`）；**跨框架优先落在预览 runtime**，设计器宿主仍为 Vue。
 
 ## 稳定目标
 
@@ -22,10 +22,11 @@
 | 项 | 约定 |
 | --- | --- |
 | 仓库 | **`json-forms-studio`**（Origin draft 可 publish 为此名；**不是** `json-schema-editor`） |
-| npm scope | **`@jfs`** → `@jfs/core`、`@jfs/designer-vue`（后续可加 `@jfs/designer-react` 等） |
+| npm scope | **`@jfs`** → `@jfs/core`、`@jfs/designer-vue`、`@jfs/preview-registry`、`@jfs/preview-{vue,react,solid}` |
 | 包管理 / 语言 | **pnpm** workspaces + **TypeScript**（ADR-0001，**Accepted**） |
 | v1 宿主 | **Vue 3** + **Nuxt UI**；默认 **Vite + Vue SPA**（ADR-0006，**Accepted**） |
-| 后续框架 | React 等作为后续 monorepo 包，不阻塞 v1 |
+| 表单预览 | 多框架 runtime（Vue / React / Solid）+ 每框架可切换 UI renderer（ADR-0007，**Accepted**） |
+| 后续框架 | 多框架**设计器**宿主仍后续；预览已跨框架 |
 | 文档位置 | Project Library `docs/` 与仓库 `docs/` 同步镜像（ADR/Spec/`project-context`） |
 
 ## 交互模型摘要（不可轻易改动）
@@ -33,7 +34,7 @@
 详见 Spec 与 ADR-0002〜0004。要点：
 
 1. **步骤 chrome**：默认 **Tabs**；每个 Tab = 一步 = 一个独立 panel / ui-schema。Tags 为文档化备选（v1 不实现）。
-2. **布局 chrome**：左调色板（Containers + 属性树）；中 Tabs + panel；右选中节点检查器；ui-schema JSON + JSON Forms Vue 预览在 Nuxt UI 底部 Drawer（默认收起）。
+2. **布局 chrome**：左调色板（Containers + 属性树）；中 Tabs + panel；右选中节点检查器；底抽屉：ui-schema JSON + 可切换框架/UI 库的 JSON Forms 预览。
 3. **Panel**：根表面；方向 horizontal | vertical，**默认 vertical**。
 4. **嵌套**：除 panel 根容器外，内部**最多一层** grouping container（禁止深层嵌套）。
 
@@ -47,19 +48,22 @@
 | [ADR-0004](./adr/0004-dnd-property-palette.md) | DnD 属性调色板与 schema 绑定 | **Accepted** |
 | [ADR-0005](./adr/0005-designer-document-serialization.md) | 设计器文档状态与序列化 | **Accepted** |
 | [ADR-0006](./adr/0006-vue-nuxt-ui-host.md) | v1 宿主：Vue + Nuxt UI + Vite SPA | **Accepted** |
+| [ADR-0007](./adr/0007-multi-framework-preview.md) | 设计器 chrome vs 多框架预览 runtime | **Accepted** |
 
 ### Changelog（决策）
 
 - 2026-12-10：确认仓库名 `json-forms-studio`、scope `@jfs`；Vue/Nuxt UI Accepted。
 - 2026-12-10：脚手架前将 Tabs、单层嵌套、pnpm+TS、Vite SPA、序列化等 v1 默认全部标为 **Accepted**。
 - 2026-12-10：脚手架启动；命名 `json-forms-studio` / `@jfs/*` 已写入仓库 `docs/` 镜像。
+- 2026-12-10：Accepted ADR-0007；预览支持 Vue/React/Solid 及首批 UI 库切换。
 
 ## 非目标（v1）
 
 - 不实现完整 json-schema 可视化编辑器（属性树来自既有 schema）。
-- 不在 v1 交付 React / Angular 设计器包。
+- 不在 v1 交付 React / Angular / Solid **设计器**包（预览跨框架除外）。
 - 不以深层嵌套布局为目标；复杂表单通过多步骤拆分。
 - 不与 `json-schema-editor` 仓库混用。
+- 不以 Nuxt UI 作为 JSON Forms renderer。
 
 ## 相关文档
 
