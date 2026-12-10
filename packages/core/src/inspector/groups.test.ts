@@ -49,10 +49,18 @@ describe("inspector property groups", () => {
       ["basic", "options", "rule"],
     )
     assert.equal(groups[0]!.kind, "scalars")
+    assert.equal(groups[0]!.collapsible, undefined)
     assert.equal(groups[1]!.kind, "object")
     assert.equal(groups[1]!.objectKey, "options")
+    assert.equal(groups[1]!.title, "Advanced options")
+    assert.equal(groups[1]!.collapsible, true)
+    assert.equal(groups[1]!.defaultCollapsed, true)
     assert.equal(groups[2]!.kind, "object")
     assert.equal(groups[2]!.objectKey, "rule")
+    assert.equal(groups[2]!.title, "Side-effect conditions")
+    assert.equal(groups[2]!.subtitle, "副作用条件")
+    assert.equal(groups[2]!.collapsible, true)
+    assert.equal(groups[2]!.defaultCollapsed, true)
 
     const basicIds = groups[0]!.fields.map((f) => f.id)
     assert.ok(basicIds.includes("scope"))

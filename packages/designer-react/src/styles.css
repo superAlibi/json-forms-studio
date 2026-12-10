@@ -137,7 +137,8 @@
   background: #fafafa;
 }
 
-.jfs-react-inspector-group header h3 {
+.jfs-react-inspector-group header h3,
+.jfs-react-inspector-group__toggle strong {
   margin: 0;
   font-size: 0.7rem;
   font-weight: 600;
@@ -146,8 +147,40 @@
   color: #71717a;
 }
 
-.jfs-react-inspector-group header p {
+.jfs-react-inspector-group header p,
+.jfs-react-inspector-group__toggle p {
   margin: 0.2rem 0 0;
+  font-size: 0.7rem;
+  color: #a1a1aa;
+  line-height: 1.35;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.jfs-react-inspector-group__subtitle {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 0.7rem;
+  color: #a1a1aa;
+}
+
+.jfs-react-inspector-group__toggle {
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-start;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+
+.jfs-react-field__help {
+  margin: 0;
   font-size: 0.7rem;
   color: #a1a1aa;
   line-height: 1.35;
