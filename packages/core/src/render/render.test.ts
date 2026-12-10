@@ -1,6 +1,9 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
+import { addControl } from "../commands.js"
+import { createEmptyDocument } from "../document.js"
 import {
+  buildSelectionRenderContext,
   createRenderRegistry,
   defineRender,
   dispatchRenderer,
@@ -8,6 +11,8 @@ import {
   mergeRendererEntries,
   NOT_APPLICABLE,
   rankWith,
+  schemaFormatIs,
+  uiSchemaIsControl,
 } from "./index.js"
 
 describe("defineRender / registry", () => {
@@ -91,6 +96,81 @@ describe("defineRender / registry", () => {
     assert.deepEqual(
       merged.map((e) => e.name),
       ["a", "b"],
+    )
+  })
+
+  it("ranks options override when resolved schema format matches", () => {
+    let doc = createEmptyDocument({
+      type: "object",
+      properties: {
+        avatar: { type: "string", format: "file-ref" },
+        name: { type: "string" },
+      },
+    })
+    doc = addControl(doc, "#/properties/avatar").doc
+    doc = addControl(doc, "#/properties/name").doc
+
+    const fileRefOptions = defineRender({
+      name: "file-ref-options",
+      renderer: "FileRefOptions",
+      tester: rankWith(
+        10,
+        isSlot("options"),
+        uiSchemaIsControl(),
+        schemaFormatIs("file-ref"),
+      ),
+    })
+    const genericOptions = defineRender({
+      name: "generic-options",
+      renderer: "GenericOptions",
+      tester: rankWith(1, isSlot("options")),
+    })
+    const entries = [genericOptions, fileRefOptions]
+
+    const avatarCtx = buildSelectionRenderContext("options", doc, "root/0")
+    assert.equal(avatarCtx.jsonSchema?.format, "file-ref")
+    assert.equal(dispatchRenderer(entries, avatarCtx)?.name, "file-ref-options")
+
+    const nameCtx = buildSelectionRenderContext("options", doc, "root/1")
+    assert.equal(nameCtx.jsonSchema?.format, undefined)
+    assert.equal(dispatchRenderer(entries, nameCtx)?.name, "generic-options")
+
+    assert.equal(
+      fileRefOptions.tester({
+        slot: "options",
+        uiSchema: { type: "Control", scope: "#/properties/avatar" },
+        jsonSchema: null,
+      }),
+      NOT_APPLICABLE,
+    )
+  })
+
+  it("inspector tester can outrank using uiSchema + jsonSchema", () => {
+    const entry = defineRender({
+      name: "file-ref-inspector",
+      renderer: "Inspector",
+      tester: rankWith(
+        8,
+        isSlot("inspector"),
+        uiSchemaIsControl(),
+        schemaFormatIs("file-ref"),
+      ),
+    })
+    assert.equal(
+      entry.tester({
+        slot: "inspector",
+        uiSchema: { type: "Control", scope: "#/properties/avatar" },
+        jsonSchema: { type: "string", format: "file-ref" },
+      }),
+      8,
+    )
+    assert.equal(
+      entry.tester({
+        slot: "inspector",
+        uiSchema: { type: "Control", scope: "#/properties/name" },
+        jsonSchema: { type: "string" },
+      }),
+      NOT_APPLICABLE,
     )
   })
 })

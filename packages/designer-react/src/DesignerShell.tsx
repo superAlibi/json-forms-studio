@@ -5,6 +5,7 @@ import {
   buildAvailablePropertiesSchema,
   buildPropertyTree,
   buildSelectionHierarchy,
+  buildSelectionRenderContext,
   coerceSelection,
   countScopeUsage,
   createEmptyDocument,
@@ -13,6 +14,8 @@ import {
   dispatchRenderer,
   removeNode,
   removeStep,
+  resolveSelectedJsonSchema,
+  resolveSelectedUiSchema,
   schemaHasProperties,
   selectionTypeOf,
   setActiveStep,
@@ -127,6 +130,8 @@ function DesignerShellInner(props: {
   const inspectorProps: InspectorSlotProps = {
     doc,
     selection,
+    uiSchema: resolveSelectedUiSchema(doc, selection),
+    jsonSchema: resolveSelectedJsonSchema(doc, selection),
     selectionHierarchy: buildSelectionHierarchy(doc, selection),
     selectionType: selectionTypeOf(doc, selection),
     availablePropertiesSchema: buildAvailablePropertiesSchema(doc, selection),
@@ -145,16 +150,34 @@ function DesignerShellInner(props: {
     },
   }
 
+  const optionsRenderer = dispatchRenderer(
+    renderers,
+    buildSelectionRenderContext("options", doc, selection),
+  )?.renderer as ComponentType<InspectorSlotProps> | undefined
+
+  const ruleRenderer = dispatchRenderer(
+    renderers,
+    buildSelectionRenderContext("rule", doc, selection),
+  )?.renderer as ComponentType<InspectorSlotProps> | undefined
+
   const Palette =
-    (dispatchRenderer(renderers, { slot: "palette" })
-      ?.renderer as ComponentType<PaletteSlotProps> | undefined) ?? PropertyPalette
+    (dispatchRenderer(
+      renderers,
+      buildSelectionRenderContext("palette", doc, selection),
+    )?.renderer as ComponentType<PaletteSlotProps> | undefined) ?? PropertyPalette
   const DesignArea =
-    (dispatchRenderer(renderers, { slot: "designArea" })
-      ?.renderer as ComponentType<DesignAreaSlotProps> | undefined) ?? PanelCanvas
-  const Inspector =
-    (dispatchRenderer(renderers, { slot: "inspector" })
-      ?.renderer as ComponentType<InspectorSlotProps> | undefined) ??
-    InspectorPanel
+    (dispatchRenderer(
+      renderers,
+      buildSelectionRenderContext("designArea", doc, selection),
+    )?.renderer as ComponentType<DesignAreaSlotProps> | undefined) ?? PanelCanvas
+  const inspectorEntry = dispatchRenderer(
+    renderers,
+    buildSelectionRenderContext("inspector", doc, selection),
+  )
+  const Inspector = (inspectorEntry?.renderer as
+    | ComponentType<InspectorSlotProps>
+    | undefined) ?? InspectorPanel
+  const useDefaultInspector = !inspectorEntry
 
   return (
     <div className="jfs-react-shell" data-testid="react-designer-shell">
@@ -186,7 +209,15 @@ function DesignerShellInner(props: {
           </div>
           <DesignArea {...designAreaProps} />
         </div>
-        <Inspector {...inspectorProps} />
+        {useDefaultInspector ? (
+          <InspectorPanel
+            {...inspectorProps}
+            optionsRenderer={optionsRenderer}
+            ruleRenderer={ruleRenderer}
+          />
+        ) : (
+          <Inspector {...inspectorProps} />
+        )}
       </div>
     </div>
   )

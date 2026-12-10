@@ -16,6 +16,7 @@ import {
   buildAvailablePropertiesSchema,
   buildPropertyTree,
   buildSelectionHierarchy,
+  buildSelectionRenderContext,
   coerceSelection,
   countScopeUsage,
   createEmptyDocument,
@@ -27,6 +28,8 @@ import {
   removeNode,
   removeStep,
   resolveMessages,
+  resolveSelectedJsonSchema,
+  resolveSelectedUiSchema,
   schemaHasProperties,
   selectionTypeOf,
   setActiveStep,
@@ -37,11 +40,15 @@ import {
   updateStep,
   type ContainerPatch,
   type ControlPatch,
+  type DesignAreaSlotProps,
   type DesignerDocument,
+  type DesignerRenderSlot,
   type DesignerRendererEntry,
   type DragPayload,
   type DropTarget,
+  type InspectorSlotProps,
   type MessageOverrides,
+  type PaletteSlotProps,
   type ScopePolicy,
   type SelectionPath,
   type StepPatch,
@@ -92,9 +99,13 @@ export type UseDesignerShellResult = {
   paletteRenderer: ComputedRef<Component | null>
   designAreaRenderer: ComputedRef<Component | null>
   inspectorRenderer: ComputedRef<Component | null>
-  paletteSlotProps: ComputedRef<Record<string, unknown>>
-  designAreaSlotProps: ComputedRef<Record<string, unknown>>
-  inspectorSlotProps: ComputedRef<Record<string, unknown>>
+  /** Granular Advanced options override (inside default inspector). */
+  optionsRenderer: ComputedRef<Component | null>
+  /** Granular rule group override (inside default inspector). */
+  ruleRenderer: ComputedRef<Component | null>
+  paletteSlotProps: ComputedRef<PaletteSlotProps>
+  designAreaSlotProps: ComputedRef<DesignAreaSlotProps>
+  inspectorSlotProps: ComputedRef<InspectorSlotProps>
   onAddStep: () => void
   onRemoveActiveStep: () => void
   onEditActiveStep: () => void
@@ -178,19 +189,34 @@ export function useDesignerShell(
 
   const renderers = computed(() => opts().renderers ?? [])
 
+  function selectionRenderCtx(slot: DesignerRenderSlot) {
+    return buildSelectionRenderContext(slot, doc.value, selection.value)
+  }
+
   const paletteRenderer = computed(
     () =>
-      dispatchRenderer(renderers.value, { slot: "palette" })?.renderer ?? null,
+      dispatchRenderer(renderers.value, selectionRenderCtx("palette"))
+        ?.renderer ?? null,
   )
   const designAreaRenderer = computed(
     () =>
-      dispatchRenderer(renderers.value, { slot: "designArea" })?.renderer ??
-      null,
+      dispatchRenderer(renderers.value, selectionRenderCtx("designArea"))
+        ?.renderer ?? null,
   )
   const inspectorRenderer = computed(
     () =>
-      dispatchRenderer(renderers.value, { slot: "inspector" })?.renderer ??
-      null,
+      dispatchRenderer(renderers.value, selectionRenderCtx("inspector"))
+        ?.renderer ?? null,
+  )
+  const optionsRenderer = computed(
+    () =>
+      dispatchRenderer(renderers.value, selectionRenderCtx("options"))
+        ?.renderer ?? null,
+  )
+  const ruleRenderer = computed(
+    () =>
+      dispatchRenderer(renderers.value, selectionRenderCtx("rule"))
+        ?.renderer ?? null,
   )
 
   const paletteSlotProps = computed(() => ({
@@ -223,6 +249,8 @@ export function useDesignerShell(
   const inspectorSlotProps = computed(() => ({
     doc: doc.value,
     selection: selection.value,
+    uiSchema: resolveSelectedUiSchema(doc.value, selection.value),
+    jsonSchema: resolveSelectedJsonSchema(doc.value, selection.value),
     selectionHierarchy: buildSelectionHierarchy(doc.value, selection.value),
     selectionType: selectionTypeOf(doc.value, selection.value),
     availablePropertiesSchema: buildAvailablePropertiesSchema(
@@ -438,6 +466,8 @@ export function useDesignerShell(
     paletteRenderer,
     designAreaRenderer,
     inspectorRenderer,
+    optionsRenderer,
+    ruleRenderer,
     paletteSlotProps,
     designAreaSlotProps,
     inspectorSlotProps,

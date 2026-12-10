@@ -1,5 +1,7 @@
 import type {
+  ContainerNode,
   ContainerPatch,
+  ControlNode,
   ControlPatch,
   DesignerDocument,
   DragPayload,
@@ -17,16 +19,48 @@ import type {
 } from "./slot-context.js"
 
 /**
- * Coarse designer chrome slots (host customization surface).
- * Finer-grained row/control slots may be added later; v1 matches the three-pane layout.
+ * Designer chrome + selection-scoped slots (host customization surface).
+ * Pane-level: palette / designArea / inspector.
+ * Granular (inside default inspector): options / rule.
  */
-export type DesignerRenderSlot = "palette" | "designArea" | "inspector"
+export type DesignerRenderSlot =
+  | "palette"
+  | "designArea"
+  | "inspector"
+  | "options"
+  | "rule"
 
-/** Context passed to testers / dispatch (JSON Forms–style). */
+/**
+ * Selected ui-schema node for selection-scoped slots.
+ * Control includes `scope` / `options` / `rule`; layouts include their fields.
+ */
+export type SelectedUiSchema = ControlNode | ContainerNode | PanelNode
+
+/**
+ * Context passed to testers / dispatch (JSON Forms–style).
+ *
+ * Selection-scoped slots (`inspector` / `options` / `rule`) always carry
+ * `uiSchema` + resolved `jsonSchema` (explicit `null` when N/A or unresolved)
+ * so custom renderers can rank on type/format/enum without forking the shell.
+ */
 export type DesignerRenderContext = {
   slot: DesignerRenderSlot
   /** Optional path hint for future nested slot dispatch. */
   path?: string[]
+  /** Current canvas selection path (when known). */
+  selection?: SelectionPath | null
+  /**
+   * Selected ui-schema node (`type`, `scope` when Control, `options`, `rule`, …).
+   * `null` when nothing is selected; may be omitted for non-selection slots.
+   */
+  uiSchema?: SelectedUiSchema | null
+  /**
+   * JSON Schema fragment resolved from Control `scope` against the document root
+   * (or array `items` for detail children). Explicit `null` when the selection is
+   * not a Control or the scope cannot be resolved — never silently omitted on
+   * selection-scoped dispatch.
+   */
+  jsonSchema?: JsonSchema | null
 }
 
 /** `(ctx) => rank`; use {@link NOT_APPLICABLE} (-1) when not applicable. */
@@ -73,10 +107,25 @@ export type DesignAreaSlotProps = {
   onToggleOrientation: () => void
 }
 
-/** Framework-agnostic props for the inspector / property panel slot. */
-export type InspectorSlotProps = {
+/**
+ * Shared props for selection-scoped slots: whole-panel `inspector` and
+ * granular `options` / `rule` overrides. Testers receive the same
+ * `uiSchema` + `jsonSchema` pair via {@link DesignerRenderContext}.
+ */
+export type SelectionScopedSlotProps = {
   doc: DesignerDocument
   selection: SelectionPath | null
+  /**
+   * Selected ui-schema node (panel / container / Control).
+   * `null` when nothing is selected.
+   */
+  uiSchema: SelectedUiSchema | null
+  /**
+   * JSON Schema resolved from Control `scope` against `doc.jsonSchema`
+   * (detail children resolve against the host array `items`).
+   * Explicit `null` when not a Control or scope cannot resolve.
+   */
+  jsonSchema: JsonSchema | null
   /**
    * Hierarchy from panel root → selected node in the UI edit area
    * (empty when nothing is selected).
@@ -96,8 +145,19 @@ export type InspectorSlotProps = {
   onRemove: (path: string) => void
 }
 
+/** Framework-agnostic props for the inspector / property panel slot. */
+export type InspectorSlotProps = SelectionScopedSlotProps
+
+/** Granular Advanced options group override (same selection props shape). */
+export type OptionsSlotProps = SelectionScopedSlotProps
+
+/** Granular Side-effect conditions (`rule`) group override. */
+export type RuleSlotProps = SelectionScopedSlotProps
+
 export type DesignerSlotPropsMap = {
   palette: PaletteSlotProps
   designArea: DesignAreaSlotProps
   inspector: InspectorSlotProps
+  options: OptionsSlotProps
+  rule: RuleSlotProps
 }

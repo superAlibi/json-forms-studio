@@ -3,9 +3,13 @@ export type {
   DesignerRenderContext,
   RankedTester,
   DesignerRendererEntry,
+  SelectedUiSchema,
   PaletteSlotProps,
   DesignAreaSlotProps,
+  SelectionScopedSlotProps,
   InspectorSlotProps,
+  OptionsSlotProps,
+  RuleSlotProps,
   DesignerSlotPropsMap,
 } from "./types.js"
 
@@ -21,6 +25,9 @@ export {
   buildSelectionHierarchy,
   selectionTypeOf,
   buildAvailablePropertiesSchema,
+  resolveSelectedUiSchema,
+  resolveSelectedJsonSchema,
+  buildSelectionRenderContext,
 } from "./slot-context.js"
 
 export {
@@ -30,6 +37,10 @@ export {
   or,
   not,
   isSlot,
+  uiSchemaIsControl,
+  uiSchemaTypeIs,
+  schemaFormatIs,
+  schemaTypeIs,
   always,
   type ContextPredicate,
 } from "./testers.js"

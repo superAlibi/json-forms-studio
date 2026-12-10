@@ -14,6 +14,11 @@ import type {
   JsonSchema,
   SelectionPath,
 } from "../types.js"
+import type {
+  DesignerRenderContext,
+  DesignerRenderSlot,
+  SelectedUiSchema,
+} from "./types.js"
 
 /** Container chips hosts may expose in a custom left palette. */
 export type PaletteContainerInfo = {
@@ -230,6 +235,77 @@ export function selectionTypeOf(
   const target = resolveSelection(doc, selection)
   if (!target) return null
   return targetType(target)
+}
+
+/**
+ * Selected ui-schema node for defineRender selection props / testers.
+ * `null` when nothing is selected.
+ */
+export function resolveSelectedUiSchema(
+  doc: DesignerDocument,
+  selection: SelectionPath | null | undefined,
+): SelectedUiSchema | null {
+  const target = resolveSelection(doc, selection)
+  if (!target) return null
+  if (target.kind === "panel") return target.panel
+  return target.node
+}
+
+function itemsSchemaOf(arraySchema: JsonSchema | undefined): JsonSchema | undefined {
+  const items = arraySchema?.items
+  if (!items || typeof items !== "object" || Array.isArray(items)) {
+    return undefined
+  }
+  return items as JsonSchema
+}
+
+/**
+ * Resolve the JSON Schema fragment for the current selection's Control `scope`.
+ *
+ * - Non-Control / no selection → `null`
+ * - Unresolvable scope → `null` (explicit; never omit on selection-scoped slots)
+ * - Detail children → resolve against the host array Control's `items` schema
+ */
+export function resolveSelectedJsonSchema(
+  doc: DesignerDocument,
+  selection: SelectionPath | null | undefined,
+): JsonSchema | null {
+  const target = resolveSelection(doc, selection)
+  if (!target || target.kind !== "control") return null
+
+  if (isDetailPath(target.path)) {
+    const parsed = parsePath(target.path)
+    const step = getActiveStep(doc)
+    if (parsed?.kind === "detail" && step) {
+      const host = getNodeAtPath(step.panel, parsed.controlPath)
+      if (host && isControlNode(host)) {
+        const arraySchema = resolveSchemaAtPointer(doc.jsonSchema, host.scope)
+        const items = itemsSchemaOf(arraySchema)
+        if (items) {
+          return resolveSchemaAtPointer(items, target.node.scope) ?? null
+        }
+      }
+    }
+  }
+
+  return resolveSchemaAtPointer(doc.jsonSchema, target.node.scope) ?? null
+}
+
+/**
+ * Build a dispatch context that always includes the selection pair
+ * (`uiSchema` + resolved `jsonSchema`) for ranking / props.
+ */
+export function buildSelectionRenderContext(
+  slot: DesignerRenderSlot,
+  doc: DesignerDocument,
+  selection: SelectionPath | null | undefined,
+): DesignerRenderContext {
+  return {
+    slot,
+    selection: selection ?? null,
+    uiSchema: resolveSelectedUiSchema(doc, selection),
+    jsonSchema: resolveSelectedJsonSchema(doc, selection),
+  }
 }
 
 /**

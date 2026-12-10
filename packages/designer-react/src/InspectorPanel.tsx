@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState, type ComponentType } from "react"
 import {
   buildControlInspectorGroups,
   isDetailPath,
@@ -14,6 +14,13 @@ import {
   type InspectorSlotProps,
 } from "@jfs/core"
 import { useTranslation } from "./i18n"
+
+export type InspectorPanelProps = InspectorSlotProps & {
+  /** Granular `options` slot override from defineRender. */
+  optionsRenderer?: ComponentType<InspectorSlotProps>
+  /** Granular `rule` slot override from defineRender. */
+  ruleRenderer?: ComponentType<InspectorSlotProps>
+}
 
 function FieldEditor(props: {
   field: InspectorFieldDef
@@ -83,6 +90,9 @@ function ControlGroups(props: {
   selectionKey: string
   read: (field: InspectorFieldDef) => string | boolean
   onChange: (fieldId: InspectorFieldId, value: unknown) => void
+  slotProps: InspectorSlotProps
+  optionsRenderer?: ComponentType<InspectorSlotProps>
+  ruleRenderer?: ComponentType<InspectorSlotProps>
 }) {
   const [open, setOpen] = useState<Partial<Record<InspectorGroupId, boolean>>>(
     {},
@@ -107,6 +117,12 @@ function ControlGroups(props: {
     <div className="jfs-react-inspector-groups" data-testid="inspector-control">
       {props.groups.map((group) => {
         const isOpen = expanded(group)
+        const Override =
+          group.id === "options"
+            ? props.optionsRenderer
+            : group.id === "rule"
+              ? props.ruleRenderer
+              : undefined
         return (
           <section
             key={group.id}
@@ -116,6 +132,7 @@ function ControlGroups(props: {
             data-object-key={group.objectKey}
             data-collapsible={group.collapsible ? "true" : undefined}
             data-expanded={isOpen ? "true" : "false"}
+            data-slot-override={Override ? "true" : undefined}
           >
             {group.collapsible ? (
               <button
@@ -153,14 +170,18 @@ function ControlGroups(props: {
             )}
             {isOpen ? (
               <div className="jfs-react-inspector-group__fields">
-                {group.fields.map((field) => (
-                  <FieldEditor
-                    key={field.id}
-                    field={field}
-                    value={props.read(field)}
-                    onChange={props.onChange}
-                  />
-                ))}
+                {Override ? (
+                  <Override {...props.slotProps} />
+                ) : (
+                  group.fields.map((field) => (
+                    <FieldEditor
+                      key={field.id}
+                      field={field}
+                      value={props.read(field)}
+                      onChange={props.onChange}
+                    />
+                  ))
+                )}
               </div>
             ) : null}
           </section>
@@ -170,9 +191,14 @@ function ControlGroups(props: {
   )
 }
 
-export function InspectorPanel(props: InspectorSlotProps) {
+export function InspectorPanel(props: InspectorPanelProps) {
   const t = useTranslation()
   const target = resolveSelection(props.doc, props.selection)
+  const {
+    optionsRenderer,
+    ruleRenderer,
+    ...slotProps
+  } = props
 
   const controlGroups = useMemo(
     () =>
@@ -216,6 +242,9 @@ export function InspectorPanel(props: InspectorSlotProps) {
               readControlInspectorField(target.node, target.path, field.id)
             }
             onChange={onFieldChange}
+            slotProps={slotProps}
+            optionsRenderer={optionsRenderer}
+            ruleRenderer={ruleRenderer}
           />
           <button
             type="button"

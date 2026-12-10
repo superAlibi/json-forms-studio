@@ -11,8 +11,8 @@ export function CustomRightInspector(props: InspectorSlotProps) {
         <h2>Custom right inspector</h2>
         <p className="jfs-muted">
           <code>defineRender</code> · <code>isSlot(&quot;inspector&quot;)</code> —
-          selection hierarchy, type, and available-property schema for the UI
-          edit area.
+          receives selected <code>uiSchema</code> + resolved{" "}
+          <code>jsonSchema</code> (plus hierarchy / available-property schema).
         </p>
       </div>
 
@@ -28,6 +28,27 @@ export function CustomRightInspector(props: InspectorSlotProps) {
         ) : (
           <p className="jfs-muted">
             Nothing selected — click a node in the canvas.
+          </p>
+        )}
+      </div>
+
+      <div>
+        <h3>uiSchema (selected node)</h3>
+        {props.uiSchema ? (
+          <pre>{JSON.stringify(props.uiSchema, null, 2)}</pre>
+        ) : (
+          <p className="jfs-muted">null until a canvas selection exists.</p>
+        )}
+      </div>
+
+      <div>
+        <h3>jsonSchema (resolved from scope)</h3>
+        {props.jsonSchema ? (
+          <pre>{JSON.stringify(props.jsonSchema, null, 2)}</pre>
+        ) : (
+          <p className="jfs-muted">
+            Explicit <code>null</code> when not a Control or scope cannot
+            resolve.
           </p>
         )}
       </div>

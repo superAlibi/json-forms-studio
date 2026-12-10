@@ -52,3 +52,4 @@
 
 - 2026-12-10：Accepted；落地 core API 与 designer 消费约定。
 - 2026-12-10：补充左右槽上下文 props；明确 ui-schema-only 与 demos 教程边界。
+- 2026-12-10：选中作用域 `uiSchema` + resolved `jsonSchema` 与细粒度 `options`/`rule` 槽见 [ADR-0013](./0013-define-render-selection-context.md)。

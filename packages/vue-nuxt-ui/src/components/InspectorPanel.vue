@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue"
+import { computed, ref, watch, type Component } from "vue"
 import {
   buildControlInspectorGroups,
   isDetailPath,
@@ -15,6 +15,9 @@ import {
   type InspectorFieldId,
   type InspectorGroupId,
   type InspectorPropertyGroup,
+  type InspectorSlotProps,
+  type JsonSchema,
+  type SelectedUiSchema,
   type SelectionPath,
 } from "@jfs/core"
 import { useTranslation } from "@jfs/vue"
@@ -22,6 +25,16 @@ import { useTranslation } from "@jfs/vue"
 const props = defineProps<{
   doc: DesignerDocument
   selection: SelectionPath | null
+  /** Selected ui-schema node (mirrors defineRender selection props). */
+  uiSchema?: SelectedUiSchema | null
+  /** Resolved JSON Schema for Control scope; null when unresolved / N/A. */
+  jsonSchema?: JsonSchema | null
+  /** Granular `options` slot override from defineRender. */
+  optionsRenderer?: Component | null
+  /** Granular `rule` slot override from defineRender. */
+  ruleRenderer?: Component | null
+  /** Props forwarded into options/rule overrides. */
+  selectionSlotProps?: InspectorSlotProps
 }>()
 
 const emit = defineEmits<{
@@ -226,6 +239,12 @@ const panelTypeItems = computed(() => [
         :data-object-key="group.objectKey ?? undefined"
         :data-collapsible="group.collapsible ? 'true' : undefined"
         :data-expanded="isGroupExpanded(group) ? 'true' : 'false'"
+        :data-slot-override="
+          (group.id === 'options' && optionsRenderer) ||
+          (group.id === 'rule' && ruleRenderer)
+            ? 'true'
+            : undefined
+        "
       >
         <header class="space-y-0.5">
           <button
@@ -284,81 +303,93 @@ const panelTypeItems = computed(() => [
         </header>
 
         <div v-show="isGroupExpanded(group)" class="mt-3 space-y-3">
-          <template v-for="field in group.fields" :key="field.id">
-            <p
-              v-if="field.control === 'hint'"
-              class="text-xs text-muted rounded-md border border-default bg-default/60 px-2 py-1.5"
-              :data-testid="field.testId"
-            >
-              {{ field.description ?? field.label }}
-            </p>
-
-            <UFormField
-              v-else-if="field.control === 'readonly-text'"
-              :label="field.label"
-            >
+          <component
+            :is="optionsRenderer"
+            v-if="group.id === 'options' && optionsRenderer && selectionSlotProps"
+            v-bind="selectionSlotProps"
+          />
+          <component
+            :is="ruleRenderer"
+            v-else-if="group.id === 'rule' && ruleRenderer && selectionSlotProps"
+            v-bind="selectionSlotProps"
+          />
+          <template v-else>
+            <template v-for="field in group.fields" :key="field.id">
               <p
-                v-if="field.description"
-                class="text-[11px] text-muted leading-snug mb-1"
-              >
-                {{ field.description }}
-              </p>
-              <p
-                class="text-xs font-mono break-all text-muted"
+                v-if="field.control === 'hint'"
+                class="text-xs text-muted rounded-md border border-default bg-default/60 px-2 py-1.5"
                 :data-testid="field.testId"
               >
-                {{ fieldValue(field) }}
+                {{ field.description ?? field.label }}
               </p>
-            </UFormField>
 
-            <UFormField
-              v-else-if="field.control === 'text'"
-              :label="field.label"
-            >
-              <p
-                v-if="field.description"
-                class="text-[11px] text-muted leading-snug mb-1"
-              >
-                {{ field.description }}
-              </p>
-              <UInput
-                :model-value="String(fieldValue(field))"
-                :placeholder="field.placeholder"
-                :data-testid="field.testId"
-                @update:model-value="setField(field.id, $event)"
-              />
-            </UFormField>
-
-            <UFormField
-              v-else-if="field.control === 'textarea'"
-              :label="field.label"
-            >
-              <p
-                v-if="field.description"
-                class="text-[11px] text-muted leading-snug mb-1"
-              >
-                {{ field.description }}
-              </p>
-              <UTextarea
-                :model-value="String(fieldValue(field))"
-                :rows="2"
-                autoresize
-                :data-testid="field.testId"
-                @update:model-value="setField(field.id, $event)"
-              />
-            </UFormField>
-
-            <div v-else-if="field.control === 'checkbox'" class="space-y-1">
-              <UCheckbox
-                :model-value="Boolean(fieldValue(field))"
+              <UFormField
+                v-else-if="field.control === 'readonly-text'"
                 :label="field.label"
-                :data-testid="field.testId"
-                @update:model-value="setField(field.id, $event === true)"
-              />
-              <p v-if="field.description" class="text-[11px] text-muted pl-6">
-                {{ field.description }}
-              </p>
-            </div>
+              >
+                <p
+                  v-if="field.description"
+                  class="text-[11px] text-muted leading-snug mb-1"
+                >
+                  {{ field.description }}
+                </p>
+                <p
+                  class="text-xs font-mono break-all text-muted"
+                  :data-testid="field.testId"
+                >
+                  {{ fieldValue(field) }}
+                </p>
+              </UFormField>
+
+              <UFormField
+                v-else-if="field.control === 'text'"
+                :label="field.label"
+              >
+                <p
+                  v-if="field.description"
+                  class="text-[11px] text-muted leading-snug mb-1"
+                >
+                  {{ field.description }}
+                </p>
+                <UInput
+                  :model-value="String(fieldValue(field))"
+                  :placeholder="field.placeholder"
+                  :data-testid="field.testId"
+                  @update:model-value="setField(field.id, $event)"
+                />
+              </UFormField>
+
+              <UFormField
+                v-else-if="field.control === 'textarea'"
+                :label="field.label"
+              >
+                <p
+                  v-if="field.description"
+                  class="text-[11px] text-muted leading-snug mb-1"
+                >
+                  {{ field.description }}
+                </p>
+                <UTextarea
+                  :model-value="String(fieldValue(field))"
+                  :rows="2"
+                  autoresize
+                  :data-testid="field.testId"
+                  @update:model-value="setField(field.id, $event)"
+                />
+              </UFormField>
+
+              <div v-else-if="field.control === 'checkbox'" class="space-y-1">
+                <UCheckbox
+                  :model-value="Boolean(fieldValue(field))"
+                  :label="field.label"
+                  :data-testid="field.testId"
+                  @update:model-value="setField(field.id, $event === true)"
+                />
+                <p v-if="field.description" class="text-[11px] text-muted pl-6">
+                  {{ field.description }}
+                </p>
+              </div>
+            </template>
           </template>
         </div>
       </section>

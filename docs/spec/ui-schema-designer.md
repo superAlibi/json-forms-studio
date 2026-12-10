@@ -185,3 +185,4 @@ array **items** 下的属性行只读浏览，不可拖入 panel。已放入 pan
 - 2026-12-10：画布展开 array `options.detail` 子字段（选中 / 检查器 / 同 detail 重排）；见 ADR-0009。
 - 2026-12-10：Inspector Control 属性分组 — scalars 置顶，`options`/`rule` 独立对象组（含 array options）；见 ADR-0010。
 - 2026-12-10：`options`/`rule` 改为默认可折叠高级区（Advanced options / Side-effect conditions · 副作用条件）。
+- 2026-12-10：`defineRender` 选中上下文契约（uiSchema + resolved jsonSchema；options/rule 细粒度槽）见 [define-render-selection-context.md](./define-render-selection-context.md) / ADR-0013。
