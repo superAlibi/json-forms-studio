@@ -8,6 +8,7 @@ import {
 } from "../commands.js"
 import { createEmptyDocument } from "../document.js"
 import type { ControlNode, JsonSchema } from "../types.js"
+import { zh } from "../i18n/zh.js"
 import {
   buildControlInspectorGroups,
   controlIsArrayControl,
@@ -69,18 +70,35 @@ describe("inspector property groups", () => {
     assert.ok(!basicIds.some((id) => id.startsWith("options.")))
     assert.ok(!basicIds.some((id) => id.startsWith("rule.")))
 
-    // UI labels drop the object prefix; field ids keep options.* / rule.* for patching.
+    // UI labels + help text drop options.* / rule.* dotted paths;
+    // field ids keep them for patching.
+    const dottedPath = /\b(?:options|rule)\.\w+/
     for (const group of groups.filter((g) => g.kind === "object")) {
+      assert.ok(
+        !dottedPath.test(group.title),
+        `group title "${group.title}" must not use options./rule. paths`,
+      )
+      if (group.description) {
+        assert.ok(
+          !dottedPath.test(group.description),
+          `group description must not use options./rule. paths: ${group.description}`,
+        )
+      }
       for (const field of group.fields) {
         assert.ok(
           field.id.startsWith(`${group.objectKey}.`),
           `field id ${field.id} should stay under ${group.objectKey}`,
         )
         assert.ok(
-          !field.label.startsWith("options.") &&
-            !field.label.startsWith("rule."),
-          `label "${field.label}" must not include options./rule. prefix`,
+          !dottedPath.test(field.label),
+          `label "${field.label}" must not use options./rule. paths`,
         )
+        if (field.description) {
+          assert.ok(
+            !dottedPath.test(field.description),
+            `description must not use options./rule. paths: ${field.description}`,
+          )
+        }
       }
     }
     const readonly = groups
@@ -88,6 +106,26 @@ describe("inspector property groups", () => {
       .fields.find((f) => f.id === "options.readonly")!
     assert.equal(readonly.label, "readonly")
     assert.equal(readonly.id, "options.readonly")
+  })
+
+  it("localizes inspector labels from messages while keeping field ids", () => {
+    let doc = setJsonSchema(createEmptyDocument(), SCHEMA).doc
+    doc = addControl(doc, "#/properties/name").doc
+    const control = doc.steps[0]!.panel.elements[0] as ControlNode
+    const groups = buildControlInspectorGroups({
+      control,
+      path: "root/0",
+      jsonSchema: doc.jsonSchema,
+      messages: zh,
+    })
+    assert.equal(groups[1]!.title, zh.groupOptionsTitle)
+    const readonly = groups[1]!.fields.find((f) => f.id === "options.readonly")!
+    assert.equal(readonly.id, "options.readonly")
+    assert.equal(readonly.label, zh.fieldOptionsReadonly)
+    assert.equal(
+      groups[2]!.fields.find((f) => f.id === "rule.hide")!.label,
+      zh.fieldRuleHide,
+    )
   })
 
   it("exposes array options (showSortButtons, elementLabelProp, detail) for array Controls", () => {

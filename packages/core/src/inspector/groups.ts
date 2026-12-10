@@ -1,4 +1,6 @@
 import { controlHasDetail, getControlDetail } from "../array-detail.js"
+import { en } from "../i18n/en.js"
+import { translate, type Translation } from "../i18n/index.js"
 import { isDetailPath } from "../paths.js"
 import {
   classifyPropertySchema,
@@ -23,6 +25,8 @@ export type ControlInspectorContext = {
   path: string
   /** Root designer json-schema (for resolving Control scopes). */
   jsonSchema: JsonSchema
+  /** Optional catalog; defaults to English. */
+  messages?: Translation
 }
 
 function schemaForControl(
@@ -41,67 +45,72 @@ export function controlIsArrayControl(
     "array"
 }
 
-function basicGroup(ctx: ControlInspectorContext): InspectorPropertyGroup {
+function basicGroup(
+  ctx: ControlInspectorContext,
+  m: Translation,
+): InspectorPropertyGroup {
   const fields: InspectorFieldDef[] = [
     {
       id: "scope",
-      label: "Scope",
+      label: m.fieldScope,
       control: "readonly-text",
     },
   ]
   if (isDetailPath(ctx.path)) {
     fields.push({
       id: "array-item-hint",
-      label: "Array item field",
+      label: m.fieldArrayItemHint,
       control: "hint",
-      description:
-        "Array item field (`options.detail`) — scope is relative to each array item, not the panel root.",
+      description: m.fieldArrayItemHintDescription,
       testId: "array-item-hint",
     })
   }
   fields.push(
     {
       id: "label",
-      label: "Label",
+      label: m.fieldLabel,
       control: "text",
-      placeholder: "Default from schema title",
+      placeholder: m.fieldLabelPlaceholder,
     },
     {
       id: "description",
-      label: "Description",
+      label: m.fieldDescription,
       control: "textarea",
     },
     {
       id: "path",
-      label: "Path",
+      label: m.fieldPath,
       control: "readonly-text",
     },
   )
   return {
     id: "basic",
-    title: "Control",
+    title: m.groupBasicTitle,
     kind: "scalars",
-    description: "Top-level Control fields (non-object).",
+    description: m.groupBasicDescription,
     fields,
   }
 }
 
-function optionsGroup(ctx: ControlInspectorContext): InspectorPropertyGroup {
+function optionsGroup(
+  ctx: ControlInspectorContext,
+  m: Translation,
+): InspectorPropertyGroup {
   const isArray = controlIsArrayControl(ctx)
   const fields: InspectorFieldDef[] = [
     {
       id: "options.readonly",
-      label: "readonly",
+      label: m.fieldOptionsReadonly,
       control: "checkbox",
       objectKey: "options",
-      description: "JSON Forms `options.readonly`.",
+      description: m.fieldOptionsReadonlyDescription,
     },
     {
       id: "options.showUnfocusedDescription",
-      label: "showUnfocusedDescription",
+      label: m.fieldOptionsShowUnfocusedDescription,
       control: "checkbox",
       objectKey: "options",
-      description: "Show description even when the control is not focused.",
+      description: m.fieldOptionsShowUnfocusedDescriptionDescription,
     },
   ]
 
@@ -109,20 +118,19 @@ function optionsGroup(ctx: ControlInspectorContext): InspectorPropertyGroup {
     fields.push(
       {
         id: "options.showSortButtons",
-        label: "showSortButtons",
+        label: m.fieldOptionsShowSortButtons,
         control: "checkbox",
         objectKey: "options",
-        description: "Show up/down buttons to reorder array items.",
+        description: m.fieldOptionsShowSortButtonsDescription,
         testId: "options-show-sort-buttons",
       },
       {
         id: "options.elementLabelProp",
-        label: "elementLabelProp",
+        label: m.fieldOptionsElementLabelProp,
         control: "text",
         objectKey: "options",
-        placeholder: "e.g. message",
-        description:
-          "Property used as the label for each array item (JSON Forms).",
+        placeholder: m.fieldOptionsElementLabelPropPlaceholder,
+        description: m.fieldOptionsElementLabelPropDescription,
         testId: "options-element-label-prop",
       },
     )
@@ -131,10 +139,13 @@ function optionsGroup(ctx: ControlInspectorContext): InspectorPropertyGroup {
       const count = detail?.elements.length ?? 0
       fields.push({
         id: "options.detail",
-        label: "detail",
+        label: m.fieldOptionsDetail,
         control: "readonly-text",
         objectKey: "options",
-        description: `Inline item UI schema (${count} field${count === 1 ? "" : "s"}). Edit fields on the canvas.`,
+        description: translate(m, "fieldOptionsDetailDescription", {
+          count,
+          plural: count === 1 ? "" : "s",
+        }),
         testId: "options-detail-summary",
       })
     }
@@ -142,37 +153,35 @@ function optionsGroup(ctx: ControlInspectorContext): InspectorPropertyGroup {
 
   return {
     id: "options",
-    title: "Advanced options",
+    title: m.groupOptionsTitle,
     kind: "object",
     objectKey: "options",
     description: isArray
-      ? "JSON Forms Control `options` — advanced renderer settings (includes array options)."
-      : "JSON Forms Control `options` — advanced renderer settings.",
+      ? m.groupOptionsDescriptionArray
+      : m.groupOptionsDescription,
     collapsible: true,
     defaultCollapsed: true,
     fields,
   }
 }
 
-function ruleGroup(): InspectorPropertyGroup {
+function ruleGroup(m: Translation): InspectorPropertyGroup {
   return {
     id: "rule",
-    title: "Side-effect conditions",
-    subtitle: "副作用条件",
+    title: m.groupRuleTitle,
+    subtitle: m.groupRuleSubtitle,
     kind: "object",
     objectKey: "rule",
-    description:
-      "When / how side effects apply (e.g. always Hide → `rule.effect = HIDE`). Not mixed with basic fields; never writes `options.hide`.",
+    description: m.groupRuleDescription,
     collapsible: true,
     defaultCollapsed: true,
     fields: [
       {
         id: "rule.hide",
-        label: "Hide in form",
+        label: m.fieldRuleHide,
         control: "checkbox",
         objectKey: "rule",
-        description:
-          "Applies the HIDE effect via JSON Forms `rule` (not `options.hide`).",
+        description: m.fieldRuleHideDescription,
         testId: "control-hide",
       },
     ],
@@ -182,11 +191,14 @@ function ruleGroup(): InspectorPropertyGroup {
 /**
  * Ordered Inspector groups for a Control.
  * Scalars (`basic`) always first; deep objects `options` then `rule` below.
+ * Pass {@link ControlInspectorContext.messages} (or rely on English default)
+ * so UI labels follow the host locale; `field.id` paths stay stable for patching.
  */
 export function buildControlInspectorGroups(
   ctx: ControlInspectorContext,
 ): InspectorPropertyGroup[] {
-  return [basicGroup(ctx), optionsGroup(ctx), ruleGroup()]
+  const m = ctx.messages ?? en
+  return [basicGroup(ctx, m), optionsGroup(ctx, m), ruleGroup(m)]
 }
 
 /** Convenience: build groups from a document + selection path. */
@@ -194,11 +206,13 @@ export function buildControlInspectorGroupsFromDoc(
   doc: DesignerDocument,
   path: string,
   control: ControlNode,
+  messages?: Translation,
 ): InspectorPropertyGroup[] {
   return buildControlInspectorGroups({
     control,
     path,
     jsonSchema: doc.jsonSchema,
+    messages,
   })
 }
 
@@ -234,7 +248,7 @@ export function readControlInspectorField(
     case "path":
       return path
     case "array-item-hint":
-      return "Array item field (`options.detail`)"
+      return "Array item field (detail layout)"
     case "options.readonly":
       return Boolean(control.options?.readonly)
     case "options.showUnfocusedDescription":

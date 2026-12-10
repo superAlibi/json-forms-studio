@@ -14,6 +14,7 @@ import {
   parseDocument,
   removeNode,
   removeStep,
+  resolveMessages,
   schemaHasProperties,
   serializeDocument,
   setActiveStep,
@@ -30,11 +31,13 @@ import {
   type DragPayload,
   type DropTarget,
   type JsonSchema,
+  type MessageOverrides,
   type ScopePolicy,
   type SelectionPath,
   type StepPatch,
 } from "@jfs/core"
 import type { Component } from "vue"
+import { provideTranslation } from "../i18n"
 import PanelCanvas from "./PanelCanvas.vue"
 import PropertyPalette from "./PropertyPalette.vue"
 import InspectorPanel from "./InspectorPanel.vue"
@@ -44,8 +47,19 @@ const props = withDefaults(
   defineProps<{
     /** Optional defineRender entries; higher rank overrides default Nuxt UI panes. */
     renderers?: DesignerRendererEntry<Component>[]
+    /**
+     * Locale code (`en` / `zh` / registered). Exact match; defaults to English.
+     * See docs/specs/i18n.md — patterned after json-schema-editor.
+     */
+    locale?: string
+    /** Partial catalog overlay merged on top of the resolved locale. */
+    messages?: MessageOverrides
   }>(),
   { renderers: () => [] },
+)
+
+const t = provideTranslation(() =>
+  resolveMessages({ locale: props.locale, messages: props.messages }),
 )
 
 const toast = useToast()
@@ -437,7 +451,7 @@ function exportFormsBundle() {
     asCategorization: exportIncludeCategorization.value,
   })
   downloadText("jsonforms-bundle.json", JSON.stringify(bundle, null, 2))
-  toast.add({ title: "JSON Forms bundle exported", color: "success" })
+  toast.add({ title: t.value.toastBundleExported, color: "success" })
   exportOpen.value = false
 }
 </script>
@@ -455,7 +469,7 @@ function exportFormsBundle() {
         <p class="text-xs uppercase tracking-wide text-muted">
           @jfs/designer-vue
         </p>
-        <h1 class="text-lg font-semibold">JSON Forms Studio</h1>
+        <h1 class="text-lg font-semibold">{{ t.appTitle }}</h1>
       </div>
       <div class="flex flex-wrap items-center justify-end gap-2">
         <UBadge color="primary" variant="subtle">v1</UBadge>
@@ -465,7 +479,7 @@ function exportFormsBundle() {
           size="sm"
           @click="loadSampleSchema"
         >
-          Sample schema
+          {{ t.sampleSchema }}
         </UButton>
         <UButton
           color="neutral"
@@ -473,7 +487,7 @@ function exportFormsBundle() {
           size="sm"
           @click="openImport('schema')"
         >
-          Import schema
+          {{ t.importSchema }}
         </UButton>
         <UButton
           color="neutral"
@@ -481,10 +495,10 @@ function exportFormsBundle() {
           size="sm"
           @click="openImport('document')"
         >
-          Import document
+          {{ t.importDocument }}
         </UButton>
         <UButton color="primary" size="sm" @click="exportOpen = true">
-          Export
+          {{ t.export }}
         </UButton>
       </div>
     </header>
@@ -522,7 +536,7 @@ function exportFormsBundle() {
             size="sm"
             color="neutral"
             variant="ghost"
-            aria-label="Edit step"
+            :aria-label="t.editStep"
             data-testid="edit-step"
             @click="onEditActiveStep"
           />
@@ -532,7 +546,7 @@ function exportFormsBundle() {
             size="sm"
             color="neutral"
             variant="ghost"
-            aria-label="Add step"
+            :aria-label="t.addStep"
             data-testid="add-step"
             @click="onAddStep"
           />
@@ -543,7 +557,7 @@ function exportFormsBundle() {
             color="neutral"
             variant="ghost"
             :disabled="doc.steps.length <= 1"
-            aria-label="Remove step"
+            :aria-label="t.removeStep"
             data-testid="remove-step"
             @click="onRemoveActiveStep"
           />
@@ -559,7 +573,7 @@ function exportFormsBundle() {
                   class="size-4 shrink-0 text-muted"
                 />
                 <span class="truncate">{{
-                  activeStep ? stepDisplayTitle(activeStep) : "Panel"
+                  activeStep ? stepDisplayTitle(activeStep) : t.panelFallback
                 }}</span>
               </h2>
               <p
@@ -570,7 +584,7 @@ function exportFormsBundle() {
                 {{ activeStep.description }}
               </p>
               <p v-else class="text-xs text-muted">
-                Left = palette · Center = structure · Right = inspector
+                {{ t.layoutHint }}
               </p>
             </div>
             <div class="flex items-center gap-2">
@@ -580,7 +594,7 @@ function exportFormsBundle() {
                 variant="ghost"
                 @click="onSelectPanel"
               >
-                Panel root
+                {{ t.panelRoot }}
               </UButton>
               <UButton
                 size="sm"
@@ -589,7 +603,9 @@ function exportFormsBundle() {
                 @click="toggleOrientation"
               >
                 {{
-                  orientation === "VerticalLayout" ? "Vertical" : "Horizontal"
+                  orientation === "VerticalLayout"
+                    ? t.orientationVertical
+                    : t.orientationHorizontal
                 }}
               </UButton>
             </div>
@@ -643,12 +659,12 @@ function exportFormsBundle() {
           <h3 class="text-base font-semibold">
             {{
               importMode === "schema"
-                ? "Import json-schema"
-                : "Import DesignerDocument"
+                ? t.importSchemaTitle
+                : t.importDocumentTitle
             }}
           </h3>
           <p class="text-sm text-muted">
-            Paste JSON below. Schema import replaces the document schema only.
+            {{ t.importHint }}
           </p>
           <textarea
             v-model="importText"
@@ -661,9 +677,11 @@ function exportFormsBundle() {
               variant="ghost"
               @click="importOpen = false"
             >
-              Cancel
+              {{ t.cancel }}
             </UButton>
-            <UButton color="primary" @click="applyImport">Import</UButton>
+            <UButton color="primary" @click="applyImport">{{
+              t.importAction
+            }}</UButton>
           </div>
         </div>
       </template>
@@ -672,14 +690,14 @@ function exportFormsBundle() {
     <UModal v-model:open="exportOpen">
       <template #content>
         <div class="p-4 space-y-4 w-[min(28rem,90vw)]">
-          <h3 class="text-base font-semibold">Export</h3>
+          <h3 class="text-base font-semibold">{{ t.exportTitle }}</h3>
           <UCheckbox
             v-model="exportIncludeCategorization"
-            label="Include Categorization mapping in Forms bundle"
+            :label="t.exportIncludeCategorization"
           />
           <div class="flex flex-col gap-2">
             <UButton block color="primary" @click="exportDesignerDocument">
-              Download DesignerDocument
+              {{ t.downloadDesignerDocument }}
             </UButton>
             <UButton
               block
@@ -687,7 +705,7 @@ function exportFormsBundle() {
               variant="outline"
               @click="exportFormsBundle"
             >
-              Download JSON Forms bundle
+              {{ t.downloadJsonFormsBundle }}
             </UButton>
             <UButton
               block
@@ -695,7 +713,7 @@ function exportFormsBundle() {
               variant="ghost"
               @click="exportOpen = false"
             >
-              Close
+              {{ t.close }}
             </UButton>
           </div>
         </div>

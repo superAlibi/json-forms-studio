@@ -1,6 +1,11 @@
 <script setup lang="ts">
-import { classifyPropertyNode, type SchemaPropertyNode } from "@jfs/core"
+import {
+  classifyPropertyNode,
+  translate,
+  type SchemaPropertyNode,
+} from "@jfs/core"
 import { setDragPayload } from "../dnd"
+import { useTranslation } from "../i18n"
 
 defineProps<{
   nodes: SchemaPropertyNode[]
@@ -8,6 +13,8 @@ defineProps<{
   usedScopeCounts?: Map<string, number> | Record<string, number>
   depth?: number
 }>()
+
+const t = useTranslation()
 
 function usageCount(
   counts: Map<string, number> | Record<string, number> | undefined,
@@ -39,9 +46,9 @@ function typeIcon(node: SchemaPropertyNode) {
 }
 
 function dragHint(node: SchemaPropertyNode) {
-  if (!node.draggable) return "Browse only"
-  if (node.schemaType === "array") return "Drag → array Control"
-  if (!node.leaf) return "Drag → Group"
+  if (!node.draggable) return t.value.browseOnly
+  if (node.schemaType === "array") return t.value.dragHintArray
+  if (!node.leaf) return t.value.dragHintObject
   return null
 }
 </script>
@@ -107,7 +114,11 @@ function dragHint(node: SchemaPropertyNode) {
           size="sm"
           class="shrink-0"
         >
-          Used ×{{ usageCount(usedScopeCounts, node.scope) }}
+          {{
+            translate(t, "usedCount", {
+              count: usageCount(usedScopeCounts, node.scope),
+            })
+          }}
         </UBadge>
       </div>
       <PropertyTree

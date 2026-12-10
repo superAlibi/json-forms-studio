@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue"
 import type { Step, StepPatch } from "@jfs/core"
+import { useTranslation } from "../i18n"
 
 const open = defineModel<boolean>("open", { default: false })
 
@@ -12,11 +13,13 @@ const emit = defineEmits<{
   save: [patch: StepPatch]
 }>()
 
+const t = useTranslation()
+
 /** reka-ui SelectItem rejects empty-string values — use a sentinel for "no icon". */
 const ICON_NONE = "__none__"
 
-const STEP_ICONS = [
-  { label: "None", value: ICON_NONE },
+const STEP_ICONS = computed(() => [
+  { label: t.value.stepIconNone, value: ICON_NONE },
   { label: "User", value: "i-lucide-user" },
   { label: "Users", value: "i-lucide-users" },
   { label: "Home", value: "i-lucide-home" },
@@ -30,7 +33,7 @@ const STEP_ICONS = [
   { label: "Check", value: "i-lucide-circle-check" },
   { label: "Star", value: "i-lucide-star" },
   { label: "Briefcase", value: "i-lucide-briefcase" },
-]
+])
 
 const title = ref("")
 const description = ref("")
@@ -65,13 +68,13 @@ function onSave() {
     <template #content>
       <div class="p-4 space-y-4 w-[min(28rem,90vw)]" data-testid="step-edit-modal">
         <div>
-          <h3 class="text-base font-semibold">Edit step</h3>
+          <h3 class="text-base font-semibold">{{ t.stepEditTitle }}</h3>
           <p class="text-sm text-muted mt-0.5">
-            Icon, title, and description appear on tabs and in exports.
+            {{ t.stepEditHint }}
           </p>
         </div>
 
-        <UFormField label="Icon">
+        <UFormField :label="t.stepEditIcon">
           <USelect
             v-model="icon"
             :items="STEP_ICONS"
@@ -81,28 +84,28 @@ function onSave() {
           />
         </UFormField>
 
-        <UFormField label="Title" required>
+        <UFormField :label="t.stepEditTitleLabel" required>
           <UInput
             v-model="title"
-            placeholder="Step title"
+            :placeholder="t.stepEditTitlePlaceholder"
             data-testid="step-edit-title"
             @keydown.enter.prevent="onSave"
           />
         </UFormField>
 
-        <UFormField label="Description">
+        <UFormField :label="t.stepEditDescriptionLabel">
           <UTextarea
             v-model="description"
             :rows="3"
             autoresize
-            placeholder="Optional short description for this step"
+            :placeholder="t.stepEditDescriptionPlaceholder"
             data-testid="step-edit-description"
           />
         </UFormField>
 
         <div class="flex justify-end gap-2">
           <UButton color="neutral" variant="ghost" @click="open = false">
-            Cancel
+            {{ t.cancel }}
           </UButton>
           <UButton
             color="primary"
@@ -110,7 +113,7 @@ function onSave() {
             data-testid="step-edit-save"
             @click="onSave"
           >
-            Save
+            {{ t.stepEditSave }}
           </UButton>
         </div>
       </div>

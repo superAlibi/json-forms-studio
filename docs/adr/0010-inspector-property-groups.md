@@ -50,3 +50,4 @@ Panel **root** still fills parent height. Vertical panel children keep **content
 - 2026-12-10：`options` → Advanced options（可折叠）；`rule` → Side-effect conditions / 副作用条件（可折叠）。
 - 2026-12-10：画布澄清 — 子项内容高度 + 全宽（非 `items-start` 左贴）。
 - 2026-12-10：UI 字段标签去掉 `options.` / `rule.` 前缀（如显示 `readonly`）；`field.id` 仍保留完整路径供 patch。
+- 2026-12-10：帮助 description / hint 同样禁止 `options.*` / `rule.*` 点分路径（仅保留短名与自然语言说明）。

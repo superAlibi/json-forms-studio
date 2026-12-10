@@ -24,9 +24,11 @@ import {
   type DesignAreaSlotProps,
   type InspectorSlotProps,
   type JsonSchema,
+  type MessageOverrides,
   type PaletteSlotProps,
   type SelectionPath,
 } from "@jfs/core"
+import { I18nProvider, useTranslation } from "./i18n"
 import { PropertyPalette } from "./PropertyPalette"
 import { PanelCanvas } from "./PanelCanvas"
 import { InspectorPanel } from "./InspectorPanel"
@@ -60,9 +62,16 @@ const SAMPLE_SCHEMA: JsonSchema = {
 
 export type DesignerShellProps = {
   renderers?: DesignerRendererEntry<ComponentType<any>>[]
+  /** Locale code (`en` / `zh` / registered). Exact match; defaults to English. */
+  locale?: string
+  /** Partial catalog overlay merged on top of the resolved locale. */
+  messages?: MessageOverrides
 }
 
-export function DesignerShell(props: DesignerShellProps) {
+function DesignerShellInner(props: {
+  renderers?: DesignerRendererEntry<ComponentType<any>>[]
+}) {
+  const t = useTranslation()
   const renderers = props.renderers ?? []
   const [doc, setDoc] = useState<DesignerDocument>(() => createEmptyDocument())
   const [selection, setSelection] = useState<SelectionPath | null>(null)
@@ -161,11 +170,11 @@ export function DesignerShell(props: DesignerShellProps) {
       <header className="jfs-react-shell__header">
         <div>
           <p className="jfs-react-shell__meta">@jfs/designer-react</p>
-          <h1 className="jfs-react-shell__title">JSON Forms Studio</h1>
+          <h1 className="jfs-react-shell__title">{t.appTitle}</h1>
         </div>
         <div style={{ display: "flex", gap: "0.5rem" }}>
           <button type="button" className="jfs-react-primary" onClick={loadSample}>
-            Sample schema
+            {t.sampleSchema}
           </button>
           <button
             type="button"
@@ -176,7 +185,7 @@ export function DesignerShell(props: DesignerShellProps) {
               )
             }}
           >
-            Add name control
+            {t.addNameControl}
           </button>
         </div>
       </header>
@@ -194,10 +203,15 @@ export function DesignerShell(props: DesignerShellProps) {
                 {stepDisplayTitle(step)}
               </button>
             ))}
-            <button type="button" onClick={onAddStep}>
+            <button type="button" onClick={onAddStep} aria-label={t.addStep}>
               +
             </button>
-            <button type="button" onClick={onRemoveStep} disabled={doc.steps.length <= 1}>
+            <button
+              type="button"
+              onClick={onRemoveStep}
+              disabled={doc.steps.length <= 1}
+              aria-label={t.removeStep}
+            >
               ×
             </button>
           </div>
@@ -206,5 +220,13 @@ export function DesignerShell(props: DesignerShellProps) {
         <Inspector {...inspectorProps} />
       </div>
     </div>
+  )
+}
+
+export function DesignerShell(props: DesignerShellProps) {
+  return (
+    <I18nProvider locale={props.locale} messages={props.messages}>
+      <DesignerShellInner renderers={props.renderers} />
+    </I18nProvider>
   )
 }
