@@ -2,7 +2,7 @@
 
 Monorepo for a [JSON Forms](https://jsonforms.io/) **ui-schema designer**.
 
-This product designs and exports **ui-schema** (bound to an existing json-schema). Designer packages do **not** ship a live form preview — rendering demos live in the Starlight docs app as JSON Forms consumers (optionally via `@jfs/jsonforms-*` adapters).
+This product designs and exports **ui-schema** (bound to an existing json-schema). Designer packages do **not** ship a live form preview or JSON Forms runtime adapters — rendering demos live in the Starlight docs app as **tutorials only**.
 
 - **Repository:** `json-forms-studio`
 - **npm scope:** `@jfs`
@@ -10,7 +10,6 @@ This product designs and exports **ui-schema** (bound to an existing json-schema
 - **Vue chrome skins:** `@jfs/vue-nuxt-ui` (Tailwind + `cn`), `@jfs/vue-shadcn` (skeleton; Tailwind + `cn`)
 - **Compat:** `@jfs/designer-vue` re-exports `@jfs/vue-nuxt-ui`
 - **React designer:** `@jfs/designer-react`
-- **JSON Forms UI adapters:** `@jfs/jsonforms-vue-vanilla`, `@jfs/jsonforms-vue-vuetify`, `@jfs/jsonforms-react-vanilla`, `@jfs/jsonforms-react-material`
 - **Docs + demos:** `apps/docs` (Astro Starlight)
 - **Extension API:** `defineRender` in `@jfs/core` (palette / designArea / inspector)
 
@@ -24,10 +23,9 @@ This product designs and exports **ui-schema** (bound to an existing json-schema
 | `packages/vue-shadcn` | `@jfs/vue-shadcn` | shadcn-vue skin skeleton (Tailwind, exports `cn`) |
 | `packages/designer-vue` | `@jfs/designer-vue` | Compat re-export → `@jfs/vue-nuxt-ui` |
 | `packages/designer-react` | `@jfs/designer-react` | React designer component library |
-| `packages/jsonforms-*` | `@jfs/jsonforms-*` | Runtime JSON Forms UI adapters (not designer chrome) |
-| `apps/docs` | `@jfs/docs` | Starlight docs + per-framework demos |
+| `apps/docs` | `@jfs/docs` | Starlight docs + per-framework demos / tutorials |
 
-See [ADR-0012](./docs/adr/0012-vue-uiless-and-ui-packages.md) for package boundaries.
+See [ADR-0012](./docs/adr/0012-vue-uiless-and-ui-packages.md) for package boundaries. **No** `@jfs/jsonforms-*` / `@jfs/preview-*` packages.
 
 ## Prerequisites
 

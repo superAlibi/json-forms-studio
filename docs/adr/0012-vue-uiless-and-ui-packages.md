@@ -9,10 +9,10 @@
 `@jfs/designer-vue` 同时承担了 **Vue 设计器行为（状态 / 槽位 / DnD / i18n）** 与 **Nuxt UI chrome**。这会：
 
 1. 把 `@nuxt/ui` 绑进所有 Vue 宿主路径，阻塞 shadcn-vue 等换皮；
-2. 与「包只编辑 ui-schema；JSON Forms 运行时 UI 另属消费方」的边界纠缠；
-3. 使日后多皮肤 / 多 JSON Forms renderer 适配难以按 npm 包独立版本化。
+2. 模糊「产品只编辑 **ui-schema**」与「JSON Forms 运行时渲染」的边界。
 
-用户明确要求：抽出 **headless** Vue 核心（不绑定具体 UI），并以独立 npm 包提供 Nuxt UI、shadcn-vue，以及 JSON Forms 官方支持的 UI renderer 适配。
+用户要求：抽出 **headless** Vue 核心（不绑定具体 UI），并以独立 npm 包提供 Nuxt UI、shadcn-vue 等 **设计器 chrome 皮肤**。  
+**明确否决**：本产品包装 **不** 涵盖 JSON Forms 运行时 / renderer 适配包；demos 仅可作教程展示。
 
 ## Decision
 
@@ -24,7 +24,7 @@
 | 发布名 | **`@jfs/vue`** |
 | 职责 | 设计器 **行为 / 插槽契约消费 / 状态 / DnD / i18n provide**；无 Nuxt UI / shadcn / Vuetify 等 UI 库依赖 |
 | 导出 | `useDesignerShell`、`DesignerShell`（uiless 槽位壳）、`dnd` helpers、`provideTranslation` / `useTranslation`、toast 注入契约；再导出 `@jfs/core` 的 `defineRender` 等 |
-| 禁止 | 依赖 `@nuxt/ui`、shadcn-vue、JSON Forms renderer 包 |
+| 禁止 | 依赖 `@nuxt/ui`、shadcn-vue、**任何 `@jsonforms/*` renderer / binding 包** |
 
 Headless `DesignerShell` 以 **具名插槽 / 默认无样式控件** 组织三栏与步骤条；皮肤包可替换默认 pane，或整壳换皮。
 
@@ -52,41 +52,35 @@ v1 推荐宿主路径：`@jfs/vue` + `@jfs/vue-nuxt-ui`（与 ADR-0006「chrome 
 - 新代码优先直接依赖 `@jfs/vue` + 所选皮肤包。
 - 不在 `@jfs/designer-vue` 内再堆 Nuxt UI 实现源码（实现迁到 `vue-nuxt-ui`）。
 
-### 4. JSON Forms UI 适配包（独立 npm，不进核心）
+### 4. 不发布 JSON Forms 适配包（产品边界）
 
-**不**绑进 `@jfs/core` / `@jfs/vue`。按官方/社区支持的 renderer 栈拆包，供 playground / demos / 宿主作 **运行时表单渲染** 适配（仍非设计器预览内置）：
+本仓库产品是 **ui-schema 设计器**，**不**把 JSON Forms 运行时纳入 `@jfs` 产品包装：
 
-| 包名 | 目录 | 目标栈 |
-| --- | --- | --- |
-| `@jfs/jsonforms-vue-vanilla` | `packages/jsonforms-vue-vanilla` | `@jsonforms/vue` + `@jsonforms/vue-vanilla` |
-| `@jfs/jsonforms-vue-vuetify` | `packages/jsonforms-vue-vuetify` | `@jsonforms/vue` + `@jsonforms/vue-vuetify` |
-| `@jfs/jsonforms-react-vanilla` | `packages/jsonforms-react-vanilla` | `@jsonforms/react` + `@jsonforms/vanilla-renderers` |
-| `@jfs/jsonforms-react-material` | `packages/jsonforms-react-material` | `@jsonforms/react` + `@jsonforms/material-renderers` |
+- **不**创建 / 发布 `@jfs/jsonforms-*`、`@jfs/preview-*` 或同类 runtime 适配包。
+- **不**在 `@jfs/core`、`@jfs/vue`、chrome 皮肤中依赖 `@jsonforms/*`。
+- `apps/docs` 可在 **教程 / demo 岛** 中本地挂载 JSON Forms，作为消费方示例；那是文档应用私有依赖，**不是**产品 npm 面。
 
-本阶段以 **可安装的包骨架 + 稳定导出面（renderers 再导出 / mount 或 Form 组件占位）** 落地；`apps/docs` 可渐进改依赖，不要求本 PR 迁完所有 preview 岛。
-
-> 与 ADR-0007 的关系：仍 **不**在 `@jfs/designer-*` / `@jfs/vue` 内置表单预览；**不**恢复笼统的 `@jfs/preview-*`。本 ADR **新增**的是可选用的 **`@jfs/jsonforms-*` 适配包**，由 demos/宿主显式依赖。ADR-0007 的「设计器无预览」不变；「预览仅 demos 本地模块」修订为：**demos 可消费 `@jfs/jsonforms-*`，也可保留本地岛**。
+与 ADR-0007 一致并加强：设计器无预览；JSON Forms 仅 demos/tutorials。
 
 ### 5. 包图（目标）
 
 ```
-@jfs/core          — 框架无关模型 + defineRender
+@jfs/core          — 框架无关模型 + defineRender（ui-schema only）
        ↑
 @jfs/vue           — Vue headless（uiless）设计器核心
        ↑
-@jfs/vue-nuxt-ui / @jfs/vue-shadcn   — chrome 皮肤
+@jfs/vue-nuxt-ui / @jfs/vue-shadcn   — chrome 皮肤（Tailwind + cn）
        ↑
 @jfs/designer-vue  — 兼容再导出（→ vue-nuxt-ui）
 
-@jfs/jsonforms-*   — 运行时 UI 适配（与设计器核心正交）
-apps/docs          — Starlight + demos（消费设计器 + 可选 jsonforms 包）
+apps/docs          — Starlight + demos（可本地演示 JSON Forms；不发包）
 ```
 
 ## Consequences
 
-- **正向**：换皮与 JSON Forms renderer 矩阵可按包发布；`@jfs/vue` 可在无 Nuxt UI 的宿主中使用；命名与用户偏好对齐（`@jfs/vue`、`@jfs/vue-nuxt-ui`、`@jfs/vue-shadcn`）。
-- **代价**：包数量增加；需维护 `designer-vue` 兼容层直至文档/demos 切到新名；shadcn 与部分 jsonforms 包初期为骨架。
-- **明确不做**：不把 UI 库类型泄漏进 `@jfs/core`；不把 JSON Forms renderer 打进 `@jfs/vue`；不把 Tailwind / `cn` 绑进 `@jfs/vue`；不合并本骨架 PR（除非用户明确要求）。
+- **正向**：换皮可按包发布；`@jfs/vue` 可在无 Nuxt UI 的宿主中使用；产品面保持 **ui-schema only**，不背负 JSON Forms renderer 矩阵。
+- **代价**：包数量增加；需维护 `designer-vue` 兼容层直至文档/demos 切到新名；shadcn 初期为骨架。
+- **明确不做**：不把 UI 库类型泄漏进 `@jfs/core`；不把 JSON Forms / Tailwind / `cn` 绑进 `@jfs/vue`；**不**发布 `@jfs/jsonforms-*`；不合并本骨架 PR（除非用户明确要求）。
 
 ## Alternatives considered
 
@@ -94,10 +88,11 @@ apps/docs          — Starlight + demos（消费设计器 + 可选 jsonforms �
 | --- | --- |
 | 仅在 `designer-vue` 内用条件编译换皮 | 否 — 无法独立 npm 版本化与 peer 依赖 |
 | 命名 `@jfs/designer-vue-core` | 否 — 用户偏好 `@jfs/vue`（headless） |
-| 继续禁止一切 `@jfs/*` 预览相关包 | 部分否 — 允许正交的 `@jfs/jsonforms-*` 适配，禁止 `@jfs/preview-*` 与设计器内置预览 |
-| 单一 `@jfs/jsonforms-ui` 聚合包 | 否 — 按官方 UI 栈拆分，避免强制无关 peer |
+| 发布 `@jfs/jsonforms-*` 运行时适配包 | **否决** — 产品不涵盖 JSON Forms；demos/tutorials 本地即可 |
+| `@jfs/preview-*` | **否决**（ADR-0007） |
 
 ## Changelog
 
-- 2026-12-10：Accepted；落地 `@jfs/vue` / `@jfs/vue-nuxt-ui` / `@jfs/vue-shadcn` / `@jfs/jsonforms-*` 骨架与 `designer-vue` 兼容再导出。
+- 2026-12-10：Accepted；落地 `@jfs/vue` / `@jfs/vue-nuxt-ui` / `@jfs/vue-shadcn` 与 `designer-vue` 兼容再导出。
 - 2026-12-10：Chrome 皮肤包约定 Tailwind CSS，并导出 `cn`（clsx + tailwind-merge）。
+- 2026-12-10：用户确认 **不** 把 JSON Forms 纳入产品包装；撤回 `@jfs/jsonforms-*`；demos 仅教程展示。

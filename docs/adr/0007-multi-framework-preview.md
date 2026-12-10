@@ -16,10 +16,10 @@
    - 无内置 Preview 抽屉、无 JSON Forms renderer 依赖。  
    - 仅提供可选 `#preview` 插槽，由宿主决定是否渲染预览。
 
-2. **预览只存在于文档/演示应用（或显式依赖的适配包）**  
+2. **预览 / JSON Forms 只存在于文档教程与演示应用**  
    - 现为 **`apps/docs`（Astro Starlight）** 下的本地模块（`src/components/preview/`），挂载 Vue / React / Solid 并切换 UI 库。  
-   - **不**创建笼统的 `@jfs/preview-*` 发布包。  
-   - 可选：demos/宿主显式依赖 **`@jfs/jsonforms-*`** 适配包（ADR-0012）；仍不把预览绑进设计器 / `@jfs/vue`。
+   - **不**创建 `@jfs/preview-*`、**不**创建 `@jfs/jsonforms-*` 发布包（产品面 = ui-schema 设计器 only；ADR-0012）。  
+   - 仍不把预览或 JSON Forms 运行时绑进设计器 / `@jfs/vue`。
 
 3. **首批目标矩阵（demos）**  
    - Vue：vanilla + vuetify  
@@ -49,4 +49,4 @@
 - 2026-12-10：曾 Superseded / Rejected（否决产品内预览）。  
 - 2026-12-10：**Accepted（修订）** — 产品/设计器包仍无预览；预览仅在 demos 本地实现，不重建 `@jfs/preview-*`。  
 - 2026-12-10：demos 宿主改为 `apps/docs`（Starlight）。
-- 2026-12-10：允许正交的 `@jfs/jsonforms-*` 适配包；仍禁止 `@jfs/preview-*` 与设计器内置预览（ADR-0012）。
+- 2026-12-10：曾短暂允许 `@jfs/jsonforms-*`；同日用户否决 — 产品不涵盖 JSON Forms；仅 demos/tutorials 本地（ADR-0012）。

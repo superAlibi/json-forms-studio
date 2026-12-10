@@ -17,9 +17,8 @@
    - 目录 `packages/vue-nuxt-ui` / `packages/vue-shadcn` → **`@jfs/vue-nuxt-ui`** / **`@jfs/vue-shadcn`**：Vue chrome 皮肤；**Tailwind CSS** + 导出 **`cn`**（clsx + tailwind-merge）。
    - 目录 `packages/designer-vue` → 发布名 **`@jfs/designer-vue`**：**兼容再导出** → `@jfs/vue-nuxt-ui`（历史 import 路径）。
    - 目录 `packages/designer-react` → 发布名 **`@jfs/designer-react`**：**React 设计器组件库**，复用 `@jfs/core` 槽位契约。
-   - 目录 `packages/jsonforms-*` → **`@jfs/jsonforms-*`**：JSON Forms 运行时 UI 适配（与设计器正交；ADR-0012）。
    - 目录 `apps/docs` → **`@jfs/docs`**：**Astro Starlight** 文档站 + 分框架 demos / 表单预览岛（ADR-0007）。
-3. **不**发布笼统的 `@jfs/preview-*` 包；**不**在设计器 / `@jfs/vue` 内置表单预览。可选 `@jfs/jsonforms-*` 由 demos/宿主显式依赖（ADR-0007 修订 + ADR-0012）。
+3. **不**发布 `@jfs/preview-*`、**不**发布 `@jfs/jsonforms-*`；**不**在设计器 / `@jfs/vue` 内置表单预览或 JSON Forms 运行时。JSON Forms 仅 `apps/docs` 教程/demo 本地依赖（ADR-0007 + ADR-0012）。
 4. 公共配置（eslint/tsconfig/vitest）放在仓库根或 `tooling/`，各包通过 references / extends 复用。
 
 ## Consequences
@@ -44,4 +43,4 @@
 - 2026-12-10：曾补充 `@jfs/preview-*`；同日撤回产品内预览包。  
 - 2026-12-10：明确 playground 可承载本地预览演示；设计器包仍无预览（ADR-0007 修订）。
 - 2026-12-10：新增 `@jfs/designer-react`；可运行宿主改为 `apps/docs`（Starlight）；引入 ADR-0008 `defineRender`。
-- 2026-12-10：ADR-0012 — 拆出 `@jfs/vue` / chrome 皮肤 / `@jfs/jsonforms-*`；`designer-vue` 变为兼容层。
+- 2026-12-10：ADR-0012 — 拆出 `@jfs/vue` / chrome 皮肤；`designer-vue` 变为兼容层；**不**发布 `@jfs/jsonforms-*`。
