@@ -1,9 +1,20 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue"
-import { JsonForms } from "@jsonforms/vue"
-import { vanillaRenderers } from "@jsonforms/vue-vanilla"
-import "@jsonforms/vue-vanilla/vanilla.css"
+import { computed, onBeforeUnmount, ref, watch } from "vue"
 import type { DesignerDocument, PanelNode } from "@jfs/core"
+import {
+  DEFAULT_PREVIEW_TARGET_ID,
+  defaultUiLibrary,
+  frameworkLabel,
+  frameworks,
+  resolvePreviewTargetId,
+  uiLibrariesFor,
+  uiLibraryLabel,
+  type PreviewFramework,
+  type PreviewMountHandle,
+  type PreviewTargetId,
+  type PreviewUiLibrary,
+} from "@jfs/preview-registry"
+import { loadPreviewMount } from "../preview/loadPreviewMount"
 
 const props = defineProps<{
   doc: DesignerDocument
@@ -17,13 +28,37 @@ const previewTabs = [
   { label: "Form preview", value: "form" },
 ]
 
-const renderers = Object.freeze([...vanillaRenderers])
+const framework = ref<PreviewFramework>("vue")
+const uiLibrary = ref<PreviewUiLibrary>("vanilla")
+const mountError = ref<string | null>(null)
+const mounting = ref(false)
+const hostEl = ref<HTMLElement | null>(null)
+
+const frameworkItems = computed(() =>
+  frameworks().map((value) => ({
+    label: frameworkLabel(value),
+    value,
+  })),
+)
+
+const uiLibraryItems = computed(() =>
+  uiLibrariesFor(framework.value).map((value) => ({
+    label: uiLibraryLabel(value),
+    value,
+  })),
+)
+
+const targetId = computed<PreviewTargetId | null>(() =>
+  resolvePreviewTargetId(framework.value, uiLibrary.value),
+)
 
 const uischemaJson = computed(() =>
   JSON.stringify(props.panel ?? { type: "VerticalLayout", elements: [] }, null, 2),
 )
 
 const formData = ref<Record<string, unknown>>({})
+let handle: PreviewMountHandle | null = null
+let loadToken = 0
 
 watch(
   () => props.doc.jsonSchema,
@@ -33,9 +68,86 @@ watch(
   { deep: true },
 )
 
-function onFormChange(event: { data: Record<string, unknown> }) {
-  formData.value = event.data
+watch(framework, (next) => {
+  const allowed = uiLibrariesFor(next)
+  if (!allowed.includes(uiLibrary.value)) {
+    uiLibrary.value = defaultUiLibrary(next)
+  }
+})
+
+function previewProps() {
+  return {
+    schema: (props.doc.jsonSchema ?? {}) as Record<string, unknown>,
+    uischema: (props.panel ?? {
+      type: "VerticalLayout",
+      elements: [],
+    }) as Record<string, unknown>,
+    data: formData.value,
+    onChange: (data: Record<string, unknown>) => {
+      formData.value = data
+    },
+  }
 }
+
+async function remount() {
+  const el = hostEl.value
+  const id = targetId.value ?? DEFAULT_PREVIEW_TARGET_ID
+  if (!el || previewTab.value !== "form") return
+
+  const token = ++loadToken
+  mounting.value = true
+  mountError.value = null
+
+  if (handle) {
+    handle.destroy()
+    handle = null
+  }
+
+  try {
+    const mount = await loadPreviewMount(id)
+    if (token !== loadToken) return
+    handle = mount(el, previewProps())
+  } catch (err) {
+    if (token !== loadToken) return
+    mountError.value =
+      err instanceof Error ? err.message : "Failed to load preview runtime"
+    handle = null
+  } finally {
+    if (token === loadToken) mounting.value = false
+  }
+}
+
+watch(
+  [previewTab, hostEl, targetId, () => props.panel, () => props.doc.jsonSchema],
+  async ([tab]) => {
+    if (tab !== "form") {
+      if (handle) {
+        handle.destroy()
+        handle = null
+      }
+      return
+    }
+    await remount()
+  },
+  { flush: "post" },
+)
+
+watch(
+  formData,
+  () => {
+    // External schema reload clears data; push into active mount if any.
+    if (handle && previewTab.value === "form") {
+      handle.update(previewProps())
+    }
+  },
+  { deep: true },
+)
+
+onBeforeUnmount(() => {
+  loadToken += 1
+  handle?.destroy()
+  handle = null
+})
 
 async function copyJson() {
   try {
@@ -52,7 +164,7 @@ async function copyJson() {
     data-testid="preview-pane"
   >
     <div class="flex items-center justify-between gap-2 pb-3 shrink-0">
-      <div class="flex items-center gap-3 min-w-0">
+      <div class="flex items-center gap-3 min-w-0 flex-wrap">
         <UTabs
           v-model="previewTab"
           :items="previewTabs"
@@ -75,6 +187,41 @@ async function copyJson() {
       </UButton>
     </div>
 
+    <div
+      v-if="previewTab === 'form'"
+      class="flex flex-wrap items-end gap-3 pb-3 shrink-0"
+      data-testid="preview-runtime-controls"
+    >
+      <div class="min-w-36">
+        <p class="text-xs text-muted mb-1">Framework</p>
+        <USelect
+          v-model="framework"
+          :items="frameworkItems"
+          value-key="value"
+          size="sm"
+          data-testid="preview-framework"
+        />
+      </div>
+      <div class="min-w-36">
+        <p class="text-xs text-muted mb-1">UI library</p>
+        <USelect
+          v-model="uiLibrary"
+          :items="uiLibraryItems"
+          value-key="value"
+          size="sm"
+          data-testid="preview-ui-library"
+        />
+      </div>
+      <UBadge
+        v-if="targetId"
+        color="neutral"
+        variant="subtle"
+        data-testid="preview-target-id"
+      >
+        {{ targetId }}
+      </UBadge>
+    </div>
+
     <div class="flex-1 min-h-0 overflow-auto rounded-md border border-default bg-default p-3">
       <pre
         v-if="previewTab === 'json'"
@@ -89,238 +236,20 @@ async function copyJson() {
         >
           Load a json-schema (Sample schema) to preview the form.
         </p>
-        <div v-else class="jsonforms-preview">
-          <JsonForms
-            :data="formData"
-            :schema="doc.jsonSchema"
-            :uischema="panel ?? { type: 'VerticalLayout', elements: [] }"
-            :renderers="renderers"
-            @change="onFormChange"
-          />
-        </div>
+        <p v-if="mounting" class="text-xs text-muted">Loading preview runtime…</p>
+        <p
+          v-if="mountError"
+          class="text-sm text-error"
+          data-testid="preview-mount-error"
+        >
+          {{ mountError }}
+        </p>
+        <div
+          ref="hostEl"
+          class="jfs-preview-host min-h-24"
+          data-testid="preview-host"
+        />
       </div>
     </div>
   </section>
 </template>
-
-<style scoped>
-/*
-  Designer theme over @jsonforms/vue-vanilla.
-  vanilla.css is structural only; Tailwind/Nuxt preflight further strips
-  native button chrome — especially painful for ArrayList (+ / ↑↓🗙).
-*/
-.jsonforms-preview :deep(.control) {
-  gap: 0.25rem;
-}
-
-.jsonforms-preview :deep(input),
-.jsonforms-preview :deep(select),
-.jsonforms-preview :deep(textarea) {
-  border: 1px solid var(--ui-border, #d4d4d8);
-  border-radius: 0.375rem;
-  padding: 0.35rem 0.5rem;
-  width: 100%;
-  max-width: 36rem;
-  background: var(--ui-bg, #fff);
-}
-
-.jsonforms-preview :deep(.control > .label),
-.jsonforms-preview :deep(label.label) {
-  display: block;
-  font-size: 0.75rem;
-  font-weight: 600;
-  margin-bottom: 0.25rem;
-  color: var(--ui-text-highlighted, var(--ui-text, #18181b));
-}
-
-.jsonforms-preview :deep(.error) {
-  color: var(--ui-error, #dc2626);
-  font-size: 0.75rem;
-  font-weight: 500;
-  min-height: 0;
-  margin-top: 0.15rem;
-}
-
-.jsonforms-preview :deep(.group-label) {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--ui-text-highlighted, #18181b);
-  padding: 0 0.25rem;
-}
-
-.jsonforms-preview :deep(.vertical-layout),
-.jsonforms-preview :deep(.group) {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.jsonforms-preview :deep(.horizontal-layout) {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: flex-start;
-}
-
-.jsonforms-preview :deep(.horizontal-layout-item) {
-  flex: 1 1 12rem;
-  min-width: 0;
-}
-
-.jsonforms-preview :deep(.horizontal-layout-item input),
-.jsonforms-preview :deep(.horizontal-layout-item select),
-.jsonforms-preview :deep(.horizontal-layout-item textarea) {
-  max-width: 100%;
-}
-
-/* —— ArrayList (vue-vanilla ArrayListRenderer) —— */
-.jsonforms-preview :deep(.array-list) {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0.75rem;
-  border: 1px solid var(--ui-border, #d4d4d8);
-  border-radius: 0.5rem;
-  background: var(--ui-bg-elevated, color-mix(in oklab, var(--ui-bg, #fff) 92%, #000 8%));
-  min-width: 0;
-}
-
-/* Our generic label { display:block } was stacking the + above the title. */
-.jsonforms-preview :deep(.array-list-legend) {
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 0.5rem;
-  width: auto;
-  max-width: 100%;
-  padding: 0 0.15rem;
-  margin-bottom: 0.15rem;
-}
-
-.jsonforms-preview :deep(.array-list-label) {
-  display: inline;
-  margin: 0;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--ui-text-highlighted, #18181b);
-  order: 1;
-}
-
-.jsonforms-preview :deep(.array-list-add) {
-  order: 2;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  min-width: 2rem;
-  min-height: 2rem;
-  padding: 0;
-  margin: 0;
-  border: 1px solid var(--ui-border, #d4d4d8);
-  border-radius: 0.375rem;
-  background: var(--ui-bg, #fff);
-  color: var(--ui-text, #18181b);
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.jsonforms-preview :deep(.array-list-add:hover:not(:disabled)) {
-  background: color-mix(in oklab, var(--ui-bg, #fff) 90%, var(--ui-primary, #10b981) 10%);
-}
-
-.jsonforms-preview :deep(.array-list-add:disabled) {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.jsonforms-preview :deep(.array-list-item-wrapper) {
-  min-width: 0;
-}
-
-.jsonforms-preview :deep(.array-list-item) {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  border: 1px solid var(--ui-border, #d4d4d8);
-  border-radius: 0.5rem;
-  background: var(--ui-bg, #fff);
-  overflow: hidden;
-}
-
-.jsonforms-preview :deep(.array-list-item-toolbar) {
-  cursor: pointer;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 0.35rem;
-  margin: 0;
-  padding: 0.35rem 0.5rem;
-  min-height: 2.5rem;
-  border-bottom: 1px solid var(--ui-border, #d4d4d8);
-  background: color-mix(in oklab, var(--ui-bg, #fff) 94%, #000 6%);
-}
-
-.jsonforms-preview :deep(.array-list-item-label) {
-  flex: 1;
-  min-width: 0;
-  background: transparent;
-  height: auto;
-  line-height: 1.35;
-  padding: 0.15rem 0.35rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--ui-text, #18181b);
-}
-
-.jsonforms-preview :deep(.array-list-item-label:empty::before) {
-  content: "Item";
-  color: var(--ui-text-muted, #71717a);
-  font-weight: 500;
-}
-
-.jsonforms-preview :deep(.array-list-item-toolbar > button) {
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  min-width: 2rem;
-  min-height: 2rem;
-  padding: 0.2rem;
-  margin: 0;
-  border: 1px solid var(--ui-border, #d4d4d8);
-  border-radius: 0.375rem;
-  background: var(--ui-bg, #fff);
-  color: var(--ui-text, #18181b);
-  font-size: 0.875rem;
-  line-height: 1;
-  cursor: pointer;
-  user-select: none;
-}
-
-.jsonforms-preview :deep(.array-list-item-toolbar > button:hover:not(:disabled)) {
-  background: color-mix(in oklab, var(--ui-bg, #fff) 92%, #000 8%);
-}
-
-.jsonforms-preview :deep(.array-list-item-toolbar > button:disabled) {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* Preview: keep item bodies visible (vanilla collapses until toolbar click). */
-.jsonforms-preview :deep(.array-list-item-content) {
-  display: block;
-  padding: 0.75rem;
-}
-
-.jsonforms-preview :deep(.array-list-no-data) {
-  font-size: 0.8125rem;
-  color: var(--ui-text-muted, #71717a);
-  padding: 0.5rem 0.15rem;
-}
-</style>

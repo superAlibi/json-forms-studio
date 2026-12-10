@@ -25,8 +25,8 @@
    - 设计器若为单页工具、无 `vue-router` 页面导航：配置 Nuxt UI `router: false`（v4.3+）。  
    - 若嵌入需多路由的 Nuxt/Vue 应用：保持默认路由集成即可。
 5. **与 JSON Forms 的边界**  
-   - 预览/运行时：`@jsonforms/core` + `@jsonforms/vue` + 选定 Vue renderer set。  
-   - Nuxt UI 负责 **designer chrome**；JSON Forms 负责 **表单控件渲染**。
+   - Nuxt UI 负责 **designer chrome**（含 Preview 抽屉壳与框架/UI 选择器）；**不**充当 JSON Forms renderer。  
+   - 表单预览 runtime 迁至 `@jfs/preview-*`（默认仍可先选 Vue vanilla）；React / Solid 预览动态加载，不进入本包静态依赖图（ADR-0007）。
 6. **依赖与工程暗示**  
    - Tailwind 与 Nuxt UI 主题/CSS 入口按官方 Vue 指南配置。  
    - 勿重复挂载冲突的 `unplugin-auto-import`。  
@@ -51,3 +51,4 @@
 
 - 2026-12-10：Accepted Vue + Nuxt UI。
 - 2026-12-10：Accepted Vite + Vue SPA 为 v1 默认壳；包名对齐 `@jfs/designer-vue`。
+- 2026-12-10：澄清 chrome vs preview；多框架预览见 ADR-0007。

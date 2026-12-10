@@ -1,0 +1,1 @@
+export { mountVueVuetify } from "./mountVuetify"

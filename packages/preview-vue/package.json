@@ -1,0 +1,51 @@
+{
+  "name": "@jfs/preview-vue",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Vue JSON Forms preview mounts (vanilla + vuetify) for JSON Forms Studio",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./vanilla": {
+      "types": "./dist/vanilla.d.ts",
+      "import": "./dist/vanilla.js"
+    },
+    "./vuetify": {
+      "types": "./dist/vuetify.d.ts",
+      "import": "./dist/vuetify.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vite build && cp src/public-types.d.ts dist/index.d.ts && cp src/vanilla.d.ts dist/vanilla.d.ts && cp src/vuetify.d.ts dist/vuetify.d.ts",
+    "typecheck": "vue-tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@jfs/preview-registry": "workspace:*",
+    "@jsonforms/core": "3.6.0",
+    "@jsonforms/vue": "3.6.0",
+    "@jsonforms/vue-vanilla": "3.6.0",
+    "@jsonforms/vue-vuetify": "3.6.0",
+    "ajv": "^8.17.1",
+    "dayjs": "^1.11.13",
+    "lodash": "^4.17.21",
+    "maska": "^2.1.11",
+    "vue": "^3.5.0",
+    "vuetify": "3.7.6"
+  },
+  "devDependencies": {
+    "@types/lodash": "^4.17.0",
+    "@vitejs/plugin-vue": "^5.2.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.2.0",
+    "vue-tsc": "^2.2.0"
+  }
+}

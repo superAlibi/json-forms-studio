@@ -584,7 +584,7 @@ function exportFormsBundle() {
       :handle="true"
       :close="true"
       title="Preview"
-      description="UI Schema JSON and live form for the active step."
+      description="UI Schema JSON and live form for the active step. Switch framework and UI library for the form runtime."
       data-testid="preview-drawer"
       :ui="{
         content: 'max-h-[85vh] h-[min(70vh,40rem)]',
