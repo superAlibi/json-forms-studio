@@ -32,7 +32,7 @@ const panel = ref<PanelNode | undefined>(seed.steps[0]?.panel)
 
 <template>
   <div class="jfs-demo-frame">
-    <div class="p-4">
+    <div class="jfs-form-preview-pad">
       <MultiFrameworkFormPreview
         :doc="doc"
         :panel="panel"
@@ -41,3 +41,11 @@ const panel = ref<PanelNode | undefined>(seed.steps[0]?.panel)
     </div>
   </div>
 </template>
+
+<style scoped>
+.jfs-form-preview-pad {
+  padding: 1rem 1.25rem;
+  height: 100%;
+  box-sizing: border-box;
+}
+</style>

@@ -40,9 +40,10 @@ export default defineConfig({
         {
           label: "Demos",
           items: [
-            { label: "Vue designer", slug: "demos/vue-designer" },
-            { label: "React designer", slug: "demos/react-designer" },
-            { label: "Form preview", slug: "demos/form-preview" },
+            // Independent full-bleed app layout (src/pages/demos/*), not Starlight doc chrome.
+            { label: "Vue designer", link: "/demos/vue-designer/" },
+            { label: "React designer", link: "/demos/react-designer/" },
+            { label: "Form preview", link: "/demos/form-preview/" },
           ],
         },
         {

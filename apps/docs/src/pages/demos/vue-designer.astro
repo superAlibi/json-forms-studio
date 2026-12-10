@@ -1,0 +1,12 @@
+---
+import DemoAppLayout from "../../layouts/DemoAppLayout.astro"
+import VueDesignerDemo from "../../components/demos/VueDesignerDemo.vue"
+---
+
+<DemoAppLayout
+  title="Vue designer"
+  packageName="@jfs/designer-vue"
+  description="Full-bleed Vue designer demo (independent of Starlight docs chrome)."
+>
+  <VueDesignerDemo client:only="vue" />
+</DemoAppLayout>

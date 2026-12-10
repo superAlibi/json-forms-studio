@@ -1,0 +1,11 @@
+---
+import DemoAppLayout from "../../layouts/DemoAppLayout.astro"
+import FormPreviewDemo from "../../components/demos/FormPreviewDemo.vue"
+---
+
+<DemoAppLayout
+  title="Form preview"
+  description="JSON Forms consumer preview demo (docs-app only; not inside designer packages)."
+>
+  <FormPreviewDemo client:only="vue" />
+</DemoAppLayout>

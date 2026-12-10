@@ -86,3 +86,10 @@ export function App() {
 ```
 
 See ADR-0008 in the repository `docs/adr/` for the decision record.
+
+## Live demos
+
+Designer demos use a **separate full-bleed layout** (not this docs chrome):
+
+- [Vue designer](/demos/vue-designer/)
+- [React designer](/demos/react-designer/)
