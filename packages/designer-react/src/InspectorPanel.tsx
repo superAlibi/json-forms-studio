@@ -16,9 +16,11 @@ import {
 import { useTranslation } from "./i18n"
 
 export type InspectorPanelProps = InspectorSlotProps & {
-  /** Granular `options` slot override from defineRender. */
+  /** Nested `general` (basic) slot override from defineRender. */
+  generalRenderer?: ComponentType<InspectorSlotProps>
+  /** Nested `options` slot override from defineRender. */
   optionsRenderer?: ComponentType<InspectorSlotProps>
-  /** Granular `rule` slot override from defineRender. */
+  /** Nested `rule` slot override from defineRender. */
   ruleRenderer?: ComponentType<InspectorSlotProps>
 }
 
@@ -91,6 +93,7 @@ function ControlGroups(props: {
   read: (field: InspectorFieldDef) => string | boolean
   onChange: (fieldId: InspectorFieldId, value: unknown) => void
   slotProps: InspectorSlotProps
+  generalRenderer?: ComponentType<InspectorSlotProps>
   optionsRenderer?: ComponentType<InspectorSlotProps>
   ruleRenderer?: ComponentType<InspectorSlotProps>
 }) {
@@ -118,11 +121,13 @@ function ControlGroups(props: {
       {props.groups.map((group) => {
         const isOpen = expanded(group)
         const Override =
-          group.id === "options"
-            ? props.optionsRenderer
-            : group.id === "rule"
-              ? props.ruleRenderer
-              : undefined
+          group.id === "basic"
+            ? props.generalRenderer
+            : group.id === "options"
+              ? props.optionsRenderer
+              : group.id === "rule"
+                ? props.ruleRenderer
+                : undefined
         return (
           <section
             key={group.id}
@@ -195,6 +200,7 @@ export function InspectorPanel(props: InspectorPanelProps) {
   const t = useTranslation()
   const target = resolveSelection(props.doc, props.selection)
   const {
+    generalRenderer,
     optionsRenderer,
     ruleRenderer,
     ...slotProps
@@ -243,6 +249,7 @@ export function InspectorPanel(props: InspectorPanelProps) {
             }
             onChange={onFieldChange}
             slotProps={slotProps}
+            generalRenderer={generalRenderer}
             optionsRenderer={optionsRenderer}
             ruleRenderer={ruleRenderer}
           />

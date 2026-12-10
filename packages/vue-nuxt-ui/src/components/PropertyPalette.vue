@@ -1,18 +1,33 @@
 <script setup lang="ts">
-import { computed } from "vue"
-import type { ContainerNode, SchemaPropertyNode } from "@jfs/core"
+import { computed, type Component } from "vue"
+import type {
+  ContainerNode,
+  ContainerSlotProps,
+  PaletteDndGuide,
+  PaletteContainerInfo,
+  PropertySlotProps,
+  SchemaPropertyNode,
+} from "@jfs/core"
 import { setDragPayload, useTranslation } from "@jfs/vue"
 import PropertyTree from "./PropertyTree.vue"
 
-defineProps<{
+const props = defineProps<{
   propertyTree: SchemaPropertyNode[]
   hasSchema: boolean
   usedScopeCounts?: Map<string, number>
+  containers?: readonly PaletteContainerInfo[]
+  dnd?: PaletteDndGuide
+  /** Nested `container` slot override (only when default palette is used). */
+  containerRenderer?: Component | null
+  /** Nested `property` slot override (only when default palette is used). */
+  propertyRenderer?: Component | null
+  containerSlotProps?: ContainerSlotProps
+  propertySlotProps?: PropertySlotProps
 }>()
 
 const t = useTranslation()
 
-const containers = computed((): Array<{
+const fallbackContainers = computed((): Array<{
   type: ContainerNode["type"]
   label: string
 }> => [
@@ -20,6 +35,13 @@ const containers = computed((): Array<{
   { type: "HorizontalLayout", label: t.value.horizontalLayout },
   { type: "Group", label: t.value.group },
 ])
+
+const containerItems = computed(() => {
+  if (props.containers?.length) {
+    return props.containers.map((c) => ({ type: c.type, label: c.label }))
+  }
+  return fallbackContainers.value
+})
 
 function onContainerDragStart(
   event: DragEvent,
@@ -38,11 +60,17 @@ function onContainerDragStart(
     class="w-72 shrink-0 flex flex-col gap-5 p-4 overflow-y-auto border-r border-default"
     data-testid="palette-panel"
   >
-    <div>
+    <component
+      :is="containerRenderer"
+      v-if="containerRenderer && containerSlotProps"
+      v-bind="containerSlotProps"
+      data-slot-override="container"
+    />
+    <div v-else data-testid="palette-containers-default">
       <h2 class="text-sm font-semibold mb-2">{{ t.containers }}</h2>
       <ul class="space-y-2">
         <li
-          v-for="item in containers"
+          v-for="item in containerItems"
           :key="item.type"
           class="rounded-md border border-default px-3 py-2 text-sm cursor-grab bg-default hover:bg-elevated select-none"
           draggable="true"
@@ -57,7 +85,14 @@ function onContainerDragStart(
       </ul>
     </div>
 
-    <div class="flex-1 min-h-0">
+    <component
+      :is="propertyRenderer"
+      v-if="propertyRenderer && propertySlotProps"
+      class="flex-1 min-h-0"
+      v-bind="propertySlotProps"
+      data-slot-override="property"
+    />
+    <div v-else class="flex-1 min-h-0" data-testid="palette-properties-default">
       <div class="flex items-center justify-between gap-2 mb-2">
         <h2 class="text-sm font-semibold">{{ t.properties }}</h2>
         <span class="text-[11px] text-muted">{{ t.usedInAnyStep }}</span>

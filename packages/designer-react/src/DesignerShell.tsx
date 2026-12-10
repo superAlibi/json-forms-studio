@@ -14,6 +14,7 @@ import {
   dispatchRenderer,
   removeNode,
   removeStep,
+  resolvePanelSlotRenderers,
   resolveSelectedJsonSchema,
   resolveSelectedUiSchema,
   schemaHasProperties,
@@ -24,6 +25,7 @@ import {
   updateContainer,
   updateControl,
   type ContainerPatch,
+  type ContainerSlotProps,
   type ControlPatch,
   type DesignerDocument,
   type DesignerRendererEntry,
@@ -31,6 +33,7 @@ import {
   type InspectorSlotProps,
   type MessageOverrides,
   type PaletteSlotProps,
+  type PropertySlotProps,
   type SelectionPath,
 } from "@jfs/core"
 import { I18nProvider, useTranslation } from "./i18n"
@@ -150,39 +153,75 @@ function DesignerShellInner(props: {
     },
   }
 
-  const optionsRenderer = dispatchRenderer(
-    renderers,
-    buildSelectionRenderContext("options", doc, selection),
-  )?.renderer as ComponentType<InspectorSlotProps> | undefined
+  const selectionCtx = {
+    selection,
+    uiSchema: inspectorProps.uiSchema,
+    jsonSchema: inspectorProps.jsonSchema,
+  }
 
-  const ruleRenderer = dispatchRenderer(
+  const paletteTree = resolvePanelSlotRenderers(renderers, "palette", selectionCtx)
+  const inspectorTree = resolvePanelSlotRenderers(
     renderers,
-    buildSelectionRenderContext("rule", doc, selection),
-  )?.renderer as ComponentType<InspectorSlotProps> | undefined
+    "inspector",
+    selectionCtx,
+  )
 
-  const Palette =
-    (dispatchRenderer(
-      renderers,
-      buildSelectionRenderContext("palette", doc, selection),
-    )?.renderer as ComponentType<PaletteSlotProps> | undefined) ?? PropertyPalette
+  const containerRenderer = paletteTree.children.container?.renderer as
+    | ComponentType<ContainerSlotProps>
+    | undefined
+  const propertyRenderer = paletteTree.children.property?.renderer as
+    | ComponentType<PropertySlotProps>
+    | undefined
+  const generalRenderer = inspectorTree.children.general?.renderer as
+    | ComponentType<InspectorSlotProps>
+    | undefined
+  const optionsRenderer = inspectorTree.children.options?.renderer as
+    | ComponentType<InspectorSlotProps>
+    | undefined
+  const ruleRenderer = inspectorTree.children.rule?.renderer as
+    | ComponentType<InspectorSlotProps>
+    | undefined
+
+  const containerSlotProps: ContainerSlotProps = {
+    containers: DEFAULT_PALETTE_CONTAINERS,
+    dnd: DEFAULT_PALETTE_DND_GUIDE,
+  }
+  const propertySlotProps: PropertySlotProps = {
+    propertyTree,
+    hasSchema,
+    usedScopeCounts,
+    jsonSchema: doc.jsonSchema,
+    dnd: DEFAULT_PALETTE_DND_GUIDE,
+  }
+
+  const useDefaultPalette = paletteTree.parentIsDefault
+  const Palette = (paletteTree.parent?.renderer as
+    | ComponentType<PaletteSlotProps>
+    | undefined) ?? PropertyPalette
   const DesignArea =
     (dispatchRenderer(
       renderers,
       buildSelectionRenderContext("designArea", doc, selection),
     )?.renderer as ComponentType<DesignAreaSlotProps> | undefined) ?? PanelCanvas
-  const inspectorEntry = dispatchRenderer(
-    renderers,
-    buildSelectionRenderContext("inspector", doc, selection),
-  )
-  const Inspector = (inspectorEntry?.renderer as
+  const Inspector = (inspectorTree.parent?.renderer as
     | ComponentType<InspectorSlotProps>
     | undefined) ?? InspectorPanel
-  const useDefaultInspector = !inspectorEntry
+  const useDefaultInspector = inspectorTree.parentIsDefault
 
   return (
     <div className="jfs-react-shell" data-testid="react-designer-shell">
       <div className="jfs-react-shell__body">
-        <Palette {...paletteProps} />
+        {useDefaultPalette ? (
+          <PropertyPalette
+            {...paletteProps}
+            containerRenderer={containerRenderer}
+            propertyRenderer={propertyRenderer}
+            containerSlotProps={containerSlotProps}
+            propertySlotProps={propertySlotProps}
+          />
+        ) : (
+          <Palette {...paletteProps} />
+        )}
         <div className="jfs-react-center">
           <div className="jfs-react-steps" data-testid="react-steps">
             {doc.steps.map((step) => (
@@ -212,6 +251,7 @@ function DesignerShellInner(props: {
         {useDefaultInspector ? (
           <InspectorPanel
             {...inspectorProps}
+            generalRenderer={generalRenderer}
             optionsRenderer={optionsRenderer}
             ruleRenderer={ruleRenderer}
           />

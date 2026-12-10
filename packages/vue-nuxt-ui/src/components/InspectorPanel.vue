@@ -29,11 +29,13 @@ const props = defineProps<{
   uiSchema?: SelectedUiSchema | null
   /** Resolved JSON Schema for Control scope; null when unresolved / N/A. */
   jsonSchema?: JsonSchema | null
-  /** Granular `options` slot override from defineRender. */
+  /** Nested `general` (basic) slot override from defineRender. */
+  generalRenderer?: Component | null
+  /** Nested `options` slot override from defineRender. */
   optionsRenderer?: Component | null
-  /** Granular `rule` slot override from defineRender. */
+  /** Nested `rule` slot override from defineRender. */
   ruleRenderer?: Component | null
-  /** Props forwarded into options/rule overrides. */
+  /** Props forwarded into general/options/rule overrides. */
   selectionSlotProps?: InspectorSlotProps
 }>()
 
@@ -240,6 +242,7 @@ const panelTypeItems = computed(() => [
         :data-collapsible="group.collapsible ? 'true' : undefined"
         :data-expanded="isGroupExpanded(group) ? 'true' : 'false'"
         :data-slot-override="
+          (group.id === 'basic' && generalRenderer) ||
           (group.id === 'options' && optionsRenderer) ||
           (group.id === 'rule' && ruleRenderer)
             ? 'true'
@@ -304,8 +307,15 @@ const panelTypeItems = computed(() => [
 
         <div v-show="isGroupExpanded(group)" class="mt-3 space-y-3">
           <component
+            :is="generalRenderer"
+            v-if="group.id === 'basic' && generalRenderer && selectionSlotProps"
+            v-bind="selectionSlotProps"
+          />
+          <component
             :is="optionsRenderer"
-            v-if="group.id === 'options' && optionsRenderer && selectionSlotProps"
+            v-else-if="
+              group.id === 'options' && optionsRenderer && selectionSlotProps
+            "
             v-bind="selectionSlotProps"
           />
           <component

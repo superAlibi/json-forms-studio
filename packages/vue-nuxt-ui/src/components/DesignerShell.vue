@@ -99,6 +99,12 @@ const shellClass = cn(
         :property-tree="shell.propertyTree"
         :has-schema="shell.hasSchema"
         :used-scope-counts="shell.usedScopeCounts"
+        :containers="shell.paletteSlotProps.containers"
+        :dnd="shell.paletteSlotProps.dnd"
+        :container-renderer="shell.containerRenderer ?? undefined"
+        :property-renderer="shell.propertyRenderer ?? undefined"
+        :container-slot-props="shell.containerSlotProps"
+        :property-slot-props="shell.propertySlotProps"
       />
 
       <div class="order-1 lg:order-2 flex flex-1 flex-col min-w-0 min-h-0">
@@ -225,6 +231,7 @@ const shellClass = cn(
         :selection="shell.selection"
         :ui-schema="shell.inspectorSlotProps.uiSchema"
         :json-schema="shell.inspectorSlotProps.jsonSchema"
+        :general-renderer="shell.generalRenderer ?? undefined"
         :options-renderer="shell.optionsRenderer ?? undefined"
         :rule-renderer="shell.ruleRenderer ?? undefined"
         :selection-slot-props="shell.inspectorSlotProps"

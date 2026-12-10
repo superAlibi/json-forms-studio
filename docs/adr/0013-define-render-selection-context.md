@@ -52,3 +52,4 @@ ADR-0008 开放了三栏级 `defineRender` 槽位，右栏已提供 `selectionHi
 ## Changelog
 
 - 2026-12-10：Accepted；落地 core 上下文 + Vue/React 接线 + options/rule 细粒度槽。
+- 2026-12-10：完整父子嵌套（含 `general` / 左栏 `container`·`property`）见 [ADR-0014](./0014-nested-panel-slots.md)。

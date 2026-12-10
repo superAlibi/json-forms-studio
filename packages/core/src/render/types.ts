@@ -19,14 +19,22 @@ import type {
 } from "./slot-context.js"
 
 /**
- * Designer chrome + selection-scoped slots (host customization surface).
- * Pane-level: palette / designArea / inspector.
- * Granular (inside default inspector): options / rule.
+ * Designer chrome slots (host customization surface).
+ *
+ * Top-level panes: `palette` | `designArea` | `inspector`.
+ * Nested under **default** palette: `container` | `property`.
+ * Nested under **default** inspector: `general` | `options` | `rule`.
+ *
+ * Overriding a parent pane deactivates that parent's child slots
+ * (see {@link PANEL_SLOT_CHILDREN} / `dispatchChildRenderer`).
  */
 export type DesignerRenderSlot =
   | "palette"
+  | "container"
+  | "property"
   | "designArea"
   | "inspector"
+  | "general"
   | "options"
   | "rule"
 
@@ -39,9 +47,10 @@ export type SelectedUiSchema = ControlNode | ContainerNode | PanelNode
 /**
  * Context passed to testers / dispatch (JSON Forms–style).
  *
- * Selection-scoped slots (`inspector` / `options` / `rule`) always carry
- * `uiSchema` + resolved `jsonSchema` (explicit `null` when N/A or unresolved)
- * so custom renderers can rank on type/format/enum without forking the shell.
+ * Selection-scoped slots (`inspector` / `general` / `options` / `rule`) always
+ * carry `uiSchema` + resolved `jsonSchema` (explicit `null` when N/A or
+ * unresolved) so custom renderers can rank on type/format/enum without forking
+ * the shell.
  */
 export type DesignerRenderContext = {
   slot: DesignerRenderSlot
@@ -107,9 +116,18 @@ export type DesignAreaSlotProps = {
   onToggleOrientation: () => void
 }
 
+/** Nested containers strip inside the default palette. */
+export type ContainerSlotProps = Pick<PaletteSlotProps, "containers" | "dnd">
+
+/** Nested schema property tree inside the default palette. */
+export type PropertySlotProps = Pick<
+  PaletteSlotProps,
+  "propertyTree" | "hasSchema" | "usedScopeCounts" | "jsonSchema" | "dnd"
+>
+
 /**
  * Shared props for selection-scoped slots: whole-panel `inspector` and
- * granular `options` / `rule` overrides. Testers receive the same
+ * nested `general` / `options` / `rule` overrides. Testers receive the same
  * `uiSchema` + `jsonSchema` pair via {@link DesignerRenderContext}.
  */
 export type SelectionScopedSlotProps = {
@@ -148,16 +166,22 @@ export type SelectionScopedSlotProps = {
 /** Framework-agnostic props for the inspector / property panel slot. */
 export type InspectorSlotProps = SelectionScopedSlotProps
 
-/** Granular Advanced options group override (same selection props shape). */
+/** Nested general / basic settings group (same selection props shape). */
+export type GeneralSlotProps = SelectionScopedSlotProps
+
+/** Nested Advanced options group override (same selection props shape). */
 export type OptionsSlotProps = SelectionScopedSlotProps
 
-/** Granular Side-effect conditions (`rule`) group override. */
+/** Nested Side-effect conditions (`rule`) group override. */
 export type RuleSlotProps = SelectionScopedSlotProps
 
 export type DesignerSlotPropsMap = {
   palette: PaletteSlotProps
+  container: ContainerSlotProps
+  property: PropertySlotProps
   designArea: DesignAreaSlotProps
   inspector: InspectorSlotProps
+  general: GeneralSlotProps
   options: OptionsSlotProps
   rule: RuleSlotProps
 }
