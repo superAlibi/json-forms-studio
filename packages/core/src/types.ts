@@ -37,8 +37,27 @@ export type PanelNode = {
 
 export type Step = {
   id: string
+  /**
+   * Short name for tabs / Categorization `Category.label` (ADR-0002).
+   * Kept in sync with `title` when the step is edited in the designer.
+   */
   label: string
+  /** Primary display title (tabs prefer this over `label` when set). */
+  title?: string
+  /** Optional longer blurb shown under the step heading. */
+  description?: string
+  /** Icon name for tabs (e.g. Nuxt UI / Lucide `i-lucide-user`). */
+  icon?: string
   panel: PanelNode
+}
+
+/** Patch fields when editing a step's chrome metadata. */
+export type StepPatch = {
+  title?: string
+  description?: string | null
+  icon?: string | null
+  /** Optional explicit label; defaults to trimmed title when title is patched. */
+  label?: string
 }
 
 export type DesignerDocument = {

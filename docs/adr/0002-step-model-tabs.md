@@ -13,7 +13,7 @@
 1. **v1 步骤 chrome = Tabs**（Nuxt UI Tabs 或等价组件）。Tags 仅文档备选，**v1 不实现**。
 2. 每个 Tab = 一个 **Step**：
    - 稳定 `id`
-   - 可编辑 `label`
+   - 可编辑 chrome：`title`（主显示名，同步到 `label` 以兼容 Categorization）、可选 `icon`、可选 `description`
    - 独立 `panel`（根 ui-schema 片段）
 3. 新增 / 关闭 Tab 即增删 Step；切换 Tab 只切换活动 `stepId`，不合并 schema。关闭非空 Step 时需确认。
 4. 启动时提供 **1 个默认 Step**。
@@ -34,3 +34,4 @@
 ## Changelog
 
 - 2026-12-10：Accepted；v1 = Tabs only；Categorization 导出可选。
+- 2026-12-10：Step 可编辑 icon / title / description；Tabs 与导出反映这些字段。

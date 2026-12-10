@@ -22,7 +22,10 @@ type DesignerDocument = {
 
 type Step = {
   id: string
-  label: string
+  label: string // Category / 短名；编辑 title 时同步
+  title?: string
+  description?: string
+  icon?: string // e.g. i-lucide-user
   panel: PanelNode // root layout + children（单层约束）
 }
 
@@ -66,3 +69,4 @@ type ControlNode = {
 ## Changelog
 
 - 2026-12-10：Accepted；json-schema 默认内联；非法文档拒绝；Categorization 导出可选。
+- 2026-12-10：Step 增加可选 `title` / `description` / `icon`；Forms bundle 的 per-step 条目带上这些元数据。

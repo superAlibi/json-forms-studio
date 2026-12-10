@@ -67,6 +67,7 @@ v1 交付物是 monorepo **`json-forms-studio`** 中的 **`@jfs/designer-vue`**�
 - **Tags**：文档备选；**v1 不实现**。
 - 启动时 **1 个默认 Step**。
 - 实现组件：Nuxt UI `Tabs`（或等价）。
+- 编辑 Step chrome：`icon`（可选）、`title`（必填显示名，同步 `label`）、`description`（可选）。Tabs、画布标题与 DesignerDocument / Forms bundle 导出反映这些字段。
 
 ### 4.2 Panel
 
@@ -103,7 +104,7 @@ object/array 中间节点不可拖。
 见 [ADR-0005](../adr/0005-designer-document-serialization.md)。摘要：
 
 - `DesignerDocument.version = 1`（实现于 `@jfs/core`）
-- `jsonSchema`（v1 默认内联）+ `steps[]`（`id`, `label`, `panel`）
+- `jsonSchema`（v1 默认内联）+ `steps[]`（`id`, `label`, 可选 `title`/`description`/`icon`, `panel`）
 - `panel` → JSON Forms layout/control 子集
 - 属性通过 `scope`（JSON Pointer）绑定
 - 非法嵌套文档：load 时拒绝；Categorization 导出可选
@@ -172,3 +173,4 @@ object/array 中间节点不可拖。
 - 2026-12-10：命名与全部 v1 默认标为 Accepted；可进入脚手架。
 - 2026-12-10：布局改为左调色板 / 中画布 / 右检查器 + 底部 JSON & JSON Forms 预览（JFD-6）。
 - 2026-12-10：panel 节点可删除；used-scope 随文档重算。
+- 2026-12-10：Step 支持 icon / title / description 编辑与导出。

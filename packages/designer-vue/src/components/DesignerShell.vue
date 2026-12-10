@@ -13,14 +13,15 @@ import {
   parseDocument,
   removeNode,
   removeStep,
-  renameStep,
   schemaHasProperties,
   serializeDocument,
   setActiveStep,
   setJsonSchema,
   setPanelOrientation,
+  stepDisplayTitle,
   updateContainer,
   updateControl,
+  updateStep,
   type ContainerPatch,
   type ControlPatch,
   type DesignerDocument,
@@ -29,11 +30,13 @@ import {
   type JsonSchema,
   type ScopePolicy,
   type SelectionPath,
+  type StepPatch,
 } from "@jfs/core"
 import PanelCanvas from "./PanelCanvas.vue"
 import PropertyPalette from "./PropertyPalette.vue"
 import InspectorPanel from "./InspectorPanel.vue"
 import PreviewPane from "./PreviewPane.vue"
+import StepEditModal from "./StepEditModal.vue"
 
 const toast = useToast()
 
@@ -61,14 +64,16 @@ const selection = ref<SelectionPath | null>(null)
 
 const importOpen = ref(false)
 const exportOpen = ref(false)
+const stepEditOpen = ref(false)
 const importMode = ref<"schema" | "document">("schema")
 const importText = ref("")
 const exportIncludeCategorization = ref(false)
 
 const tabs = computed(() =>
   doc.value.steps.map((step) => ({
-    label: step.label,
+    label: stepDisplayTitle(step),
     value: step.id,
+    ...(step.icon ? { icon: step.icon } : {}),
   })),
 )
 
@@ -150,9 +155,10 @@ function onAddStep() {
 
 function onRemoveActiveStep() {
   if (!activeStepId.value || !activeStep.value) return
+  const name = stepDisplayTitle(activeStep.value)
   if (!isStepEmpty(activeStep.value)) {
     const ok = window.confirm(
-      `Delete step "${activeStep.value.label}" and its panel contents?`,
+      `Delete step "${name}" and its panel contents?`,
     )
     if (!ok) return
     applyResult(removeStep(doc.value, activeStepId.value, { force: true }), {
@@ -165,11 +171,16 @@ function onRemoveActiveStep() {
   })
 }
 
-function onRenameActiveStep() {
+function onEditActiveStep() {
   if (!activeStep.value) return
-  const next = window.prompt("Step label", activeStep.value.label)
-  if (next == null || next.trim() === "") return
-  applyResult(renameStep(doc.value, activeStep.value.id, next.trim()))
+  stepEditOpen.value = true
+}
+
+function onSaveStepMeta(patch: StepPatch) {
+  if (!activeStep.value) return
+  applyResult(updateStep(doc.value, activeStep.value.id, patch), {
+    success: "Step updated",
+  })
 }
 
 function toggleOrientation() {
@@ -427,9 +438,9 @@ function exportFormsBundle() {
             size="sm"
             color="neutral"
             variant="ghost"
-            aria-label="Rename step"
-            data-testid="rename-step"
-            @click="onRenameActiveStep"
+            aria-label="Edit step"
+            data-testid="edit-step"
+            @click="onEditActiveStep"
           />
           <UButton
             type="button"
@@ -456,11 +467,25 @@ function exportFormsBundle() {
 
         <section class="flex flex-1 flex-col gap-3 p-4 min-h-0 overflow-auto">
           <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-sm font-medium">
-                {{ activeStep?.label ?? "Panel" }}
+            <div class="min-w-0">
+              <h2 class="text-sm font-medium flex items-center gap-2 min-w-0">
+                <UIcon
+                  v-if="activeStep?.icon"
+                  :name="activeStep.icon"
+                  class="size-4 shrink-0 text-muted"
+                />
+                <span class="truncate">{{
+                  activeStep ? stepDisplayTitle(activeStep) : "Panel"
+                }}</span>
               </h2>
-              <p class="text-xs text-muted">
+              <p
+                v-if="activeStep?.description"
+                class="text-xs text-muted mt-0.5 line-clamp-2"
+                data-testid="step-description"
+              >
+                {{ activeStep.description }}
+              </p>
+              <p v-else class="text-xs text-muted">
                 Left = palette · Center = structure · Right = inspector
               </p>
             </div>
@@ -500,7 +525,7 @@ function exportFormsBundle() {
         <PreviewPane
           :doc="doc"
           :panel="activeStep?.panel"
-          :step-label="activeStep?.label"
+          :step-label="activeStep ? stepDisplayTitle(activeStep) : undefined"
         />
       </div>
 
@@ -515,6 +540,12 @@ function exportFormsBundle() {
         @remove="onRemoveNode"
       />
     </div>
+
+    <StepEditModal
+      v-model:open="stepEditOpen"
+      :step="activeStep"
+      @save="onSaveStepMeta"
+    />
 
     <UModal v-model:open="importOpen">
       <template #content>

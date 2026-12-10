@@ -1,6 +1,6 @@
 import { describe, it, beforeEach } from "node:test"
 import assert from "node:assert/strict"
-import { createEmptyDocument } from "./document.ts"
+import { createEmptyDocument, stepDisplayTitle } from "./document.ts"
 import {
   addContainer,
   addControl,
@@ -11,6 +11,7 @@ import {
   removeStep,
   setJsonSchema,
   setPanelOrientation,
+  updateStep,
 } from "./commands.ts"
 import { __resetIdCounter } from "./ids.ts"
 import { canDrop } from "./placement.ts"
@@ -46,10 +47,38 @@ describe("commands + placement", () => {
     let doc = createEmptyDocument()
     doc = addStep(doc, "Billing").doc
     assert.equal(doc.steps.length, 2)
+    assert.equal(doc.steps[1]?.title, "Billing")
     doc = setPanelOrientation(doc, "HorizontalLayout").doc
     const active = doc.steps.find((s) => s.id === doc.activeStepId)
     assert.equal(active?.panel.type, "HorizontalLayout")
     assert.equal(doc.steps[0]?.panel.type, "VerticalLayout")
+  })
+
+  it("updates step icon, title, and description", () => {
+    let doc = createEmptyDocument()
+    const id = doc.steps[0]!.id
+    doc = updateStep(doc, id, {
+      title: "Profile",
+      description: "About you",
+      icon: "i-lucide-user",
+    }).doc
+    const step = doc.steps[0]!
+    assert.equal(step.title, "Profile")
+    assert.equal(step.label, "Profile")
+    assert.equal(step.description, "About you")
+    assert.equal(step.icon, "i-lucide-user")
+    assert.equal(stepDisplayTitle(step), "Profile")
+
+    doc = updateStep(doc, id, {
+      title: "Profile",
+      description: null,
+      icon: null,
+    }).doc
+    assert.equal(doc.steps[0]?.description, undefined)
+    assert.equal(doc.steps[0]?.icon, undefined)
+
+    const empty = updateStep(doc, id, { title: "   " })
+    assert.equal(empty.issues[0]?.code, "EMPTY_STEP_TITLE")
   })
 
   it("rejects removing the last step", () => {
