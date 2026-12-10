@@ -33,6 +33,24 @@
 
 不用点号路径（如 `palette.container`）；父子关系由 `PANEL_SLOT_CHILDREN` / `PANEL_SLOT_PARENT` 表达。
 
+```mermaid
+flowchart TB
+  subgraph panes["顶层面板槽"]
+    direction LR
+    P["palette"]
+    D["designArea"]
+    I["inspector"]
+  end
+
+  P --> C["container"]
+  P --> Prop["property"]
+  I --> G["general"]
+  I --> O["options"]
+  I --> R["rule"]
+```
+
+覆盖父槽（`palette` / `inspector`）时，对应子边不参与组合。
+
 ### API（`@jfs/core`）
 
 - `dispatchChildRenderer(entries, childSlot, ctx, { parentIsDefault })` — 仅当父为默认时分发  
@@ -62,3 +80,4 @@
 ## Changelog
 
 - 2026-12-10：Accepted；落地 hierarchy API 与 Vue/React 默认面板接线。
+- 2026-12-10：补充 mermaid UI 插槽层级图。

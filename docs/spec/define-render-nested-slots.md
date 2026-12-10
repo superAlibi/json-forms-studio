@@ -5,6 +5,53 @@
 
 ## 1. 层次
 
+### 1.1 UI 插槽层级（默认父面板）
+
+```mermaid
+flowchart TB
+  subgraph chrome["DesignerShell chrome"]
+    direction LR
+    palette["palette<br/>左栏父面板"]
+    designArea["designArea<br/>中栏（无子槽）"]
+    inspector["inspector<br/>右栏父面板"]
+  end
+
+  subgraph paletteChildren["仅默认 palette 内组合"]
+    direction TB
+    container["container<br/>容器条"]
+    property["property<br/>schema 属性树"]
+  end
+
+  subgraph inspectorChildren["仅默认 inspector 内组合"]
+    direction TB
+    general["general<br/>基础 / basic 设置"]
+    options["options<br/>Advanced options"]
+    rule["rule<br/>Side-effect conditions"]
+  end
+
+  palette --> container
+  palette --> property
+  inspector --> general
+  inspector --> options
+  inspector --> rule
+```
+
+### 1.2 父面板整栏覆盖 → 子槽失效
+
+```mermaid
+flowchart LR
+  host["宿主 defineRender"] -->|"高 rank isSlot(inspector)"| custom["自定义整栏 inspector"]
+  custom -.->|"不组合"| general["general"]
+  custom -.->|"不组合"| options["options"]
+  custom -.->|"不组合"| rule["rule"]
+
+  host2["宿主 defineRender"] -->|"高 rank isSlot(palette)"| customP["自定义整栏 palette"]
+  customP -.->|"不组合"| container["container"]
+  customP -.->|"不组合"| property["property"]
+```
+
+**规则：** 宿主以更高 rank 命中父槽（`palette` / `inspector`）时，该父下所有子槽**不组合**（`dispatchChildRenderer` / `resolvePanelSlotRenderers` 返回 `undefined`）。ASCII 对照：
+
 ```
 palette
 ├── container   (default palette only)
@@ -17,8 +64,6 @@ inspector
 ├── options     (default inspector only)
 └── rule        (default inspector only)
 ```
-
-**规则：** 宿主以更高 rank 命中父槽（`palette` / `inspector`）时，该父下所有子槽**不组合**（`dispatchChildRenderer` / `resolvePanelSlotRenderers` 返回 `undefined`）。
 
 ## 2. 分发
 
@@ -54,3 +99,4 @@ defineRender({
 ## Changelog
 
 - 2026-12-10：Accepted with ADR-0014.
+- 2026-12-10：补充 mermaid UI 插槽层级图与父覆盖失效图。

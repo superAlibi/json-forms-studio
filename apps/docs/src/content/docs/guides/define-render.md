@@ -10,6 +10,22 @@ description: Customize palette, design area, and inspector via @jfs/core.
 
 **Designer component slots** (via `defineRender` + `DesignerShell` `renderers`) — **not** Astro/`<slot>` layout slots:
 
+```mermaid
+flowchart TB
+  subgraph chrome["DesignerShell"]
+    direction LR
+    palette["palette"]
+    designArea["designArea"]
+    inspector["inspector"]
+  end
+
+  palette --> container["container"]
+  palette --> property["property"]
+  inspector --> general["general"]
+  inspector --> options["options"]
+  inspector --> rule["rule"]
+```
+
 ```
 palette
 ├── container   (default palette only)
