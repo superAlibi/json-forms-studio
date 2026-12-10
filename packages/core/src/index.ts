@@ -115,3 +115,31 @@ export {
   parseDocument,
   exportJsonFormsBundle,
 } from "./serialize.js"
+
+export type {
+  DesignerRenderSlot,
+  DesignerRenderContext,
+  RankedTester,
+  DesignerRendererEntry,
+  PaletteSlotProps,
+  DesignAreaSlotProps,
+  InspectorSlotProps,
+  DesignerSlotPropsMap,
+  RenderRegistry,
+  CreateRenderRegistryOptions,
+  ContextPredicate,
+} from "./render/index.js"
+export {
+  NOT_APPLICABLE,
+  rankWith,
+  and,
+  or,
+  not,
+  isSlot,
+  always,
+  dispatchRenderer,
+  mergeRendererEntries,
+  defineRender,
+  defineRendererEntry,
+  createRenderRegistry,
+} from "./render/index.js"

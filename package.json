@@ -8,9 +8,9 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "pnpm --filter @jfs/playground dev",
-    "build": "pnpm --filter @jfs/core build && pnpm --filter @jfs/designer-vue build && pnpm --filter @jfs/playground build",
-    "typecheck": "pnpm -r --filter @jfs/core --filter @jfs/designer-vue --filter @jfs/playground run typecheck",
+    "dev": "pnpm --filter @jfs/docs dev",
+    "build": "pnpm --filter @jfs/core build && pnpm --filter @jfs/designer-vue build && pnpm --filter @jfs/designer-react build && pnpm --filter @jfs/docs build",
+    "typecheck": "pnpm -r --filter @jfs/core --filter @jfs/designer-vue --filter @jfs/designer-react --filter @jfs/docs run typecheck",
     "test": "pnpm --filter @jfs/core test"
   },
   "devDependencies": {
@@ -19,7 +19,8 @@
   "pnpm": {
     "onlyBuiltDependencies": [
       "esbuild",
-      "vue-demi"
+      "vue-demi",
+      "sharp"
     ]
   }
 }

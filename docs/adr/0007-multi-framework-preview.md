@@ -16,23 +16,23 @@
    - 无内置 Preview 抽屉、无 JSON Forms renderer 依赖。  
    - 仅提供可选 `#preview` 插槽，由宿主决定是否渲染预览。
 
-2. **预览只存在于 `apps/playground`**  
-   - playground-local 模块（`apps/playground/src/preview/`）挂载 Vue / React / Solid 预览，并切换 UI 库。  
-   - **不**创建 `@jfs/preview-*` 发布包，除非后续明确需要把某段逻辑抽成 playground 本地共享模块。
+2. **预览只存在于文档/演示应用**  
+   - 现为 **`apps/docs`（Astro Starlight）** 下的本地模块（`src/components/preview/`），挂载 Vue / React / Solid 并切换 UI 库。  
+   - **不**创建 `@jfs/preview-*` 发布包。
 
-3. **首批目标矩阵（playground）**  
+3. **首批目标矩阵（demos）**  
    - Vue：vanilla + vuetify  
    - React：vanilla + material  
    - Solid：vanilla（基于 `@jsonforms/core` 的轻量挂载）
 
 4. **可运行入口**  
-   - `apps/playground` 挂载 `DesignerShell`，并通过 `#preview` 插槽接入上述预览。
+   - Starlight demos 页面挂载设计器与预览岛；`DesignerShell` 仍可提供可选 `#preview` 插槽供宿主嵌入。
 
 ## Consequences
 
-- 包图保持：`@jfs/core` + `@jfs/designer-vue` + `apps/playground`。  
-- playground 会引入 JSON Forms / React / Solid / Vuetify / MUI 等依赖；设计器包保持精简。  
-- 产品文档需区分「设计器能力」与「playground 演示能力」。
+- 包图：`@jfs/core` + `@jfs/designer-vue` + `@jfs/designer-react` + `apps/docs`。  
+- docs 会引入 JSON Forms / React / Solid / Vuetify / MUI 等依赖；设计器包保持精简。  
+- 产品文档需区分「设计器能力」与「demos 演示能力」。
 
 ## Alternatives considered
 
@@ -46,4 +46,5 @@
 
 - 2026-12-10：曾 Accepted（chrome/preview 分离、`@jfs/preview-*`）。  
 - 2026-12-10：曾 Superseded / Rejected（否决产品内预览）。  
-- 2026-12-10：**Accepted（修订）** — 产品/设计器包仍无预览；预览仅在 `apps/playground` 本地实现，不重建 `@jfs/preview-*`。
+- 2026-12-10：**Accepted（修订）** — 产品/设计器包仍无预览；预览仅在 demos 本地实现，不重建 `@jfs/preview-*`。  
+- 2026-12-10：demos 宿主改为 `apps/docs`（Starlight）。
