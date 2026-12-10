@@ -48,12 +48,17 @@ async function copyJson() {
 
 <template>
   <section
-    class="border-t border-default bg-elevated/30 flex flex-col min-h-48 max-h-72"
+    class="flex flex-col min-h-0 h-full bg-transparent"
     data-testid="preview-pane"
   >
-    <div class="flex items-center justify-between gap-2 px-3 py-2 border-b border-default">
+    <div class="flex items-center justify-between gap-2 pb-3 shrink-0">
       <div class="flex items-center gap-3 min-w-0">
-        <UTabs v-model="previewTab" :items="previewTabs" :content="false" size="xs" />
+        <UTabs
+          v-model="previewTab"
+          :items="previewTabs"
+          :content="false"
+          size="xs"
+        />
         <span class="text-xs text-muted truncate">
           {{ stepLabel ? `Step: ${stepLabel}` : "Active step" }}
         </span>
@@ -70,7 +75,7 @@ async function copyJson() {
       </UButton>
     </div>
 
-    <div class="flex-1 min-h-0 overflow-auto p-3">
+    <div class="flex-1 min-h-0 overflow-auto rounded-md border border-default bg-default p-3">
       <pre
         v-if="previewTab === 'json'"
         class="text-xs font-mono whitespace-pre-wrap break-all text-default"
@@ -84,10 +89,7 @@ async function copyJson() {
         >
           Load a json-schema (Sample schema) to preview the form.
         </p>
-        <div
-          v-else
-          class="rounded-md border border-default bg-default p-3 jsonforms-preview"
-        >
+        <div v-else class="jsonforms-preview">
           <JsonForms
             :data="formData"
             :schema="doc.jsonSchema"
