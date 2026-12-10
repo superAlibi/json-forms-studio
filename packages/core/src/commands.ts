@@ -20,6 +20,7 @@ import type {
   DragPayload,
   DropTarget,
   JsonSchema,
+  StepPatch,
 } from "./types.js"
 
 export type CommandResult = {
@@ -62,9 +63,11 @@ export function addStep(
   label?: string,
 ): CommandResult {
   const next = cloneDoc(doc)
+  const name = label ?? `Step ${next.steps.length + 1}`
   const step = {
     id: createId("step"),
-    label: label ?? `Step ${next.steps.length + 1}`,
+    label: name,
+    title: name,
     panel: {
       type: "VerticalLayout" as const,
       elements: [],
@@ -75,10 +78,19 @@ export function addStep(
   return { doc: next, issues: [] }
 }
 
+/** @deprecated Prefer `updateStep` — kept for callers that only change the name. */
 export function renameStep(
   doc: DesignerDocument,
   stepId: string,
   label: string,
+): CommandResult {
+  return updateStep(doc, stepId, { title: label, label })
+}
+
+export function updateStep(
+  doc: DesignerDocument,
+  stepId: string,
+  patch: StepPatch,
 ): CommandResult {
   const next = cloneDoc(doc)
   const step = next.steps.find((s) => s.id === stepId)
@@ -93,7 +105,55 @@ export function renameStep(
       ],
     }
   }
-  step.label = label
+
+  if (patch.title !== undefined) {
+    const title = patch.title.trim()
+    if (!title) {
+      return {
+        doc,
+        issues: [
+          {
+            code: "EMPTY_STEP_TITLE",
+            message: "Step title cannot be empty.",
+          },
+        ],
+      }
+    }
+    step.title = title
+    step.label = patch.label?.trim() || title
+  } else if (patch.label !== undefined) {
+    const label = patch.label.trim()
+    if (!label) {
+      return {
+        doc,
+        issues: [
+          {
+            code: "EMPTY_STEP_TITLE",
+            message: "Step label cannot be empty.",
+          },
+        ],
+      }
+    }
+    step.label = label
+    if (!step.title?.trim()) step.title = label
+  }
+
+  if ("description" in patch) {
+    if (patch.description == null || patch.description.trim() === "") {
+      delete step.description
+    } else {
+      step.description = patch.description.trim()
+    }
+  }
+
+  if ("icon" in patch) {
+    if (patch.icon == null || patch.icon.trim() === "") {
+      delete step.icon
+    } else {
+      step.icon = patch.icon.trim()
+    }
+  }
+
   return { doc: next, issues: [] }
 }
 

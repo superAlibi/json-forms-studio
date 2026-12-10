@@ -1,7 +1,7 @@
 import { describe, it } from "node:test"
 import assert from "node:assert/strict"
 import { createEmptyDocument } from "./document.ts"
-import { addControl } from "./commands.ts"
+import { addControl, updateStep } from "./commands.ts"
 import {
   exportJsonFormsBundle,
   parseDocument,
@@ -61,5 +61,25 @@ describe("serialize / parse / export", () => {
     assert.equal(bundle.categorization?.type, "Categorization")
     assert.equal(bundle.categorization?.elements[0]?.type, "Category")
     assert.equal(bundle.schema, doc.jsonSchema)
+  })
+
+  it("round-trips and exports step icon/title/description", () => {
+    let doc = createEmptyDocument()
+    doc = updateStep(doc, doc.steps[0]!.id, {
+      title: "Contact",
+      description: "How to reach you",
+      icon: "i-lucide-mail",
+    }).doc
+    const parsed = parseDocument(serializeDocument(doc))
+    assert.ok(parsed.doc)
+    assert.equal(parsed.doc.steps[0]?.title, "Contact")
+    assert.equal(parsed.doc.steps[0]?.description, "How to reach you")
+    assert.equal(parsed.doc.steps[0]?.icon, "i-lucide-mail")
+
+    const bundle = exportJsonFormsBundle(doc, { asCategorization: true })
+    assert.equal(bundle.uischemas[0]?.title, "Contact")
+    assert.equal(bundle.uischemas[0]?.description, "How to reach you")
+    assert.equal(bundle.uischemas[0]?.icon, "i-lucide-mail")
+    assert.equal(bundle.categorization?.elements[0]?.label, "Contact")
   })
 })

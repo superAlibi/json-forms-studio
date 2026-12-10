@@ -85,21 +85,36 @@ function isDesignerDocumentShape(value: unknown): value is DesignerDocument {
 function isStepShape(value: unknown): value is Step {
   if (!value || typeof value !== "object") return false
   const step = value as Partial<Step>
-  return (
-    typeof step.id === "string" &&
-    typeof step.label === "string" &&
-    !!step.panel &&
-    typeof step.panel === "object" &&
-    (step.panel.type === "VerticalLayout" ||
-      step.panel.type === "HorizontalLayout") &&
-    Array.isArray(step.panel.elements)
-  )
+  if (
+    typeof step.id !== "string" ||
+    typeof step.label !== "string" ||
+    !step.panel ||
+    typeof step.panel !== "object" ||
+    (step.panel.type !== "VerticalLayout" &&
+      step.panel.type !== "HorizontalLayout") ||
+    !Array.isArray(step.panel.elements)
+  ) {
+    return false
+  }
+  if (step.title !== undefined && typeof step.title !== "string") return false
+  if (step.description !== undefined && typeof step.description !== "string") {
+    return false
+  }
+  if (step.icon !== undefined && typeof step.icon !== "string") return false
+  return true
 }
 
 export type JsonFormsBundle = {
   schema: DesignerDocument["jsonSchema"]
-  /** Per-step ui-schema (panel root). */
-  uischemas: Array<{ stepId: string; label: string; uischema: PanelNode }>
+  /** Per-step ui-schema (panel root) plus step chrome metadata. */
+  uischemas: Array<{
+    stepId: string
+    label: string
+    title?: string
+    description?: string
+    icon?: string
+    uischema: PanelNode
+  }>
   /**
    * Optional multi-step Categorization mapping (ADR-0002 / 0005).
    * Present when `asCategorization` is true or when multiple steps exist and option is defaulted on.
@@ -122,11 +137,17 @@ export function exportJsonFormsBundle(
   doc: DesignerDocument,
   options?: { asCategorization?: boolean },
 ): JsonFormsBundle {
-  const uischemas = doc.steps.map((step) => ({
-    stepId: step.id,
-    label: step.label,
-    uischema: step.panel,
-  }))
+  const uischemas = doc.steps.map((step) => {
+    const entry: JsonFormsBundle["uischemas"][number] = {
+      stepId: step.id,
+      label: step.label,
+      uischema: step.panel,
+    }
+    if (step.title) entry.title = step.title
+    if (step.description) entry.description = step.description
+    if (step.icon) entry.icon = step.icon
+    return entry
+  })
 
   const bundle: JsonFormsBundle = {
     schema: doc.jsonSchema,
@@ -138,7 +159,7 @@ export function exportJsonFormsBundle(
       type: "Categorization",
       elements: doc.steps.map((step) => ({
         type: "Category" as const,
-        label: step.label,
+        label: step.title?.trim() || step.label,
         elements: [step.panel],
       })),
     }

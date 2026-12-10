@@ -6,6 +6,7 @@ export type {
   ContainerNode,
   PanelNode,
   Step,
+  StepPatch,
   DesignerDocument,
   DesignerIssue,
   DragPayload,
@@ -22,6 +23,7 @@ export {
   createEmptyDocument,
   getActiveStep,
   isStepEmpty,
+  stepDisplayTitle,
 } from "./document.js"
 
 export {
@@ -72,6 +74,7 @@ export {
   setActiveStep,
   addStep,
   renameStep,
+  updateStep,
   removeStep,
   setJsonSchema,
   addControl,

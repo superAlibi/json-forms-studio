@@ -14,8 +14,16 @@ export function createStep(label = "Step 1"): Step {
   return {
     id: createId("step"),
     label,
+    title: label,
     panel: createEmptyPanel(),
   }
+}
+
+/** Display title for tabs / headings (title → label fallback). */
+export function stepDisplayTitle(step: Step): string {
+  const title = step.title?.trim()
+  if (title) return title
+  return step.label
 }
 
 /** Boot a v1 DesignerDocument with one default step (Spec §4.4). */
