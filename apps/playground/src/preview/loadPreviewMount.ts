@@ -5,8 +5,7 @@ import type {
 
 /**
  * Dynamically load a preview mount adapter.
- * Kept as string-literal imports so Vite can code-split and
- * React/Solid/Vuetify stay out of the designer main compile graph.
+ * Owned by apps/playground — not by @jfs/designer-vue.
  */
 export async function loadPreviewMount(
   id: PreviewTargetId,

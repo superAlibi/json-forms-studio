@@ -1,60 +1,72 @@
 # ADR-0007：多框架表单预览边界
 
-- Status: **Accepted**（用户确认 designer chrome 与 preview 分离，2026-12-10）
+- Status: **Accepted**（用户确认 designer chrome 与 preview 分离，2026-12-10；同日补充 **apps 组合层**）
 - Date: 2026-12-10
 - Deciders: jamie jojo / Project json-forms-designer
 
 ## Context
 
-v1 设计器宿主为 Vue 3 + Nuxt UI（ADR-0006），早期 JSON Forms 预览直接挂在 `@jfs/designer-vue` 内，仅使用 `@jsonforms/vue-vanilla`。产品目标要求：**设计器 chrome** 与 **表单实时预览** 解耦——预览需支持 Vue / React / Solid，且每个框架可切换不同的官方（或官方推荐）JSON Forms UI renderer 库。若继续把 React/Solid 依赖静态拉进设计器包，会污染 Nuxt UI 宿主依赖图，并违背 ADR-0001「不把跨框架 UI 泄漏进 core / 单一宿主」的精神。
+v1 设计器宿主为 Vue 3 + Nuxt UI（ADR-0006），早期 JSON Forms 预览直接挂在 `@jfs/designer-vue` 内。产品目标要求：**设计器 chrome** 与 **表单实时预览** 解耦——预览需支持 Vue / React / Solid，且每个框架可切换不同的 JSON Forms UI renderer 库。
 
-官方 JSON Forms 当前提供：React（vanilla / material）、Vue（vanilla / vuetify）、Angular。**没有**官方 Solid binding / renderer set；Solid 预览需在工作室侧基于 `@jsonforms/core` 做薄绑定 + vanilla HTML renderer。
+仅把 preview 拆成 `@jfs/preview-*` 仍不够：若框架/UI 选择与动态加载留在 `@jfs/designer-vue`，设计器包仍会依赖 React/Solid 运行时，**包边界被污染**。用户明确要求：**开 `apps/`（playground）或 Astro 类预览组合层**，不要把多框架预览耦合进库包内部。
+
+官方 JSON Forms 提供 React / Vue / Angular renderer；**没有**官方 Solid binding。Solid 预览由工作室基于 `@jsonforms/core` 做薄绑定。
 
 ## Decision
 
-1. **Designer chrome 与 Preview runtime 分离**  
-   - Chrome（Tabs、调色板、canvas、Inspector、Preview **抽屉壳**、框架/UI 选择器）留在 `@jfs/designer-vue`，继续 Nuxt UI。  
-   - 表单控件渲染 **不** 使用 Nuxt UI；一律走 JSON Forms renderer set。
+1. **三层边界**
 
-2. **Preview 包边界（npm scope `@jfs`）**
+   | 层 | 位置 | 职责 |
+   | --- | --- | --- |
+   | Core | `@jfs/core` | 文档模型与序列化（框架无关） |
+   | Designer chrome | `@jfs/designer-vue` | Tabs、调色板、canvas、Inspector、Preview **抽屉壳**；Form preview 通过 **slot** 外置 |
+   | Preview libraries | `@jfs/preview-registry` + `@jfs/preview-{vue,react,solid}` | mount 契约与各框架 renderer |
+   | Composition app | **`apps/playground`**（`@jfs/playground`） | 组合 chrome + 框架/UI 选择器 + 动态加载 preview mounts |
+
+2. **禁止把多框架预览耦合进库包**  
+   - `@jfs/designer-vue` **不得**依赖 `@jfs/preview-react` / `@jfs/preview-solid` / `@jfs/preview-vue`（及 React/Solid/Vuetify/MUI）。  
+   - 框架 × UI 库选择器与 `loadPreviewMount` 只存在于 **`apps/playground`**。  
+   - 设计器仅提供 `#form-preview` slot（传入 `doc` / `panel`）。
+
+3. **Preview 包职责**
 
    | 包 | 职责 |
    | --- | --- |
-   | `@jfs/preview-registry` | 框架无关的 `PreviewTarget { framework, uiLibrary }` 目录与查询助手；**零** Vue/React/Solid/`@jsonforms/*` 依赖 |
-   | `@jfs/preview-vue` | Vue 预览 mount：`vanilla`（`@jsonforms/vue-vanilla`）、`vuetify`（`@jsonforms/vue-vuetify`） |
-   | `@jfs/preview-react` | React 预览 mount：`vanilla`（`@jsonforms/vanilla-renderers`）、`material`（`@jsonforms/material-renderers`） |
-   | `@jfs/preview-solid` | Solid 预览 mount：`vanilla`（工作室：`@jsonforms/core` + 工作室自研 Solid binding / HTML renderers） |
+   | `@jfs/preview-registry` | `PreviewTarget { framework, uiLibrary }`；零框架依赖 |
+   | `@jfs/preview-vue` | `vanilla` / `vuetify` mounts |
+   | `@jfs/preview-react` | `vanilla` / `material` mounts |
+   | `@jfs/preview-solid` | studio `vanilla`（`@jsonforms/core` + 薄 Solid binding） |
 
-3. **统一 mount 契约**  
-   各 preview 包导出命令式 `mount*(el, props) → { update, destroy }`，由设计器 Preview 抽屉按当前 `PreviewTarget` **动态 `import()`** 加载。禁止在 `@jfs/designer-vue` 源码中静态 import React / Solid / Vuetify / MUI，避免进入主编译图。
+4. **统一 mount 契约**  
+   `mount*(el, props) → { update, destroy }`；由 playground **动态 `import()`**。
 
-4. **首批 UI 库**  
-   - Vue: `vanilla`, `vuetify`  
-   - React: `vanilla`, `material`  
-   - Solid: `vanilla`（工作室薄实现；待官方/社区包出现后再替换）
+5. **首批 UI 库**  
+   Vue: `vanilla`, `vuetify` · React: `vanilla`, `material` · Solid: `vanilla`
 
-5. **与 `@jfs/core` 的关系**  
-   Preview 包可消费序列化后的 schema / uischema / data；**不得**把 React/Solid/Vue 类型泄漏进 `@jfs/core`。Registry 元数据也不进入 core，以免 core 承担 UI 目录职责。
+6. **`apps/playground` 形态**  
+   默认 **Vite + Vue SPA**（与 ADR-0006 栈一致）。Astro 多岛可作为后续可选组合壳，不阻塞本决策。  
+   仓库根 `pnpm dev` → playground。
 
-6. **版本策略**  
-   首批与现有设计器对齐 `@jsonforms/*@3.6.0`（及对应 UI 库 peer：Vuetify 3、MUI 5/6）。后续可整体升级，不在本 ADR 锁定次要版本以外的细节。
+7. **与 `@jfs/core`**  
+   Preview / playground 可消费 schema/uischema/data；不得把框架类型泄漏进 core。
 
 ## Consequences
 
-- **正向**：设计师可在同一文档上对比多框架/多 UI 库渲染；宿主包依赖图保持 Nuxt UI-only；包边界可按框架独立演进与 tree-shake。  
-- **代价**：Solid 无官方 renderer，工作室需维护薄绑定直至有可替换上游；动态 import 与多 runtime（React root / Solid render / 嵌套 Vue app）增加 Preview 抽屉复杂度。  
-- **已知限制**：Vue Vuetify 预览会临时注入全局 Vuetify CSS（mount 时注入、destroy 时移除）；切换到该目标期间设计器 chrome 可能受全局样式影响，离开后恢复。后续可用 iframe / Shadow DOM 进一步隔离。  
-- **明确不做**：不做 `@jfs/designer-react` / Solid 设计器宿主；不把 Nuxt UI 当 JSON Forms renderer；不把 React/Solid 静态依赖写进 `@jfs/core` 或 designer 主入口。
+- **正向**：库包可独立发布/复用；多框架演示集中在 app；designer 依赖图保持 Nuxt UI-only。  
+- **代价**：本地需先 `build:previews` 再开 playground；Solid 仍为工作室薄实现。  
+- **已知限制**：Vuetify 目标会临时注入全局 CSS（mount/destroy 成对）；后续可用 iframe / Shadow DOM。  
+- **明确不做**：不做多框架**设计器**宿主；不把 Nuxt UI 当 JSON Forms renderer；不在 `@jfs/designer-vue` 内动态加载 React/Solid。
 
 ## Alternatives considered
 
 | 方案 | 为何不选 |
 | --- | --- |
-| 继续把预览写死在 `designer-vue` | 无法干净切换 React/Solid；依赖污染 |
-| 单一 `@jfs/preview` 大包 | 任一框架变更牵动整包；难做按需加载 |
-| iframe 隔离各框架 demo | 状态同步与主题成本高；首版过重 |
-| 跳过 Solid 直至官方支持 | 与已确认偏好冲突；薄 `@jsonforms/core` 绑定可接受 |
+| 预览逻辑留在 `designer-vue`（仅拆 preview 包） | 仍耦合；用户否决 |
+| 强制 Astro 首版 | Vite SPA 已够；Astro 可后补 |
+| iframe 隔离各框架 | 状态同步成本高；首版过重 |
+| 跳过 Solid | 与偏好冲突 |
 
 ## Changelog
 
-- 2026-12-10：Accepted；锁定 chrome/preview 分离、`@jfs/preview-*` + registry、首批 UI 库与 Solid 工作室薄实现策略。
+- 2026-12-10：Accepted；chrome/preview 分离、`@jfs/preview-*`、首批 UI 库。
+- 2026-12-10：补充 **`apps/playground` 组合层**；designer 仅 slot，禁止库包耦合多框架预览。

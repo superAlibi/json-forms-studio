@@ -17,8 +17,8 @@
    - 目录 `packages/preview-registry` → **`@jfs/preview-registry`**：框架无关的预览目标目录（framework × uiLibrary）。
    - 目录 `packages/preview-vue` / `preview-react` / `preview-solid` → **`@jfs/preview-vue`** / **`@jfs/preview-react`** / **`@jfs/preview-solid`**：各框架 JSON Forms 预览 mount（见 ADR-0007）。
    - 预留（不做设计器宿主）：`packages/designer-react` → 未来 `@jfs/designer-react` 等，仅复用 `@jfs/core` API，不共享 DOM/组件。
-3. v1 **不**单独建 `apps/playground`；设计器包自身可带 demo/dev entry。
-4. JSON Forms **多框架**运行时预览：由 `@jfs/preview-*` 承载；`@jfs/designer-vue` 仅动态加载。**禁止**把 React/Solid/`@jsonforms/react*` 静态拉进 `@jfs/core` 或 designer 主入口（ADR-0007）。
+3. **组合应用**在 `apps/`：`apps/playground` → `@jfs/playground` 组合 designer chrome + 多框架预览（ADR-0007）。设计器包可保留 chrome-only 本地 smoke entry，但 **不是** 多框架预览宿主。
+4. JSON Forms **多框架**运行时预览：库在 `@jfs/preview-*`；**加载与切换**只在 `apps/playground`。**禁止**把 React/Solid/`@jsonforms/react*` 拉进 `@jfs/core` 或 `@jfs/designer-vue`（ADR-0007）。
 5. 公共配置（eslint/tsconfig/vitest）放在仓库根或 `tooling/`，各包通过 references / extends 复用。
 
 ## Consequences
@@ -41,3 +41,4 @@
 - 2026-12-10：Accepted；锁定 `json-forms-studio`、`@jfs/core`、`@jfs/designer-vue`、pnpm+TS、`packages/` 布局。
 - 2026-12-10：脚手架按本 ADR 落地；仓库 `docs/adr/` 同步本文件。
 - 2026-12-10：补充 `@jfs/preview-*` / registry；预览跨框架与设计器宿主解耦（见 ADR-0007）。
+- 2026-12-10：启用 `apps/playground` 组合层；撤回「v1 不建 playground」——多框架预览不得耦合进库包。

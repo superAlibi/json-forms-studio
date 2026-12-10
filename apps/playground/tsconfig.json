@@ -1,0 +1,26 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client", "node"],
+    "baseUrl": ".",
+    "paths": {
+      "@jfs/core": ["../../packages/core/src/index.ts"],
+      "@jfs/designer-vue": ["../../packages/designer-vue/src/index.ts"],
+      "@jfs/preview-registry": ["../../packages/preview-registry/src/index.ts"],
+      "@jfs/preview-vue/vanilla": ["../../packages/preview-vue/dist/vanilla.d.ts"],
+      "@jfs/preview-vue/vuetify": ["../../packages/preview-vue/dist/vuetify.d.ts"],
+      "@jfs/preview-react": ["../../packages/preview-react/dist/index.d.ts"],
+      "@jfs/preview-solid": ["../../packages/preview-solid/dist/index.d.ts"]
+    },
+    "noEmit": true
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "src/**/*.vue",
+    "auto-imports.d.ts",
+    "components.d.ts"
+  ]
+}

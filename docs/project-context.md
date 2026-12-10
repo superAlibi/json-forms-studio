@@ -22,10 +22,11 @@
 | 项 | 约定 |
 | --- | --- |
 | 仓库 | **`json-forms-studio`**（Origin draft 可 publish 为此名；**不是** `json-schema-editor`） |
-| npm scope | **`@jfs`** → `@jfs/core`、`@jfs/designer-vue`、`@jfs/preview-registry`、`@jfs/preview-{vue,react,solid}` |
+| npm scope | **`@jfs`** → `@jfs/core`、`@jfs/designer-vue`、`@jfs/preview-*`、`@jfs/playground` |
 | 包管理 / 语言 | **pnpm** workspaces + **TypeScript**（ADR-0001，**Accepted**） |
-| v1 宿主 | **Vue 3** + **Nuxt UI**；默认 **Vite + Vue SPA**（ADR-0006，**Accepted**） |
-| 表单预览 | 多框架 runtime（Vue / React / Solid）+ 每框架可切换 UI renderer（ADR-0007，**Accepted**） |
+| v1 宿主 | **Vue 3** + **Nuxt UI**；设计器 chrome 在 `@jfs/designer-vue`（ADR-0006） |
+| 可运行应用 | **`apps/playground`** 组合 chrome + 多框架预览（ADR-0007） |
+| 表单预览 | 库：`@jfs/preview-*`；切换/加载只在 playground，不进 designer 包 |
 | 后续框架 | 多框架**设计器**宿主仍后续；预览已跨框架 |
 | 文档位置 | Project Library `docs/` 与仓库 `docs/` 同步镜像（ADR/Spec/`project-context`） |
 
@@ -56,6 +57,7 @@
 - 2026-12-10：脚手架前将 Tabs、单层嵌套、pnpm+TS、Vite SPA、序列化等 v1 默认全部标为 **Accepted**。
 - 2026-12-10：脚手架启动；命名 `json-forms-studio` / `@jfs/*` 已写入仓库 `docs/` 镜像。
 - 2026-12-10：Accepted ADR-0007；预览支持 Vue/React/Solid 及首批 UI 库切换。
+- 2026-12-10：多框架预览组合层定为 `apps/playground`；designer 包仅 slot，不耦合 React/Solid。
 
 ## 非目标（v1）
 

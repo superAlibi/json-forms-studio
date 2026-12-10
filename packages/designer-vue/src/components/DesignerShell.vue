@@ -584,7 +584,7 @@ function exportFormsBundle() {
       :handle="true"
       :close="true"
       title="Preview"
-      description="UI Schema JSON and live form for the active step. Switch framework and UI library for the form runtime."
+      description="UI Schema JSON and live form for the active step. Form runtime is supplied by the playground app."
       data-testid="preview-drawer"
       :ui="{
         content: 'max-h-[85vh] h-[min(70vh,40rem)]',
@@ -596,7 +596,11 @@ function exportFormsBundle() {
           :doc="doc"
           :panel="activeStep?.panel"
           :step-label="activeStep ? stepDisplayTitle(activeStep) : undefined"
-        />
+        >
+          <template #form-preview="slotProps">
+            <slot name="form-preview" v-bind="slotProps" />
+          </template>
+        </PreviewPane>
       </template>
     </UDrawer>
 

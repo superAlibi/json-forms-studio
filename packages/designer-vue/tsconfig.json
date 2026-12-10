@@ -7,13 +7,7 @@
     "types": ["vite/client", "node"],
     "baseUrl": ".",
     "paths": {
-      "@jfs/core": ["../core/src/index.ts"],
-      "@jfs/preview-registry": ["../preview-registry/src/index.ts"],
-      "@jfs/preview-vue": ["../preview-vue/dist/index.d.ts"],
-      "@jfs/preview-vue/vanilla": ["../preview-vue/dist/vanilla.d.ts"],
-      "@jfs/preview-vue/vuetify": ["../preview-vue/dist/vuetify.d.ts"],
-      "@jfs/preview-react": ["../preview-react/dist/index.d.ts"],
-      "@jfs/preview-solid": ["../preview-solid/dist/index.d.ts"]
+      "@jfs/core": ["../core/src/index.ts"]
     },
     "noEmit": true
   },
@@ -24,8 +18,5 @@
     "auto-imports.d.ts",
     "components.d.ts"
   ],
-  "references": [
-    { "path": "../core" },
-    { "path": "../preview-registry" }
-  ]
+  "references": [{ "path": "../core" }]
 }
