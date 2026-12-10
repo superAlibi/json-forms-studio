@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue"
 import {
+  controlIsHidden,
   resolveSelection,
   selectionLabel,
   type ContainerPatch,
@@ -65,12 +66,13 @@ const controlReadonly = computed({
 const controlHide = computed({
   get: () =>
     target.value?.kind === "control"
-      ? Boolean(target.value.node.options?.hide)
+      ? controlIsHidden(target.value.node)
       : false,
   set: (value: boolean) => {
     if (target.value?.kind !== "control") return
+    // Only JSON Forms `rule` — never write options.hide / options.hidden.
     emit("updateControl", target.value.path, {
-      options: { hide: value || undefined },
+      hide: value === true,
     })
   },
 })
@@ -186,7 +188,15 @@ const panelTypeItems = [
         <UTextarea v-model="controlDescription" :rows="2" autoresize />
       </UFormField>
       <UCheckbox v-model="controlReadonly" label="options.readonly" />
-      <UCheckbox v-model="controlHide" label="options.hide" />
+      <UCheckbox
+        v-model="controlHide"
+        label="Hide in form"
+        data-testid="control-hide"
+      />
+      <p class="text-xs text-muted">
+        Writes JSON Forms <code>rule.effect = HIDE</code> (not
+        <code>options.hide</code>).
+      </p>
       <p class="text-xs text-muted font-mono break-all">{{ target.path }}</p>
       <UButton
         block

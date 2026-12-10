@@ -2,8 +2,10 @@
 import { ref } from "vue"
 import {
   canDrop,
+  controlIsHidden,
   isContainerNode,
   isControlNode,
+  type ControlNode,
   type DragPayload,
   type DropTarget,
   type PanelNode,
@@ -123,6 +125,10 @@ function scopeLabel(scope: string) {
   const parts = scope.split("/")
   return parts[parts.length - 1] || scope
 }
+
+function controlCaption(el: ControlNode) {
+  return typeof el.label === "string" ? el.label : scopeLabel(el.scope)
+}
 </script>
 
 <template>
@@ -173,10 +179,17 @@ function scopeLabel(scope: string) {
           >
             <UIcon name="i-lucide-component" class="size-4 text-muted" />
             <div class="min-w-0 flex-1">
-              <p class="font-medium truncate">
-                {{
-                  typeof el.label === "string" ? el.label : scopeLabel(el.scope)
-                }}
+              <p class="font-medium truncate flex items-center gap-1.5">
+                <span class="truncate">{{ controlCaption(el) }}</span>
+                <UBadge
+                  v-if="controlIsHidden(el)"
+                  color="neutral"
+                  variant="subtle"
+                  size="sm"
+                  class="shrink-0"
+                >
+                  Hidden
+                </UBadge>
               </p>
               <p class="text-[11px] text-muted truncate">{{ el.scope }}</p>
             </div>
@@ -272,12 +285,17 @@ function scopeLabel(scope: string) {
                 "
               >
                 <div class="min-w-0 flex-1">
-                  <p class="font-medium truncate">
-                    {{
-                      typeof child.label === "string"
-                        ? child.label
-                        : scopeLabel(child.scope)
-                    }}
+                  <p class="font-medium truncate flex items-center gap-1.5">
+                    <span class="truncate">{{ controlCaption(child) }}</span>
+                    <UBadge
+                      v-if="controlIsHidden(child)"
+                      color="neutral"
+                      variant="subtle"
+                      size="sm"
+                      class="shrink-0"
+                    >
+                      Hidden
+                    </UBadge>
                   </p>
                   <p class="text-[11px] text-muted truncate">
                     {{ child.scope }}

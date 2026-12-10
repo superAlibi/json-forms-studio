@@ -22,6 +22,11 @@ import type {
   JsonSchema,
   StepPatch,
 } from "./types.js"
+import {
+  applyControlHide,
+  hasLegacyHideOptions,
+  stripLegacyHideOptions,
+} from "./visibility.js"
 
 export type CommandResult = {
   doc: DesignerDocument
@@ -519,17 +524,44 @@ export function updateControl(
       node.description = patch.description
     }
   }
+  let legacyHide: unknown
+  if (hasLegacyHideOptions(node.options as Record<string, unknown> | undefined)) {
+    legacyHide =
+      (node.options as Record<string, unknown>).hide ??
+      (node.options as Record<string, unknown>).hidden
+  }
+
   if ("options" in patch) {
     if (patch.options === null) {
       delete node.options
     } else if (patch.options !== undefined) {
-      node.options = { ...(node.options ?? {}), ...patch.options }
-      // Drop undefined keys
-      for (const [k, v] of Object.entries(node.options)) {
-        if (v === undefined) delete node.options[k]
+      const merged = {
+        ...(node.options ?? {}),
+        ...patch.options,
+      } as Record<string, unknown>
+      for (const [k, v] of Object.entries(merged)) {
+        if (v === undefined) delete merged[k]
       }
-      if (Object.keys(node.options).length === 0) delete node.options
+      if ("hide" in merged || "hidden" in merged) {
+        legacyHide = merged.hide ?? merged.hidden ?? legacyHide
+      }
+      const cleaned = stripLegacyHideOptions(merged)
+      if (cleaned) node.options = cleaned
+      else delete node.options
     }
+  } else if (node.options) {
+    const cleaned = stripLegacyHideOptions(
+      node.options as Record<string, unknown>,
+    )
+    if (cleaned) node.options = cleaned
+    else delete node.options
+  }
+
+  if ("hide" in patch && patch.hide !== undefined) {
+    applyControlHide(node, patch.hide === true)
+  } else if (legacyHide !== undefined) {
+    // Migrate leftover options.hide / options.hidden into rule-only hide.
+    applyControlHide(node, Boolean(legacyHide))
   }
 
   return { doc: next, issues: [] }

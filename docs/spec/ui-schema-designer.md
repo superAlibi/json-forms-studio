@@ -141,7 +141,7 @@ object/array 中间节点不可拖。
 - React / Angular 设计器包的实现与发布。
 - 完整 json-schema 可视化编辑（增删改字段类型等）。
 - 任意深度 layout 嵌套编辑。
-- 规则引擎（JSON Forms `rule`）可视化编辑。
+- 完整规则引擎（JSON Forms `rule`）可视化编辑（条件表达式等）。v1 检查器「Hide」**只**写入始终生效的 `rule.effect = HIDE`；**不**使用 / 不保留 `options.hide` 或 `options.hidden`（导入或切换时会剥离遗留字段）。
 - 协作/实时多人编辑、云端保存后端。
 - Tags 步骤 chrome；独立 `apps/playground`。
 
@@ -174,3 +174,4 @@ object/array 中间节点不可拖。
 - 2026-12-10：布局改为左调色板 / 中画布 / 右检查器 + 底部 JSON & JSON Forms 预览（JFD-6）。
 - 2026-12-10：panel 节点可删除；used-scope 随文档重算。
 - 2026-12-10：Step 支持 icon / title / description 编辑与导出。
+- 2026-12-10：Control hide 仅用 JSON Forms `rule` HIDE；剥离 `options.hide`/`hidden`（JFD-11）。
