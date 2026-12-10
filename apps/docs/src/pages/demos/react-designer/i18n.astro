@@ -1,0 +1,14 @@
+---
+import DemoAppLayout from "../../../layouts/DemoAppLayout.astro"
+import ReactDesignerI18nDemo from "../../../components/demos/ReactDesignerI18nDemo.tsx"
+---
+
+<DemoAppLayout
+  title="React · i18n"
+  packageName="@jfs/designer-react"
+  description="Switch DesignerShell locale (en/zh) and optional messages overlay."
+  framework="react"
+  demoId="i18n"
+>
+  <ReactDesignerI18nDemo client:only="react" />
+</DemoAppLayout>

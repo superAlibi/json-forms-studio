@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue"
+import { onMounted, ref } from "vue"
 import {
   createEmptyDocument,
   exportJsonFormsBundle,
@@ -9,13 +9,20 @@ import {
   type DesignerDocument,
   type DesignerRendererEntry,
   type JsonSchema,
+  type MessageOverrides,
 } from "@jfs/core"
 import { DesignerShell } from "@jfs/designer-vue"
 import type { Component } from "vue"
 import { cloneSampleSchema, DEMO_SAMPLE_SCHEMA } from "./sampleSchema"
 
-defineProps<{
+const props = defineProps<{
   renderers?: DesignerRendererEntry<Component>[]
+  /** Forwarded to DesignerShell (jse-style host locale). */
+  locale?: string
+  /** Forwarded to DesignerShell partial catalog overlay. */
+  messages?: MessageOverrides
+  /** Load the docs sample schema once on mount. */
+  autoloadSample?: boolean
 }>()
 
 const toast = useToast()
@@ -102,6 +109,12 @@ function exportFormsBundle() {
   toast.add({ title: "JSON Forms bundle exported", color: "success" })
   exportOpen.value = false
 }
+
+onMounted(() => {
+  if (props.autoloadSample) loadSampleSchema()
+})
+
+defineExpose({ loadSampleSchema })
 </script>
 
 <template>
@@ -146,7 +159,9 @@ function exportFormsBundle() {
     <div class="jfs-demo-host__body">
       <DesignerShell
         v-model:document="doc"
-        :renderers="renderers"
+        :renderers="props.renderers"
+        :locale="props.locale"
+        :messages="props.messages"
       >
         <template v-if="$slots.preview" #preview="slotProps">
           <slot name="preview" v-bind="slotProps" />

@@ -46,10 +46,12 @@ Open `http://127.0.0.1:4330` (preferred local docs port).
 | [`/demos/vue-designer/custom-left/`](/demos/vue-designer/custom-left/) | Custom left via `defineRender` / `isSlot("palette")` |
 | [`/demos/vue-designer/custom-right/`](/demos/vue-designer/custom-right/) | Custom right via `defineRender` / `isSlot("inspector")` |
 | [`/demos/vue-designer/preview/`](/demos/vue-designer/preview/) | Preview nested in the Vue island |
+| [`/demos/vue-designer/i18n/`](/demos/vue-designer/i18n/) | Switch `locale` / `messages` on `DesignerShell` |
 | [`/demos/react-designer/`](/demos/react-designer/) | Default **minimal** React shell |
 | [`/demos/react-designer/custom-left/`](/demos/react-designer/custom-left/) | Custom left via `defineRender` / `isSlot("palette")` |
 | [`/demos/react-designer/custom-right/`](/demos/react-designer/custom-right/) | Custom right via `defineRender` / `isSlot("inspector")` |
 | [`/demos/react-designer/preview/`](/demos/react-designer/preview/) | Preview nested in the React island |
+| [`/demos/react-designer/i18n/`](/demos/react-designer/i18n/) | Switch `locale` / `messages` on `DesignerShell` |
 
 ## Boundaries
 
@@ -62,12 +64,14 @@ Open `http://127.0.0.1:4330` (preferred local docs port).
 
 ## Locale (i18n)
 
-Designer chrome / Inspector labels are localized like json-schema-editor: pass `locale` and optional `messages` on `DesignerShell` (or provide a resolved catalog). Built-ins: `en`, `zh`. See repository [`docs/specs/i18n.md`](https://github.com/matrix2026/json-forms-studio/blob/main/docs/specs/i18n.md) and [ADR-0011](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0011-designer-i18n.md).
+Designer chrome / Inspector labels are localized like json-schema-editor: pass `locale` and optional `messages` on `DesignerShell` (or provide a resolved catalog). Built-ins: `en`, `zh`.
+
+Concrete demo: [Vue · i18n](/demos/vue-designer/i18n/) · [React · i18n](/demos/react-designer/i18n/). Guide: [Designer i18n](/guides/i18n/). Spec / ADR in the repo (`docs/specs/i18n.md`, `docs/adr/0011-designer-i18n.md`).
 
 ```vue
-<DesignerShell locale="zh" :messages="{ sampleSchema: '加载示例' }" />
+<DesignerShell locale="zh" :messages="{ inspectorTitle: '属性面板' }" />
 ```
 
 ```tsx
-<DesignerShell locale="zh" messages={{ sampleSchema: "加载示例" }} />
+<DesignerShell locale="zh" messages={{ inspectorTitle: "属性面板" }} />
 ```

@@ -10,6 +10,7 @@ import {
   type DesignerDocument,
   type DesignerRendererEntry,
   type JsonSchema,
+  type MessageOverrides,
 } from "@jfs/core"
 import { DesignerShell } from "@jfs/designer-react"
 import "@jfs/designer-react/styles.css"
@@ -19,6 +20,10 @@ export type ReactDemoHostProps = {
   renderers?: DesignerRendererEntry<ComponentType<any>>[]
   /** Optional footer region (e.g. nested Preview consumer). */
   footer?: ReactNode
+  /** Forwarded to DesignerShell (jse-style host locale). */
+  locale?: string
+  /** Forwarded to DesignerShell partial catalog overlay. */
+  messages?: MessageOverrides
 }
 
 function downloadText(filename: string, text: string) {
@@ -140,6 +145,8 @@ export default function ReactDemoHost(props: ReactDemoHostProps) {
           document={doc}
           onDocumentChange={setDoc}
           renderers={props.renderers}
+          locale={props.locale}
+          messages={props.messages}
         />
       </div>
 
