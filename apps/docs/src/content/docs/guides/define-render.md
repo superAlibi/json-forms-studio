@@ -85,6 +85,8 @@ defineRender({
 
 Whole-panel `inspector` override deactivates `general` / `options` / `rule`. Use nested slots when you only need to replace one group.
 
+The file-ref options override is wired in the standalone playground (`apps/playground`, `http://127.0.0.1:4340`), which also hosts the Nuxt UI JSON Forms consumer. See [Custom JSON Forms renderers](/guides/custom-json-forms-renderers/).
+
 ## API shape
 
 ```ts
