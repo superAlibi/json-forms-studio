@@ -111,6 +111,9 @@ importers:
       '@jfs/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@jfs/jsonforms-nuxt-ui':
+        specifier: workspace:*
+        version: link:../../packages/jsonforms-nuxt-ui
       '@jfs/vue-nuxt-ui':
         specifier: workspace:*
         version: link:../../packages/vue-nuxt-ui
@@ -195,6 +198,43 @@ importers:
       tailwindcss:
         specifier: ^4.1.0
         version: 4.3.5
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@5.9.3)
+      vue-tsc:
+        specifier: ^2.2.0
+        version: 2.2.12(typescript@5.9.3)
+
+  packages/jsonforms-nuxt-ui:
+    dependencies:
+      clsx:
+        specifier: ^2.1.1
+        version: 2.1.1
+      tailwind-merge:
+        specifier: ^3.0.0
+        version: 3.7.3
+    devDependencies:
+      '@jsonforms/core':
+        specifier: 3.6.0
+        version: 3.6.0
+      '@jsonforms/vue':
+        specifier: 3.6.0
+        version: 3.6.0(@jsonforms/core@3.6.0)(vue@3.5.47(typescript@5.9.3))
+      '@nuxt/ui':
+        specifier: ^4.3.0
+        version: 4.13.1(24f10e72d4d90bd9e6fbf89d079bf931)
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
+      tailwindcss:
+        specifier: ^4.1.0
+        version: 4.3.5
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
       typescript:
         specifier: ^5.9.3
         version: 5.9.3

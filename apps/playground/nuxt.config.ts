@@ -18,9 +18,12 @@ export default defineNuxtConfig({
     "@jfs/vue-nuxt-ui": fileURLToPath(
       new URL("../../packages/vue-nuxt-ui/src/index.ts", import.meta.url),
     ),
+    "@jfs/jsonforms-nuxt-ui": fileURLToPath(
+      new URL("../../packages/jsonforms-nuxt-ui/src/index.ts", import.meta.url),
+    ),
   },
   build: {
-    transpile: ["@jfs/core", "@jfs/vue", "@jfs/vue-nuxt-ui"],
+    transpile: ["@jfs/core", "@jfs/vue", "@jfs/vue-nuxt-ui", "@jfs/jsonforms-nuxt-ui"],
   },
   devServer: {
     host: "127.0.0.1",

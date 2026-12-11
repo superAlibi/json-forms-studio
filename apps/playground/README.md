@@ -1,6 +1,6 @@
 # `@jfs/playground`
 
-Standalone Nuxt app for the `file-ref` chain. It hosts the Nuxt UI designer and a custom JSON Forms renderer set that paints with Nuxt UI.
+Standalone Nuxt app for the `file-ref` chain. It hosts the Nuxt UI designer and consumes `@jfs/jsonforms-nuxt-ui`, the Nuxt UI JSON Forms renderer library.
 
 This app is intentionally outside Astro islands so Nuxt UI and JSON Forms run in a normal Nuxt host. It does not start or depend on the Astro docs site.
 
@@ -24,7 +24,7 @@ The **Samples** bar loads one of three cases into the designer and the preview: 
 
 1. The file-ref sample schema includes string properties with `format: "file-ref"`.
 2. Selecting that control replaces Advanced options via `defineRender` on the `options` slot. The tester receives the selected `uiSchema` and the resolved `jsonSchema`. Changing **Max upload count** writes `options.maxUploads`.
-3. The preview passes the active step ui-schema into JSON Forms. The file-ref renderer reads `format: "file-ref"` and `options.maxUploads`.
+3. The preview passes the active step ui-schema into JSON Forms via `@jfs/jsonforms-nuxt-ui`. The file-ref renderer reads `format: "file-ref"` and `options.maxUploads`.
 4. The object sample has an `address` object with nested `geo` properties. The designer shows it as a `Group` of flattened child Controls, and the preview renders each nested field as an editable input.
 5. The array sample has `tags` (array of strings) and `contacts` (array of objects with `options.detail`). The preview renders each item, lets you edit item fields, and can add or remove items.
 

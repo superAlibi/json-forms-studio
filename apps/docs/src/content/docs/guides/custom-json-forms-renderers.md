@@ -54,7 +54,7 @@ Do not confuse the two. Custom designer slots receive ui-schema editing context 
 
 ## file-ref chain (standalone playground)
 
-The first full custom-renderer chain lives in `apps/playground`, a Nuxt app outside Astro islands. It edits `options.maxUploads` for string fields with `format: "file-ref"` and renders them with a Nuxt UI JSON Forms renderer set.
+The first full custom-renderer chain lives in `apps/playground`, a Nuxt app outside Astro islands. It edits `options.maxUploads` for string fields with `format: "file-ref"` and renders them with `@jfs/jsonforms-nuxt-ui`, a Nuxt UI JSON Forms renderer library kept separate from the designer packages.
 
 ```bash
 pnpm --filter @jfs/playground dev

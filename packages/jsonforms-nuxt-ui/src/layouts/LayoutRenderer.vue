@@ -2,6 +2,7 @@
 import { defineComponent } from "vue"
 import { DispatchRenderer, rendererProps, useJsonFormsLayout } from "@jsonforms/vue"
 import type { Layout } from "@jsonforms/core"
+import { cn } from "../cn"
 
 export default defineComponent({
   name: "NuxtUiLayoutRenderer",
@@ -17,9 +18,12 @@ export default defineComponent({
       return this.layout?.uischema?.elements ?? []
     },
     layoutClass(): string {
-      return this.layout?.uischema?.type === "HorizontalLayout"
-        ? "flex flex-row flex-wrap gap-3"
-        : "flex flex-col gap-3"
+      return cn(
+        "gap-3",
+        this.layout?.uischema?.type === "HorizontalLayout"
+          ? "flex flex-row flex-wrap"
+          : "flex flex-col",
+      )
     },
     groupLabel(): string {
       const label = (this.layout?.uischema as { label?: unknown } | undefined)

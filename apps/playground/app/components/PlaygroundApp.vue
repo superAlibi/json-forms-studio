@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from "vue"
+import { computed, ref, watch } from "vue"
 import {
   exportJsonFormsBundle,
   getActiveStep,
   type DesignerDocument,
 } from "@jfs/core"
 import { DesignerShell } from "@jfs/vue-nuxt-ui"
+import { setJsonFormsNuxtUiLocale } from "@jfs/jsonforms-nuxt-ui"
 import { fileRefOptionsRenderer } from "./designer/fileRefOptionsRenderer"
 import { usePlaygroundI18n } from "../i18n/usePlaygroundI18n"
 import JsonFormsNuxtPreview from "./jsonforms/JsonFormsNuxtPreview.vue"
@@ -16,6 +17,14 @@ import {
 } from "../sampleSchema"
 
 const { locale, messages, setLocale } = usePlaygroundI18n()
+
+watch(
+  locale,
+  (next) => {
+    setJsonFormsNuxtUiLocale(next)
+  },
+  { immediate: true },
+)
 
 const renderers = [fileRefOptionsRenderer]
 const activeSampleId = ref<PlaygroundSampleId>("file-ref")

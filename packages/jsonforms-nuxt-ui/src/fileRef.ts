@@ -1,11 +1,6 @@
-import { useJsonFormsControl } from "@jsonforms/vue"
 import type { ControlElement } from "@jsonforms/core"
 
-/** Shared control binding used by the Nuxt UI JSON Forms renderers. */
-export function useControlBinding(props: Record<string, unknown>) {
-  return useJsonFormsControl(props as never)
-}
-
+/** Read `options.maxUploads` from a control ui-schema. Missing or invalid values mean 1. */
 export function readMaxUploads(uischema: ControlElement | undefined): number {
   const raw = uischema?.options?.maxUploads
   if (typeof raw === "number" && Number.isFinite(raw) && raw >= 1) {
