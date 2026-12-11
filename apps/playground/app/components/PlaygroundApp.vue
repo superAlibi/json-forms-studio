@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue"
+import { computed, ref } from "vue"
 import {
   exportJsonFormsBundle,
   getActiveStep,
@@ -7,9 +7,9 @@ import {
 } from "@jfs/core"
 import { DesignerShell } from "@jfs/vue-nuxt-ui"
 import { fileRefOptionsRenderer } from "./designer/fileRefOptionsRenderer"
-import { usePlaygroundI18n } from "./i18n/usePlaygroundI18n"
+import { usePlaygroundI18n } from "../i18n/usePlaygroundI18n"
 import JsonFormsNuxtPreview from "./jsonforms/JsonFormsNuxtPreview.vue"
-import { createFileRefSampleDocument, FILE_REF_SAMPLE_SCHEMA } from "./sampleSchema"
+import { createFileRefSampleDocument, FILE_REF_SAMPLE_SCHEMA } from "../sampleSchema"
 
 const { locale, messages, setLocale } = usePlaygroundI18n()
 
@@ -50,14 +50,13 @@ function onFormChange(data: Record<string, unknown>) {
   formData.value = data
 }
 
-watch(locale, () => {
-  // Keep the document title in sync when the visible switch changes language.
-  document.title = messages.value.pageTitle
-})
+useHead(() => ({
+  title: messages.value.pageTitle,
+  htmlAttrs: { lang: locale.value === "zh" ? "zh-CN" : "en" },
+}))
 </script>
 
 <template>
-  <UApp>
     <div
       class="h-full min-h-0 flex flex-col"
       data-testid="playground-app"
@@ -182,5 +181,4 @@ watch(locale, () => {
         </aside>
       </div>
     </div>
-  </UApp>
 </template>

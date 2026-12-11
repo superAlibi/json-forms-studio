@@ -1,8 +1,8 @@
 # `@jfs/playground`
 
-Standalone Vite + Vue app for the `file-ref` chain. It hosts the Nuxt UI designer and a custom JSON Forms renderer set that paints with Nuxt UI.
+Standalone Nuxt app for the `file-ref` chain. It hosts the Nuxt UI designer and a custom JSON Forms renderer set that paints with Nuxt UI.
 
-This app is intentionally outside Astro islands so Nuxt UI and JSON Forms run in a normal Vue host.
+This app is intentionally outside Astro islands so Nuxt UI and JSON Forms run in a normal Nuxt host. It does not start or depend on the Astro docs site.
 
 ## Run
 

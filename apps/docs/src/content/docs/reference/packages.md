@@ -12,7 +12,7 @@ description: npm scope @jfs package map.
 | `@jfs/designer-vue` | `packages/designer-vue` | Compat re-export of `@jfs/vue-nuxt-ui` |
 | `@jfs/designer-react` | `packages/designer-react` | React component library — no form preview |
 | `@jfs/docs` | `apps/docs` | Starlight docs + framework demo islands |
-| `@jfs/playground` | `apps/playground` | Standalone Vite Vue playground for the file-ref Nuxt UI JSON Forms chain (`http://127.0.0.1:4340`) |
+| `@jfs/playground` | `apps/playground` | Standalone Nuxt playground for the file-ref Nuxt UI JSON Forms chain (`http://127.0.0.1:4340`) |
 
 No `@jfs/preview-*` and no `@jfs/jsonforms-*` packages — product packaging is **ui-schema designer only**. Preview / JSON Forms modules stay under `apps/docs` as **tutorials** (e.g. `/demos/vue-designer/preview/`).
 

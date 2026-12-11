@@ -2,8 +2,8 @@
 import { defineComponent } from "vue"
 import { rendererProps } from "@jsonforms/vue"
 import type { ControlElement } from "@jsonforms/core"
-import { playgroundMessages } from "../../i18n/locale"
-import { formatMessage } from "../../i18n/messages"
+import { playgroundMessages } from "../../../i18n/locale"
+import { formatMessage } from "../../../i18n/messages"
 import {
   parseFileRefs,
   readMaxUploads,
