@@ -56,6 +56,11 @@ function basicGroup(
       control: "readonly-text",
     },
   ]
+  fields.push({
+    id: "path",
+    label: m.fieldPath,
+    control: "readonly-text",
+  })
   if (isDetailPath(ctx.path)) {
     fields.push({
       id: "array-item-hint",
@@ -76,11 +81,6 @@ function basicGroup(
       id: "description",
       label: m.fieldDescription,
       control: "textarea",
-    },
-    {
-      id: "path",
-      label: m.fieldPath,
-      control: "readonly-text",
     },
   )
   return {
