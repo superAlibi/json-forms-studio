@@ -17,7 +17,7 @@ Control 的检查器原先把 `label` / `description`、`options.readonly`、Hid
    - `readControlInspectorField` / `patchFromInspectorField`
    - 类型：`InspectorPropertyGroup`（含 `collapsible` / `defaultCollapsed` / `subtitle`）、`InspectorFieldDef`、…
 2. **布局规则（固定顺序）**：
-   1. **`basic`（`kind: "scalars"`）**：顶层非对象字段 — `scope`、`label`、`description`、`path`（及 detail 子字段提示）。**始终展开**。
+   1. **`basic`（`kind: "scalars"`）**：顶层非对象字段 — `scope`、只读 `path`（紧挨 Scope；detail 子字段提示紧随其后）、`label`、`description`。**始终展开**。
    2. **`options`（`kind: "object"`）**：**Advanced options** — JSON Forms `options`；通用 `readonly` / `showUnfocusedDescription`；**array Control** 额外暴露 `showSortButtons`、`elementLabelProp`，有 `detail` 时只读摘要（字段仍在画布编辑，见 ADR-0009）。**可折叠，默认折叠**。
    3. **`rule`（`kind: "object"`）**：**Side-effect conditions / 副作用条件** — 说明何时/如何施加 JSON Forms `rule` effect（设计器 Hide → `rule.effect = HIDE`；从不写 `options.hide`）。与 `options` 同级放置、**可折叠，默认折叠**；不与 basic 混排。
 3. **`@jfs/designer-nuxt-ui` / `@jfs/designer-react-css`** 均消费同一分组 API；UI chrome 可不同，**分组身份、顺序、可折叠语义**不得分叉。复选框等字段的 **UI 标签**使用短名（如 `readonly`），**不得**再拼上 `options.` / `rule.` 前缀；`field.id` 仍为完整路径（如 `options.readonly`）供读写/patch。
@@ -51,3 +51,4 @@ Panel **root** still fills parent height. Vertical panel children keep **content
 - 2026-12-10：画布澄清 — 子项内容高度 + 全宽（非 `items-start` 左贴）。
 - 2026-12-10：UI 字段标签去掉 `options.` / `rule.` 前缀（如显示 `readonly`）；`field.id` 仍保留完整路径供 patch。
 - 2026-12-10：帮助 description / hint 同样禁止 `options.*` / `rule.*` 点分路径（仅保留短名与自然语言说明）。
+- 2026-12-11：`basic` 中只读 `path` 紧挨 `scope`，其后为 `label`、`description`。

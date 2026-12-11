@@ -64,9 +64,12 @@ describe("inspector property groups", () => {
     assert.equal(groups[2]!.defaultCollapsed, true)
 
     const basicIds = groups[0]!.fields.map((f) => f.id)
-    assert.ok(basicIds.includes("scope"))
-    assert.ok(basicIds.includes("label"))
-    assert.ok(basicIds.includes("description"))
+    assert.deepEqual(basicIds, ["scope", "path", "label", "description"])
+    assert.equal(
+      groups[0]!.fields.find((f) => f.id === "path")!.control,
+      "readonly-text",
+    )
+    assert.equal(patchFromInspectorField("path", "root/9"), null)
     assert.ok(!basicIds.some((id) => id.startsWith("options.")))
     assert.ok(!basicIds.some((id) => id.startsWith("rule.")))
 
@@ -192,11 +195,16 @@ describe("inspector property groups", () => {
       }),
       false,
     )
-    const optionIds = buildControlInspectorGroups({
+    const detailGroups = buildControlInspectorGroups({
       control: child,
       path: "root/0/detail/0",
       jsonSchema: doc.jsonSchema,
     })
+    assert.deepEqual(
+      detailGroups.find((g) => g.id === "basic")!.fields.map((f) => f.id),
+      ["scope", "path", "array-item-hint", "label", "description"],
+    )
+    const optionIds = detailGroups
       .find((g) => g.id === "options")!
       .fields.map((f) => f.id)
     assert.ok(!optionIds.includes("options.showSortButtons"))
