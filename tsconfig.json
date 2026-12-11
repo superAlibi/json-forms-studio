@@ -6,6 +6,6 @@
     { "path": "./packages/vue-nuxt-ui" },
     { "path": "./packages/vue-shadcn" },
     { "path": "./packages/jsonforms-nuxt-ui" },
-    { "path": "./packages/designer-vue" }
+    { "path": "./packages/designer-nuxt-ui" }
   ]
 }

@@ -21,7 +21,7 @@
    - array **items 下的属性行**仅供树浏览，**不可**拖到 panel（那些 pointer 不是合法的顶层 panel Control scope）。
 3. **绑定**：设计器不修改源 json-schema；只引用。删除/重命名 schema 属性时，悬空 `scope` 标记为 invalid（v1 最小：视觉警告 + 导出前校验）。
 4. **同一属性多次拖入**：**允许**重复 `scope`（便于重复展示/只读副本）。`@jfs/core` 提供 `ScopePolicy`: `allow` | `warn` | `block`；默认产品 UX 为 **warn**（仍写入），调色板根据全文档（所有 steps）used-scope 状态标记已用属性。
-5. DnD 引擎：在 `@jfs/designer-vue` 内选型；**适配逻辑**将指针事件映射到 `@jfs/core` 命令式 API（`addControl`, `addContainer`, `moveNode`, `removeNode`），避免框架状态成为源真相。
+5. DnD 引擎：在 `@jfs/designer-nuxt-ui` 内选型；**适配逻辑**将指针事件映射到 `@jfs/core` 命令式 API（`addControl`, `addContainer`, `moveNode`, `removeNode`），避免框架状态成为源真相。
 6. **已用 scope 源真相**：从 `DesignerDocument` 全 steps 收集 Control `scope`（`collectUsedScopes` / `countScopeUsage`），供校验与调色板展示；非独立 UI 缓存。
 
 ## Consequences

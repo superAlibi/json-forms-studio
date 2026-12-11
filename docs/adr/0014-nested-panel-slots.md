@@ -60,7 +60,7 @@ flowchart TB
 
 ### 宿主消费
 
-- `@jfs/vue` / `@jfs/vue-nuxt-ui` / `@jfs/designer-react`：仅在默认父面板上挂载子 renderer。  
+- `@jfs/vue` / `@jfs/vue-nuxt-ui` / `@jfs/designer-react-css`：仅在默认父面板上挂载子 renderer。  
 - 整栏 `palette` / `inspector` 命中自定义 renderer 时，子槽不传入默认实现。
 
 ## Consequences

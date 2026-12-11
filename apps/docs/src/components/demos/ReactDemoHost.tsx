@@ -12,8 +12,8 @@ import {
   type JsonSchema,
   type MessageOverrides,
 } from "@jfs/core"
-import { DesignerShell } from "@jfs/designer-react"
-import "@jfs/designer-react/styles.css"
+import { DesignerShell } from "@jfs/designer-react-css"
+import "@jfs/designer-react-css/styles.css"
 import { cloneSampleSchema, DEMO_SAMPLE_SCHEMA } from "./sampleSchema"
 
 export type ReactDemoHostProps = {
@@ -112,7 +112,7 @@ export default function ReactDemoHost(props: ReactDemoHostProps) {
       <header className="jfs-demo-host__toolbar" data-testid="demo-app-toolbar">
         <div>
           <p className="jfs-demo-host__meta">Demo app shell</p>
-          <p className="jfs-demo-host__title">@jfs/designer-react</p>
+          <p className="jfs-demo-host__title">@jfs/designer-react-css</p>
         </div>
         <div className="jfs-demo-host__actions">
           <span className="jfs-demo-host__badge">v1</span>

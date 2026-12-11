@@ -19,7 +19,7 @@
    - 槽位：`palette` | `designArea` | `inspector`  
    - 各槽 `*SlotProps` 描述 props/回调（无 Vue/React 类型）
 
-2. **`@jfs/designer-vue` / `@jfs/designer-react` 消费同一契约**  
+2. **`@jfs/designer-nuxt-ui` / `@jfs/designer-react-css` 消费同一契约**  
    - 接受 `renderers` 列表；对各槽 `dispatch`；无命中则用包内默认实现。  
    - Vue 默认 chrome 仍为 Nuxt UI，可被更高 rank 的自定义 renderer 替换。
 

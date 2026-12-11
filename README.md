@@ -8,8 +8,8 @@ This product designs and exports **ui-schema** (bound to an existing json-schema
 - **npm scope:** `@jfs`
 - **Vue headless:** `@jfs/vue` (uiless — state / slots / DnD / i18n)
 - **Vue chrome skins:** `@jfs/vue-nuxt-ui` (Tailwind + `cn`), `@jfs/vue-shadcn` (skeleton; Tailwind + `cn`)
-- **Compat:** `@jfs/designer-vue` re-exports `@jfs/vue-nuxt-ui`
-- **React designer:** `@jfs/designer-react`
+- **Compat:** `@jfs/designer-nuxt-ui` re-exports `@jfs/vue-nuxt-ui`
+- **React designer:** `@jfs/designer-react-css`
 - **Docs + demos:** `apps/docs` (Astro Starlight)
 - **JSON Forms Nuxt UI controls:** `@jfs/jsonforms-nuxt-ui` (consumer renderer library; not part of the designer packages)
 - **file-ref playground:** `apps/playground` (standalone Nuxt app; consumes `@jfs/jsonforms-nuxt-ui`)
@@ -24,8 +24,8 @@ This product designs and exports **ui-schema** (bound to an existing json-schema
 | `packages/vue-nuxt-ui` | `@jfs/vue-nuxt-ui` | Nuxt UI skin (Tailwind, exports `cn`) |
 | `packages/vue-shadcn` | `@jfs/vue-shadcn` | shadcn-vue skin skeleton (Tailwind, exports `cn`) |
 | `packages/jsonforms-nuxt-ui` | `@jfs/jsonforms-nuxt-ui` | Nuxt UI JSON Forms controls and layouts (Tailwind, exports `cn`) |
-| `packages/designer-vue` | `@jfs/designer-vue` | Compat re-export → `@jfs/vue-nuxt-ui` |
-| `packages/designer-react` | `@jfs/designer-react` | React designer component library |
+| `packages/designer-nuxt-ui` | `@jfs/designer-nuxt-ui` | Compat re-export → `@jfs/vue-nuxt-ui` |
+| `packages/designer-react-css` | `@jfs/designer-react-css` | React designer styled with plain CSS |
 | `apps/docs` | `@jfs/docs` | Starlight docs + per-framework demos / tutorials |
 | `apps/playground` | `@jfs/playground` | Standalone Nuxt host that consumes `@jfs/jsonforms-nuxt-ui` |
 

@@ -6,7 +6,7 @@
 
 ## Context
 
-`@jfs/designer-vue` 同时承担了 **Vue 设计器行为（状态 / 槽位 / DnD / i18n）** 与 **Nuxt UI chrome**。这会：
+`@jfs/designer-nuxt-ui` 同时承担了 **Vue 设计器行为（状态 / 槽位 / DnD / i18n）** 与 **Nuxt UI chrome**。这会：
 
 1. 把 `@nuxt/ui` 绑进所有 Vue 宿主路径，阻塞 shadcn-vue 等换皮；
 2. 模糊「产品只编辑 **ui-schema**」与「JSON Forms 运行时渲染」的边界。
@@ -46,11 +46,11 @@ Headless `DesignerShell` 以 **具名插槽 / 默认无样式控件** 组织三�
 
 v1 推荐宿主路径：`@jfs/vue` + `@jfs/vue-nuxt-ui`（与 ADR-0006「chrome 优先 Nuxt UI」一致）。
 
-### 3. 兼容层：`@jfs/designer-vue`
+### 3. 兼容层：`@jfs/designer-nuxt-ui`
 
-- **薄封装**：依赖并 **再导出** `@jfs/vue-nuxt-ui`（及必要的 `@jfs/vue` / `@jfs/core` 符号），保持既有 import 路径可用。
+- **薄封装**：依赖并 **再导出** `@jfs/vue-nuxt-ui`（及必要的 `@jfs/vue` / `@jfs/core` 符号）。包名 `@jfs/designer-nuxt-ui` 标明所用 UI 库为 Nuxt UI。
 - 新代码优先直接依赖 `@jfs/vue` + 所选皮肤包。
-- 不在 `@jfs/designer-vue` 内再堆 Nuxt UI 实现源码（实现迁到 `vue-nuxt-ui`）。
+- 不在 `@jfs/designer-nuxt-ui` 内再堆 Nuxt UI 实现源码（实现迁到 `vue-nuxt-ui`）。
 
 ### 4. 不发布 JSON Forms 适配包（产品边界）
 
@@ -71,7 +71,7 @@ v1 推荐宿主路径：`@jfs/vue` + `@jfs/vue-nuxt-ui`（与 ADR-0006「chrome 
        ↑
 @jfs/vue-nuxt-ui / @jfs/vue-shadcn   — chrome 皮肤（Tailwind + cn）
        ↑
-@jfs/designer-vue  — 兼容再导出（→ vue-nuxt-ui）
+@jfs/designer-nuxt-ui  — 兼容再导出（→ vue-nuxt-ui）
 
 apps/docs          — Starlight + demos（可本地演示 JSON Forms；不发包）
 ```
@@ -87,7 +87,7 @@ apps/docs          — Starlight + demos（可本地演示 JSON Forms；不发�
 | 方案 | 结论 |
 | --- | --- |
 | 仅在 `designer-vue` 内用条件编译换皮 | 否 — 无法独立 npm 版本化与 peer 依赖 |
-| 命名 `@jfs/designer-vue-core` | 否 — 用户偏好 `@jfs/vue`（headless） |
+| 命名 `@jfs/designer-nuxt-ui-core` | 否 — 用户偏好 `@jfs/vue`（headless） |
 | 发布 `@jfs/jsonforms-*` 运行时适配包 | **否决** — 产品不涵盖 JSON Forms；demos/tutorials 本地即可 |
 | `@jfs/preview-*` | **否决**（ADR-0007） |
 

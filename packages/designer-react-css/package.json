@@ -1,8 +1,8 @@
 {
-  "name": "@jfs/designer-react",
+  "name": "@jfs/designer-react-css",
   "version": "0.0.0",
   "private": true,
-  "description": "React designer chrome components for JSON Forms Studio",
+  "description": "React designer chrome styled with plain CSS (no component library)",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",

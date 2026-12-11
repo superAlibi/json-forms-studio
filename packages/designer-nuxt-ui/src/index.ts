@@ -1,5 +1,5 @@
 /**
- * @jfs/designer-vue — compatibility façade.
+ * @jfs/designer-nuxt-ui — compatibility façade.
  * Implementation lives in `@jfs/vue` (headless) + `@jfs/vue-nuxt-ui` (Nuxt UI skin).
  * Prefer importing those packages directly in new code (ADR-0012).
  */
