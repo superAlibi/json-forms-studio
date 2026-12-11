@@ -71,10 +71,11 @@ export const en: Translation = {
     "Advanced JSON Forms Control renderer settings (nested options object).",
   groupOptionsDescriptionArray:
     "Advanced JSON Forms Control renderer settings, including array options.",
-  groupRuleTitle: "Side-effect conditions",
-  groupRuleSubtitle: "副作用条件",
+  groupRuleTitle: "Conditional side effects",
+  groupRuleSubtitle: "",
   groupRuleDescription:
     "When / how side effects apply (e.g. always Hide). Kept separate from basic fields; never writes a hide option flag.",
+  groupDescriptionHelp: "Show description",
 
   fieldScope: "Scope",
   fieldLabel: "Label",

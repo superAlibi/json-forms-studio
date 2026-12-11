@@ -169,7 +169,7 @@ function ruleGroup(m: Translation): InspectorPropertyGroup {
   return {
     id: "rule",
     title: m.groupRuleTitle,
-    subtitle: m.groupRuleSubtitle,
+    subtitle: m.groupRuleSubtitle || undefined,
     kind: "object",
     objectKey: "rule",
     description: m.groupRuleDescription,
