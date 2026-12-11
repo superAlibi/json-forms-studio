@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed } from "vue"
 import type { ControlNode, OptionsSlotProps } from "@jfs/core"
+import { usePlaygroundI18n } from "../i18n/usePlaygroundI18n"
 
 const props = defineProps<OptionsSlotProps>()
+const { messages } = usePlaygroundI18n()
 
 const control = computed(() =>
   props.uiSchema?.type === "Control" ? (props.uiSchema as ControlNode) : null,
@@ -36,11 +38,11 @@ function onMaxUploads(value: string | number) {
 <template>
   <div class="space-y-3" data-testid="file-ref-options">
     <p class="text-xs text-muted">
-      Resolved schema:
+      {{ messages.resolvedSchema }}:
       <span class="font-mono" data-testid="file-ref-schema-type">{{
         schemaType || "—"
       }}</span>
-      · format
+      · {{ messages.formatLabel }}
       <span class="font-mono" data-testid="file-ref-schema-format">{{
         format || "—"
       }}</span>
@@ -49,8 +51,8 @@ function onMaxUploads(value: string | number) {
       {{ control?.scope ?? "—" }}
     </p>
     <UFormField
-      label="Max upload count"
-      description="Written to the control options as maxUploads."
+      :label="messages.maxUploadCount"
+      :description="messages.maxUploadCountHint"
     >
       <UInput
         type="number"
@@ -62,7 +64,7 @@ function onMaxUploads(value: string | number) {
       />
     </UFormField>
     <p class="text-[11px] text-muted">
-      Current options.maxUploads:
+      {{ messages.currentMaxUploads }}:
       <span class="font-mono" data-testid="file-ref-max-uploads-value">{{
         maxUploads
       }}</span>

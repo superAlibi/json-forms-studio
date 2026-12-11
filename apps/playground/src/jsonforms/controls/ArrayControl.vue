@@ -2,6 +2,7 @@
 import { defineComponent } from "vue"
 import { rendererProps, DispatchRenderer } from "@jsonforms/vue"
 import type { ControlElement } from "@jsonforms/core"
+import { playgroundMessages } from "../../i18n/locale"
 import { useControlBinding } from "../useControl"
 
 /** Minimal array renderer so object-array schemas still show something. */
@@ -17,6 +18,9 @@ export default defineComponent({
   computed: {
     items(): unknown[] {
       return Array.isArray(this.control?.data) ? this.control.data : []
+    },
+    addItemLabel(): string {
+      return playgroundMessages.value.addItem
     },
   },
   methods: {
@@ -46,7 +50,7 @@ export default defineComponent({
       />
     </div>
     <UButton size="xs" color="neutral" variant="soft" @click="addItem">
-      Add item
+      {{ addItemLabel }}
     </UButton>
   </div>
 </template>

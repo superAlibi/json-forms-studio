@@ -16,6 +16,8 @@ pnpm --filter @jfs/playground dev
 
 Open http://127.0.0.1:4340
 
+A host can pass the locale with the query string: `?locale=en` or `?locale=zh`. The same code is forwarded to `DesignerShell` as its `locale` prop. The header switch changes English and 中文 for designer labels, playground chrome, and the file-ref form demo.
+
 ## What it shows
 
 1. The sample schema includes string properties with `format: "file-ref"`.

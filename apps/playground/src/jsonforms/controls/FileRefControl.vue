@@ -2,12 +2,19 @@
 import { defineComponent } from "vue"
 import { rendererProps } from "@jsonforms/vue"
 import type { ControlElement } from "@jsonforms/core"
+import { playgroundMessages } from "../../i18n/locale"
+import { formatMessage } from "../../i18n/messages"
 import {
   parseFileRefs,
   readMaxUploads,
   serializeFileRefs,
   useControlBinding,
 } from "../useControl"
+
+type Notice =
+  | { kind: "kept"; count: number }
+  | { kind: "limit"; count: number }
+  | { kind: "exceeded"; added: number; rejected: number; max: number }
 
 /**
  * Renders string controls whose schema format is `file-ref`.
@@ -26,10 +33,13 @@ export default defineComponent({
   },
   data() {
     return {
-      notice: "",
+      notice: null as Notice | null,
     }
   },
   computed: {
+    copy() {
+      return playgroundMessages.value
+    },
     maxUploads(): number {
       return readMaxUploads(this.control?.uischema)
     },
@@ -42,6 +52,27 @@ export default defineComponent({
     scopeKey(): string {
       return String(this.control?.path ?? "file-ref")
     },
+    noticeText(): string {
+      const notice = this.notice
+      if (!notice) return ""
+      const copy = this.copy
+      if (notice.kind === "kept") {
+        return formatMessage(
+          notice.count === 1 ? copy.noticeKeptOne : copy.noticeKeptMany,
+          { count: notice.count },
+        )
+      }
+      if (notice.kind === "limit") {
+        return formatMessage(
+          notice.count === 1 ? copy.noticeLimitOne : copy.noticeLimitMany,
+          { count: notice.count },
+        )
+      }
+      return formatMessage(
+        notice.rejected === 1 ? copy.noticeExceededOne : copy.noticeExceededMany,
+        { added: notice.added, rejected: notice.rejected, max: notice.max },
+      )
+    },
   },
   watch: {
     maxUploads(next: number) {
@@ -50,7 +81,7 @@ export default defineComponent({
           this.control.path,
           serializeFileRefs(this.refs, next) || undefined,
         )
-        this.notice = `Kept the first ${next} file reference${next === 1 ? "" : "s"} after maxUploads changed.`
+        this.notice = { kind: "kept", count: next }
       }
     },
   },
@@ -62,7 +93,7 @@ export default defineComponent({
       if (files.length === 0) return
       const room = Math.max(0, this.maxUploads - this.refs.length)
       if (room === 0) {
-        this.notice = `This field accepts at most ${this.maxUploads} file${this.maxUploads === 1 ? "" : "s"}.`
+        this.notice = { kind: "limit", count: this.maxUploads }
         return
       }
       const accepted = files.slice(0, room).map((file) => `local:${file.name}`)
@@ -74,8 +105,13 @@ export default defineComponent({
       )
       this.notice =
         rejected > 0
-          ? `Added ${accepted.length}; ${rejected} file${rejected === 1 ? "" : "s"} exceeded maxUploads ${this.maxUploads}.`
-          : ""
+          ? {
+              kind: "exceeded",
+              added: accepted.length,
+              rejected,
+              max: this.maxUploads,
+            }
+          : null
     },
     removeAt(index: number) {
       const next = this.refs.filter((_, i) => i !== index)
@@ -83,7 +119,7 @@ export default defineComponent({
         this.control.path,
         next.length === 0 ? undefined : serializeFileRefs(next, this.maxUploads),
       )
-      this.notice = ""
+      this.notice = null
     },
   },
 })
@@ -104,7 +140,7 @@ export default defineComponent({
     <div class="space-y-2 rounded-md border border-default bg-elevated/40 p-3">
       <div class="flex items-center justify-between gap-2 text-xs text-muted">
         <span data-testid="file-ref-limit-label">
-          Max files: {{ maxUploads }}
+          {{ copy.maxFiles }}: {{ maxUploads }}
         </span>
         <span data-testid="file-ref-count">
           {{ refs.length }} / {{ maxUploads }}
@@ -119,8 +155,8 @@ export default defineComponent({
         data-testid="file-ref-input"
         @change="onPick"
       />
-      <p class="text-[11px] text-muted">
-        Upload is stubbed. Selected names are stored as local file references.
+      <p class="text-[11px] text-muted" data-testid="file-ref-upload-hint">
+        {{ copy.uploadStubHint }}
       </p>
       <ul v-if="refs.length" class="space-y-1" data-testid="file-ref-list">
         <li
@@ -136,16 +172,16 @@ export default defineComponent({
             :disabled="!control.enabled"
             @click="removeAt(index)"
           >
-            Remove
+            {{ copy.remove }}
           </UButton>
         </li>
       </ul>
       <p
-        v-if="notice"
+        v-if="noticeText"
         class="text-xs text-warning"
         data-testid="file-ref-notice"
       >
-        {{ notice }}
+        {{ noticeText }}
       </p>
     </div>
   </UFormField>
