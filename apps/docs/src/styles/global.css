@@ -2,7 +2,7 @@
 @import "@nuxt/ui";
 
 /* Include designer package utilities used by live demos */
-@source "../../../../packages/designer-vue/src/**/*.{vue,ts,js}";
+@source "../../../../packages/designer-nuxt-ui/src/**/*.{vue,ts,js}";
 @source "../../../../packages/vue-nuxt-ui/src/**/*.{vue,ts,js}";
 @source "../components/demos/**/*.{vue,tsx,ts}";
 

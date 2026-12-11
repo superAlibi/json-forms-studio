@@ -18,8 +18,8 @@ Demos may still **show** JSON Forms consumer preview and custom renderer extras.
 | Path | Package | Role |
 | --- | --- | --- |
 | `packages/core` | `@jfs/core` | Document model + `defineRender` |
-| `packages/designer-vue` | `@jfs/designer-vue` | Vue designer component library |
-| `packages/designer-react` | `@jfs/designer-react` | React designer component library |
+| `packages/designer-nuxt-ui` | `@jfs/designer-nuxt-ui` | Vue + Nuxt UI designer component library |
+| `packages/designer-react-css` | `@jfs/designer-react-css` | React designer styled with plain CSS |
 | `apps/docs` | `@jfs/docs` | Astro Starlight docs + demos |
 
 ## Develop

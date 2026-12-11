@@ -12,7 +12,7 @@
 
 ## Decision
 
-1. **`@jfs/designer-vue` 不交付表单预览**  
+1. **`@jfs/designer-nuxt-ui` 不交付表单预览**  
    - 无内置 Preview 抽屉、无 JSON Forms renderer 依赖。  
    - 仅提供可选 `#preview` 插槽，由宿主决定是否渲染预览。
 
@@ -31,7 +31,7 @@
 
 ## Consequences
 
-- 包图：`@jfs/core` + `@jfs/designer-vue` + `@jfs/designer-react` + `apps/docs`。  
+- 包图：`@jfs/core` + `@jfs/designer-nuxt-ui` + `@jfs/designer-react-css` + `apps/docs`。  
 - docs 会引入 JSON Forms / React / Solid / Vuetify / MUI 等依赖；设计器包保持精简。  
 - 产品文档需区分「设计器能力」与「demos 演示能力」。
 

@@ -1,5 +1,5 @@
 {
-  "name": "@jfs/designer-vue",
+  "name": "@jfs/designer-nuxt-ui",
   "version": "0.0.0",
   "private": true,
   "description": "Compatibility re-export of @jfs/vue-nuxt-ui (Vue + Nuxt UI designer chrome)",

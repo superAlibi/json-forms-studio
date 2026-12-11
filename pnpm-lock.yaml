@@ -35,12 +35,12 @@ importers:
       '@jfs/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@jfs/designer-react':
+      '@jfs/designer-nuxt-ui':
         specifier: workspace:*
-        version: link:../../packages/designer-react
-      '@jfs/designer-vue':
+        version: link:../../packages/designer-nuxt-ui
+      '@jfs/designer-react-css':
         specifier: workspace:*
-        version: link:../../packages/designer-vue
+        version: link:../../packages/designer-react-css
       '@jsonforms/core':
         specifier: 3.6.0
         version: 3.6.0
@@ -155,29 +155,7 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
-  packages/designer-react:
-    dependencies:
-      '@jfs/core':
-        specifier: workspace:*
-        version: link:../core
-    devDependencies:
-      '@types/react':
-        specifier: ^18.3.18
-        version: 18.3.32
-      '@types/react-dom':
-        specifier: ^18.3.5
-        version: 18.3.7(@types/react@18.3.32)
-      react:
-        specifier: ^18.3.1
-        version: 18.3.1
-      react-dom:
-        specifier: ^18.3.1
-        version: 18.3.1(react@18.3.1)
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-
-  packages/designer-vue:
+  packages/designer-nuxt-ui:
     dependencies:
       '@jfs/core':
         specifier: workspace:*
@@ -207,6 +185,28 @@ importers:
       vue-tsc:
         specifier: ^2.2.0
         version: 2.2.12(typescript@5.9.3)
+
+  packages/designer-react-css:
+    dependencies:
+      '@jfs/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      '@types/react':
+        specifier: ^18.3.18
+        version: 18.3.32
+      '@types/react-dom':
+        specifier: ^18.3.5
+        version: 18.3.7(@types/react@18.3.32)
+      react:
+        specifier: ^18.3.1
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.3.1
+        version: 18.3.1(react@18.3.1)
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
 
   packages/jsonforms-nuxt-ui:
     dependencies:

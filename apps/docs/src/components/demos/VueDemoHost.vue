@@ -11,7 +11,7 @@ import {
   type JsonSchema,
   type MessageOverrides,
 } from "@jfs/core"
-import { DesignerShell } from "@jfs/designer-vue"
+import { DesignerShell } from "@jfs/designer-nuxt-ui"
 import type { Component } from "vue"
 import { cloneSampleSchema, DEMO_SAMPLE_SCHEMA } from "./sampleSchema"
 
@@ -122,7 +122,7 @@ defineExpose({ loadSampleSchema })
     <header class="jfs-demo-host__toolbar" data-testid="demo-app-toolbar">
       <div class="jfs-demo-host__brand">
         <p class="jfs-demo-host__meta">Demo app shell</p>
-        <p class="jfs-demo-host__title">@jfs/designer-vue</p>
+        <p class="jfs-demo-host__title">@jfs/designer-nuxt-ui</p>
       </div>
       <div class="jfs-demo-host__actions">
         <UBadge color="primary" variant="subtle">v1</UBadge>

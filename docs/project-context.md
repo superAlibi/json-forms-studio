@@ -7,7 +7,7 @@
 
 ## 一句话目标
 
-为 [JSON Forms](https://jsonforms.io/) 构建可拖拽编辑的 **ui-schema designer**，支持多步骤表单；以 ADR/Spec 为门禁，monorepo（`@jfs/core` + `@jfs/vue` + `@jfs/vue-nuxt-ui` / `@jfs/vue-shadcn` + `@jfs/designer-react` + `apps/docs`）。产品包装 **不** 包含 JSON Forms 运行时包；设计器包**不**内置表单预览；文档教程/demos 可本地演示 JSON Forms。
+为 [JSON Forms](https://jsonforms.io/) 构建可拖拽编辑的 **ui-schema designer**，支持多步骤表单；以 ADR/Spec 为门禁，monorepo（`@jfs/core` + `@jfs/vue` + `@jfs/vue-nuxt-ui` / `@jfs/vue-shadcn` + `@jfs/designer-react-css` + `apps/docs`）。产品包装 **不** 包含 JSON Forms 运行时包；设计器包**不**内置表单预览；文档教程/demos 可本地演示 JSON Forms。
 
 ## 稳定目标
 
@@ -22,9 +22,9 @@
 | 项 | 约定 |
 | --- | --- |
 | 仓库 | **`json-forms-studio`**（**不是** `json-schema-editor`） |
-| npm scope | **`@jfs`** → `core`、`vue`、`vue-nuxt-ui`、`vue-shadcn`、`designer-vue`（compat）、`designer-react`、`docs`（**无** `jsonforms-*`） |
+| npm scope | **`@jfs`** → `core`、`vue`、`vue-nuxt-ui`、`vue-shadcn`、`designer-nuxt-ui`（compat）、`designer-react-css`、`jsonforms-nuxt-ui`、`docs` |
 | 包管理 / 语言 | **pnpm** workspaces + **TypeScript**（ADR-0001，**Accepted**） |
-| v1 chrome | **Vue 3** headless `@jfs/vue` + **Nuxt UI** `@jfs/vue-nuxt-ui`（Tailwind + `cn`）；shadcn 骨架 `@jfs/vue-shadcn`；**React** `@jfs/designer-react` |
+| v1 chrome | **Vue 3** headless `@jfs/vue` + **Nuxt UI** `@jfs/vue-nuxt-ui`（Tailwind + `cn`）；shadcn 骨架 `@jfs/vue-shadcn`；**React** `@jfs/designer-react-css` |
 | 可运行应用 | **`apps/docs`** Astro Starlight（文档 + demos） |
 | 表单预览 | 设计器包**不提供**；嵌套在 Vue/React demo island（ADR-0007） |
 | 扩展 | **`defineRender`** 嵌套槽（ADR-0008/0013/0014）：palette→container/property；inspector→general/options/rule；父覆盖则子失效 |
@@ -70,7 +70,7 @@
 
 - 不实现完整 json-schema 可视化编辑器（属性树来自既有 schema）。
 - 不在 v1 交付 React / Angular / Solid **设计器**包。
-- **不在 `@jfs/designer-vue` 提供表单预览**；不发布 `@jfs/preview-*`。
+- **不在 `@jfs/designer-nuxt-ui` 提供表单预览**；不发布 `@jfs/preview-*`。
 - 不以深层嵌套布局为目标；复杂表单通过多步骤拆分。
 - 不与 `json-schema-editor` 仓库混用。
 - 不以 Nuxt UI 作为 JSON Forms renderer。

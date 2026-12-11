@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { useMemo } from "react"
-import { defineRender, rankWith, isSlot } from "@jfs/designer-react"
+import { defineRender, rankWith, isSlot } from "@jfs/designer-react-css"
 import ReactDemoHost from "./ReactDemoHost"
 import { CustomLeftPalette } from "./slots/CustomLeftPalette"
 import { CustomRightInspector } from "./slots/CustomRightInspector"
