@@ -162,6 +162,8 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: 0.75rem;
   min-height: 12rem;
+  color: var(--ui-text, #3f3f46);
+  color-scheme: inherit;
 }
 
 .jfs-pg-preview__toolbar {
@@ -177,38 +179,44 @@ onBeforeUnmount(() => {
   gap: 0.25rem;
   font-size: 0.75rem;
   font-weight: 600;
-  color: #52525b;
+  color: var(--ui-text-muted, #52525b);
 }
 
 .jfs-pg-preview__field select {
   min-width: 8rem;
-  border: 1px solid #d4d4d8;
+  border: 1px solid var(--ui-border-accented, #d4d4d8);
   border-radius: 0.375rem;
   padding: 0.35rem 0.5rem;
-  background: #fff;
+  background: var(--ui-bg, #fff);
   font-weight: 500;
-  color: #18181b;
+  color: var(--ui-text-highlighted, #18181b);
+}
+
+.jfs-pg-preview__field select option {
+  background: var(--ui-bg, #fff);
+  color: var(--ui-text-highlighted, #18181b);
 }
 
 .jfs-pg-preview__meta {
   margin-left: auto;
   font-size: 0.75rem;
-  color: #71717a;
+  color: var(--ui-text-muted, #71717a);
 }
 
 .jfs-pg-preview__host {
   flex: 1;
   min-height: 10rem;
   padding: 0.75rem;
-  border: 1px solid #e4e4e7;
+  border: 1px solid var(--ui-border, #e4e4e7);
   border-radius: 0.5rem;
-  background: #fafafa;
+  background: var(--ui-bg-muted, #fafafa);
+  color: var(--ui-text, #3f3f46);
 }
 
 .jfs-pg-preview__status {
   margin: 0;
   font-size: 0.875rem;
-  color: #71717a;
+  color: var(--ui-text-muted, #71717a);
 }
 
 .jfs-pg-preview__error {

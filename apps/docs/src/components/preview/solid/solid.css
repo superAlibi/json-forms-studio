@@ -1,3 +1,9 @@
+.jfs-pg-solid-vanilla-host,
+.jfs-pg-solid-vanilla {
+  color: var(--ui-text, #3f3f46);
+  color-scheme: inherit;
+}
+
 .jfs-pg-solid-vanilla {
   display: flex;
   flex-direction: column;
@@ -13,21 +19,27 @@
 .jfs-pg-solid-label {
   font-size: 0.75rem;
   font-weight: 600;
+  color: var(--ui-text-highlighted, #18181b);
 }
 
 .jfs-pg-solid-vanilla input[type="text"],
 .jfs-pg-solid-vanilla input[type="number"] {
-  border: 1px solid #d4d4d8;
+  border: 1px solid var(--ui-border-accented, #d4d4d8);
   border-radius: 0.375rem;
   padding: 0.35rem 0.5rem;
   width: 100%;
   max-width: 36rem;
-  background: #fff;
+  background: var(--ui-bg, #fff);
+  color: var(--ui-text-highlighted, #18181b);
+}
+
+.jfs-pg-solid-vanilla input[type="checkbox"] {
+  accent-color: var(--ui-primary, #2563eb);
 }
 
 .jfs-pg-solid-errors {
   margin: 0;
   padding-left: 1.1rem;
-  color: #dc2626;
+  color: var(--ui-error, #dc2626);
   font-size: 0.75rem;
 }

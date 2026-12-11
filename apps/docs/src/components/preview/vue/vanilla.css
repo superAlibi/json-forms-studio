@@ -1,3 +1,8 @@
+.jfs-pg-vue-vanilla {
+  color: var(--ui-text, #3f3f46);
+  color-scheme: inherit;
+}
+
 .jfs-pg-vue-vanilla .control {
   gap: 0.25rem;
 }
@@ -5,25 +10,70 @@
 .jfs-pg-vue-vanilla input,
 .jfs-pg-vue-vanilla select,
 .jfs-pg-vue-vanilla textarea {
-  border: 1px solid #d4d4d8;
+  border: 1px solid var(--ui-border-accented, #d4d4d8);
   border-radius: 0.375rem;
   padding: 0.35rem 0.5rem;
   width: 100%;
   max-width: 36rem;
-  background: #fff;
+  background: var(--ui-bg, #fff);
+  color: var(--ui-text-highlighted, #18181b);
+}
+
+.jfs-pg-vue-vanilla input::placeholder,
+.jfs-pg-vue-vanilla textarea::placeholder {
+  color: var(--ui-text-dimmed, #a1a1aa);
+}
+
+.jfs-pg-vue-vanilla input:disabled,
+.jfs-pg-vue-vanilla select:disabled,
+.jfs-pg-vue-vanilla textarea:disabled {
+  background: var(--ui-bg-muted, #f4f4f5);
+  color: var(--ui-text-muted, #71717a);
+}
+
+.jfs-pg-vue-vanilla input[type="checkbox"],
+.jfs-pg-vue-vanilla input[type="radio"] {
+  width: auto;
+  max-width: none;
+  accent-color: var(--ui-primary, #2563eb);
+}
+
+.jfs-pg-vue-vanilla option {
+  background: var(--ui-bg, #fff);
+  color: var(--ui-text-highlighted, #18181b);
 }
 
 .jfs-pg-vue-vanilla .control > .label,
-.jfs-pg-vue-vanilla label.label {
+.jfs-pg-vue-vanilla label.label,
+.jfs-pg-vue-vanilla .group-label,
+.jfs-pg-vue-vanilla .label-element {
   display: block;
   font-size: 0.75rem;
   font-weight: 600;
   margin-bottom: 0.25rem;
+  color: var(--ui-text-highlighted, #18181b);
+}
+
+.jfs-pg-vue-vanilla .control > .label {
+  color: var(--ui-text-toned, #3f3f46);
+}
+
+.jfs-pg-vue-vanilla .description {
+  color: var(--ui-text-muted, #71717a);
+  font-size: 0.75rem;
 }
 
 .jfs-pg-vue-vanilla .error {
-  color: #dc2626;
+  color: var(--ui-error, #dc2626);
   font-size: 0.75rem;
+}
+
+.jfs-pg-vue-vanilla .group {
+  border: 1px solid var(--ui-border, #e4e4e7);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  background: var(--ui-bg, #fff);
+  color: var(--ui-text, #3f3f46);
 }
 
 .jfs-pg-vue-vanilla .vertical-layout,
@@ -39,6 +89,10 @@
   gap: 0.75rem;
 }
 
+.jfs-pg-vue-vanilla button {
+  color: var(--ui-text-highlighted, #18181b);
+}
+
 /*
   vue-vanilla ArrayListRenderer collapses new rows until the toolbar is clicked,
   and Tailwind preflight leaves the "+" as a ~9px native button. In the preview,
@@ -50,9 +104,10 @@
   gap: 0.5rem;
   margin: 0;
   padding: 0.75rem;
-  border: 1px solid #d4d4d8;
+  border: 1px solid var(--ui-border-accented, #d4d4d8);
   border-radius: 0.5rem;
-  background: #fff;
+  background: var(--ui-bg, #fff);
+  color: var(--ui-text, #3f3f46);
   min-width: 0;
 }
 
@@ -71,7 +126,7 @@
   margin: 0;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #18181b;
+  color: var(--ui-text-highlighted, #18181b);
 }
 
 .jfs-pg-vue-vanilla .array-list-add {
@@ -83,10 +138,10 @@
   min-height: 2rem;
   padding: 0 0.4rem;
   margin: 0;
-  border: 1px solid #d4d4d8;
+  border: 1px solid var(--ui-border-accented, #d4d4d8);
   border-radius: 0.375rem;
-  background: #fff;
-  color: #18181b;
+  background: var(--ui-bg, #fff);
+  color: var(--ui-text-highlighted, #18181b);
   font-size: 1.125rem;
   font-weight: 600;
   line-height: 1;
@@ -94,7 +149,7 @@
 }
 
 .jfs-pg-vue-vanilla .array-list-add:hover:not(:disabled) {
-  background: #f4f4f5;
+  background: var(--ui-bg-elevated, #f4f4f5);
 }
 
 .jfs-pg-vue-vanilla .array-list-add:disabled {
@@ -110,9 +165,9 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  border: 1px solid #d4d4d8;
+  border: 1px solid var(--ui-border-accented, #d4d4d8);
   border-radius: 0.5rem;
-  background: #fafafa;
+  background: var(--ui-bg-muted, #fafafa);
   overflow: hidden;
 }
 
@@ -126,8 +181,8 @@
   margin: 0;
   padding: 0.35rem 0.5rem;
   min-height: 2.5rem;
-  border-bottom: 1px solid #e4e4e7;
-  background: #f4f4f5;
+  border-bottom: 1px solid var(--ui-border, #e4e4e7);
+  background: var(--ui-bg-elevated, #f4f4f5);
 }
 
 .jfs-pg-vue-vanilla .array-list-item-label {
@@ -139,12 +194,16 @@
   padding: 0.15rem 0.35rem;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #18181b;
+  color: var(--ui-text-highlighted, #18181b);
+}
+
+.jfs-pg-vue-vanilla .array-list-item-label:hover {
+  background: color-mix(in oklab, var(--ui-bg-inverted, #18181b) 8%, transparent);
 }
 
 .jfs-pg-vue-vanilla .array-list-item-label:empty::before {
   content: "Item";
-  color: #71717a;
+  color: var(--ui-text-muted, #71717a);
   font-weight: 500;
 }
 
@@ -158,13 +217,17 @@
   min-height: 2rem;
   padding: 0.2rem;
   margin: 0;
-  border: 1px solid #d4d4d8;
+  border: 1px solid var(--ui-border-accented, #d4d4d8);
   border-radius: 0.375rem;
-  background: #fff;
-  color: #18181b;
+  background: var(--ui-bg, #fff);
+  color: var(--ui-text-highlighted, #18181b);
   font-size: 0.875rem;
   line-height: 1;
   cursor: pointer;
+}
+
+.jfs-pg-vue-vanilla .array-list-item-toolbar > button:hover:not(:disabled) {
+  background: var(--ui-bg-muted, #f4f4f5);
 }
 
 .jfs-pg-vue-vanilla .array-list-item-toolbar > button:disabled {
@@ -176,10 +239,16 @@
 .jfs-pg-vue-vanilla .array-list-item-content.expanded {
   display: block;
   padding: 0.75rem;
+  color: var(--ui-text, #3f3f46);
 }
 
 .jfs-pg-vue-vanilla .array-list-no-data {
   font-size: 0.8125rem;
-  color: #71717a;
+  color: var(--ui-text-muted, #71717a);
   padding: 0.25rem 0;
+}
+
+.jfs-pg-vue-vanilla .categorization,
+.jfs-pg-vue-vanilla .categorization-stepper {
+  color: var(--ui-text, #3f3f46);
 }

@@ -28,12 +28,14 @@ import MultiFrameworkFormPreview from "../preview/MultiFrameworkFormPreview.vue"
 <style scoped>
 .jfs-preview-island__pane {
   padding: 0.75rem 1rem 1rem;
-  background: #fafafa;
+  background: var(--ui-bg-muted, #fafafa);
+  color: var(--ui-text, #3f3f46);
+  color-scheme: inherit;
 }
 
 .jfs-preview-island__note {
   margin: 0 0 0.75rem;
   font-size: 0.8125rem;
-  color: #52525b;
+  color: var(--ui-text-muted, #52525b);
 }
 </style>
