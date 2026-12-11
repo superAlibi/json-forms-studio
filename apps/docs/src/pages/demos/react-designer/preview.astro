@@ -11,8 +11,18 @@ import FormPreviewDemo from "../../../components/demos/FormPreviewDemo.vue"
   framework="react"
   demoId="preview"
 >
-  <div class="jfs-react-preview-stack">
-    <ReactPreviewIslandDemo client:only="react" />
+  <div class="jfs-react-preview-stack" data-testid="react-preview-split-root">
+    <div class="jfs-react-preview-stack__editor" data-testid="react-preview-editor">
+      <ReactPreviewIslandDemo client:only="react" />
+    </div>
+    <div
+      class="jfs-preview-split"
+      role="separator"
+      aria-orientation="horizontal"
+      aria-label="Resize preview"
+      tabindex="0"
+      data-testid="react-preview-split"
+    ></div>
     <section class="jfs-react-preview-stack__preview" data-testid="react-island-preview">
       <p class="jfs-react-preview-stack__note">
         Preview is nested in the React demo island (JSON Forms consumer demo).
@@ -23,21 +33,61 @@ import FormPreviewDemo from "../../../components/demos/FormPreviewDemo.vue"
   </div>
 </DemoAppLayout>
 
+<script>
+  import { attachPreviewSplit } from "../../../components/demos/previewSplit"
+
+  const root = document.querySelector<HTMLElement>(
+    "[data-testid='react-preview-split-root']",
+  )
+  const preview = root?.querySelector<HTMLElement>(
+    "[data-testid='react-island-preview']",
+  )
+  const splitter = root?.querySelector<HTMLElement>(
+    "[data-testid='react-preview-split']",
+  )
+  if (root && preview && splitter) {
+    attachPreviewSplit({
+      container: root,
+      preview,
+      scrollPane: preview,
+      storageKey: "jfs-react-preview-split",
+      splitter,
+    })
+  }
+</script>
+
 <style>
   .jfs-react-preview-stack {
     display: flex;
     flex-direction: column;
-    min-height: 100%;
+    min-height: 0;
     height: 100%;
+    overflow: hidden;
   }
 
-  .jfs-react-preview-stack > :first-child {
-    flex: 1 1 55%;
-    min-height: 16rem;
+  .jfs-react-preview-stack__editor {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .jfs-react-preview-stack__editor .jfs-demo-frame,
+  .jfs-react-preview-stack__editor .jfs-demo-frame--tall {
+    flex: 1 1 auto;
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100%;
   }
 
   .jfs-react-preview-stack__preview {
     flex: 0 0 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: auto;
+    overscroll-behavior: contain;
     border-top: 1px solid var(--ui-border, #e4e4e7);
     background: var(--ui-bg-muted, #fafafa);
     color: var(--ui-text, #3f3f46);
@@ -54,5 +104,6 @@ import FormPreviewDemo from "../../../components/demos/FormPreviewDemo.vue"
   .jfs-react-preview-stack__preview .jfs-demo-frame {
     min-height: 18rem;
     height: auto;
+    overflow: visible;
   }
 </style>
