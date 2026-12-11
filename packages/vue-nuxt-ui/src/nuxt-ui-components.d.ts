@@ -12,6 +12,8 @@ declare module "vue" {
     USelect: (typeof import("@nuxt/ui/components/Select.vue"))["default"]
     UInput: (typeof import("@nuxt/ui/components/Input.vue"))["default"]
     UTextarea: (typeof import("@nuxt/ui/components/Textarea.vue"))["default"]
+    UTooltip: (typeof import("@nuxt/ui/components/Tooltip.vue"))["default"]
+    UCheckbox: (typeof import("@nuxt/ui/components/Checkbox.vue"))["default"]
   }
 }
 

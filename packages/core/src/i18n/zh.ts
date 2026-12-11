@@ -69,10 +69,11 @@ export const zh: Translation = {
   groupOptionsDescription: "JSON Forms Control 高级渲染设置（嵌套 options 对象）。",
   groupOptionsDescriptionArray:
     "JSON Forms Control 高级渲染设置（含数组相关选项）。",
-  groupRuleTitle: "Side-effect conditions",
-  groupRuleSubtitle: "副作用条件",
+  groupRuleTitle: "条件副作用",
+  groupRuleSubtitle: "",
   groupRuleDescription:
     "何时/如何施加副作用（例如始终 Hide）。与基础字段分开；从不写入 hide 选项标志。",
+  groupDescriptionHelp: "查看说明",
 
   fieldScope: "Scope",
   fieldLabel: "标签",

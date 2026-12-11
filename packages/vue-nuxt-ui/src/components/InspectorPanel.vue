@@ -249,11 +249,11 @@ const panelTypeItems = computed(() => [
             : undefined
         "
       >
-        <header class="space-y-0.5">
+        <header class="flex items-center gap-1 min-w-0">
           <button
             v-if="group.collapsible"
             type="button"
-            class="flex w-full items-start gap-2 text-left rounded-sm hover:bg-elevated/60 -mx-1 px-1 py-0.5"
+            class="flex min-w-0 flex-1 items-center gap-1.5 text-left rounded-sm hover:bg-elevated/60 -mx-1 px-1 py-0.5"
             :data-testid="`inspector-group-toggle-${group.id}`"
             :aria-expanded="isGroupExpanded(group)"
             @click="toggleGroup(group)"
@@ -264,30 +264,11 @@ const panelTypeItems = computed(() => [
                   ? 'i-lucide-chevron-down'
                   : 'i-lucide-chevron-right'
               "
-              class="size-3.5 text-muted shrink-0 mt-0.5"
+              class="size-3.5 text-muted shrink-0"
             />
-            <span class="min-w-0 flex-1 space-y-0.5">
-              <span
-                class="flex flex-wrap items-baseline gap-x-1.5 text-xs font-semibold tracking-wide uppercase text-muted"
-              >
-                <span>{{ group.title }}</span>
-                <span
-                  v-if="group.subtitle"
-                  class="normal-case font-normal tracking-normal text-[11px]"
-                >
-                  （{{ group.subtitle }}）
-                </span>
-              </span>
-              <span
-                v-if="group.description"
-                class="block text-[11px] text-muted leading-snug font-normal normal-case tracking-normal"
-              >
-                {{ group.description }}
-              </span>
-            </span>
-          </button>
-          <div v-else class="space-y-0.5">
-            <h3 class="text-xs font-semibold tracking-wide uppercase text-muted">
+            <span
+              class="min-w-0 truncate whitespace-nowrap text-xs font-semibold tracking-wide uppercase text-muted"
+            >
               {{ group.title }}
               <span
                 v-if="group.subtitle"
@@ -295,14 +276,45 @@ const panelTypeItems = computed(() => [
               >
                 （{{ group.subtitle }}）
               </span>
-            </h3>
-            <p
-              v-if="group.description"
-              class="text-[11px] text-muted leading-snug"
+            </span>
+          </button>
+          <h3
+            v-else
+            class="min-w-0 truncate whitespace-nowrap text-xs font-semibold tracking-wide uppercase text-muted"
+          >
+            {{ group.title }}
+            <span
+              v-if="group.subtitle"
+              class="ml-1.5 normal-case font-normal tracking-normal text-[11px]"
             >
-              {{ group.description }}
-            </p>
-          </div>
+              （{{ group.subtitle }}）
+            </span>
+          </h3>
+          <UTooltip
+            v-if="group.description"
+            :text="group.description"
+            :delay-duration="120"
+            :disable-hoverable-content="true"
+            :content="{ side: 'bottom', sideOffset: 6, collisionPadding: 8 }"
+            :ui="{
+              content: 'pointer-events-none h-auto max-w-56 items-start py-1.5',
+              text: 'whitespace-normal text-left leading-snug',
+            }"
+          >
+            <button
+              type="button"
+              class="inline-flex size-4 shrink-0 items-center justify-center rounded-full border border-muted/60 text-[10px] font-semibold leading-none text-muted hover:bg-elevated hover:text-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              :aria-label="t.groupDescriptionHelp"
+              :data-testid="`inspector-group-help-${group.id}`"
+              @click.stop.prevent
+              @pointerdown.stop
+              @mousedown.stop
+              @keydown.enter.stop
+              @keydown.space.stop
+            >
+              ?
+            </button>
+          </UTooltip>
         </header>
 
         <div v-show="isGroupExpanded(group)" class="mt-3 space-y-3">

@@ -76,8 +76,11 @@ export interface Translation {
   groupOptionsDescription: string
   groupOptionsDescriptionArray: string
   groupRuleTitle: string
+  /** Optional gloss beside the rule group title. Empty when the title is already localized. */
   groupRuleSubtitle: string
   groupRuleDescription: string
+  /** Accessible name for the inspector group "?" help control. */
+  groupDescriptionHelp: string
 
   // —— Inspector fields (short labels; ids stay options.* / rule.*) ——
   fieldScope: string

@@ -58,8 +58,8 @@ describe("inspector property groups", () => {
     assert.equal(groups[1]!.defaultCollapsed, true)
     assert.equal(groups[2]!.kind, "object")
     assert.equal(groups[2]!.objectKey, "rule")
-    assert.equal(groups[2]!.title, "Side-effect conditions")
-    assert.equal(groups[2]!.subtitle, "副作用条件")
+    assert.equal(groups[2]!.title, "Conditional side effects")
+    assert.equal(groups[2]!.subtitle, undefined)
     assert.equal(groups[2]!.collapsible, true)
     assert.equal(groups[2]!.defaultCollapsed, true)
 
@@ -119,6 +119,9 @@ describe("inspector property groups", () => {
       messages: zh,
     })
     assert.equal(groups[1]!.title, zh.groupOptionsTitle)
+    assert.equal(groups[2]!.title, "条件副作用")
+    assert.equal(groups[2]!.title, zh.groupRuleTitle)
+    assert.equal(zh.groupRuleTitle, "条件副作用")
     const readonly = groups[1]!.fields.find((f) => f.id === "options.readonly")!
     assert.equal(readonly.id, "options.readonly")
     assert.equal(readonly.label, zh.fieldOptionsReadonly)
