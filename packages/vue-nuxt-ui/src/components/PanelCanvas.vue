@@ -164,7 +164,7 @@ function slotClass(target: DropTarget, horizontal: boolean) {
 
 <template>
   <div
-    class="flex flex-1 flex-col rounded-lg border border-default bg-elevated/30 min-h-64 p-3 gap-2"
+    class="flex flex-1 flex-col rounded-lg border border-default bg-elevated/30 min-h-64 min-w-0 max-h-full overflow-auto p-3 gap-2"
     data-testid="panel-canvas"
     @dragover="onDragOver($event, { location: 'root' })"
     @dragleave="onDragLeave({ location: 'root' })"
@@ -188,7 +188,7 @@ function slotClass(target: DropTarget, horizontal: boolean) {
 
     <template v-else>
       <div
-        class="flex flex-1 gap-1 justify-start content-start"
+        class="flex w-full shrink-0 gap-1 justify-start content-start"
         :class="
           isHorizontalRoot
             ? 'flex-row flex-wrap items-start'
@@ -933,7 +933,7 @@ function slotClass(target: DropTarget, horizontal: boolean) {
       </div>
 
       <div
-        class="mt-2 h-8 rounded border border-dashed text-center text-[11px] text-muted leading-8"
+        class="mt-2 h-8 w-full shrink-0 rounded border border-dashed text-center text-[11px] text-muted leading-8"
         :class="
           isActive({ location: 'root' })
             ? 'border-primary bg-primary/5 text-primary'
