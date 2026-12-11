@@ -20,7 +20,7 @@ Control 的检查器原先把 `label` / `description`、`options.readonly`、Hid
    1. **`basic`（`kind: "scalars"`）**：顶层非对象字段 — `scope`、`label`、`description`、`path`（及 detail 子字段提示）。**始终展开**。
    2. **`options`（`kind: "object"`）**：**Advanced options** — JSON Forms `options`；通用 `readonly` / `showUnfocusedDescription`；**array Control** 额外暴露 `showSortButtons`、`elementLabelProp`，有 `detail` 时只读摘要（字段仍在画布编辑，见 ADR-0009）。**可折叠，默认折叠**。
    3. **`rule`（`kind: "object"`）**：**Side-effect conditions / 副作用条件** — 说明何时/如何施加 JSON Forms `rule` effect（设计器 Hide → `rule.effect = HIDE`；从不写 `options.hide`）。与 `options` 同级放置、**可折叠，默认折叠**；不与 basic 混排。
-3. **`@jfs/designer-vue` / `@jfs/designer-react`** 均消费同一分组 API；UI chrome 可不同，**分组身份、顺序、可折叠语义**不得分叉。复选框等字段的 **UI 标签**使用短名（如 `readonly`），**不得**再拼上 `options.` / `rule.` 前缀；`field.id` 仍为完整路径（如 `options.readonly`）供读写/patch。
+3. **`@jfs/designer-nuxt-ui` / `@jfs/designer-react-css`** 均消费同一分组 API；UI chrome 可不同，**分组身份、顺序、可折叠语义**不得分叉。复选框等字段的 **UI 标签**使用短名（如 `readonly`），**不得**再拼上 `options.` / `rule.` 前缀；`field.id` 仍为完整路径（如 `options.readonly`）供读写/patch。
 4. **删除按钮**不属于属性分组，仍放在各组之下的操作区。
 
 ## Consequences

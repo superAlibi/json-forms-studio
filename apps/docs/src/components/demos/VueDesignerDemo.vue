@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { markRaw } from "vue"
-import { defineRender, rankWith, isSlot } from "@jfs/designer-vue"
+import { defineRender, rankWith, isSlot } from "@jfs/designer-nuxt-ui"
 import type { Component } from "vue"
 import VueDemoHost from "./VueDemoHost.vue"
 import CustomLeftPalette from "./slots/CustomLeftPalette.vue"

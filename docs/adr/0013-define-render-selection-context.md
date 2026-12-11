@@ -30,7 +30,7 @@ ADR-0008 开放了三栏级 `defineRender` 槽位，右栏已提供 `selectionHi
 
 3. **所有权**  
    - 解析与上下文构建在 `@jfs/core`（`resolveSelectedUiSchema`、`resolveSelectedJsonSchema`、`buildSelectionRenderContext`）。  
-   - `@jfs/vue` / `@jfs/designer-react` 在 dispatch 时传入该上下文；Nuxt UI / React 默认 Inspector 消费 `options`/`rule` 覆盖。
+   - `@jfs/vue` / `@jfs/designer-react-css` 在 dispatch 时传入该上下文；Nuxt UI / React 默认 Inspector 消费 `options`/`rule` 覆盖。
 
 4. **产品边界不变**  
    - 设计器包只编辑 ui-schema；不引入 JSON Forms runtime preview。自定义 options UI 仍是设计器 chrome 扩展，不是表单预览。

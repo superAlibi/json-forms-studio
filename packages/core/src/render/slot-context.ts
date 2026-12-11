@@ -42,7 +42,7 @@ export type PaletteDndGuide = {
   summary: string
   /** Ordered rules custom palettes should honor. */
   rules: string[]
-  /** Suggested HTML5 / dataTransfer MIME hint (designer-vue uses this). */
+  /** Suggested HTML5 / dataTransfer MIME hint (designer-nuxt-ui uses this). */
   mimeType: string
   /** Payload `kind` values produced by palette / canvas drags. */
   dragPayloadKinds: ReadonlyArray<

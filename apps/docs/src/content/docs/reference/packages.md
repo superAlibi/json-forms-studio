@@ -9,8 +9,8 @@ description: npm scope @jfs package map.
 | `@jfs/vue` | `packages/vue` | **Headless** Vue designer (state / slots / DnD / i18n; no UI library) |
 | `@jfs/vue-nuxt-ui` | `packages/vue-nuxt-ui` | Nuxt UI chrome skin — **Tailwind** + exports **`cn`** |
 | `@jfs/vue-shadcn` | `packages/vue-shadcn` | shadcn-vue chrome skeleton — **Tailwind** + exports **`cn`** |
-| `@jfs/designer-vue` | `packages/designer-vue` | Compat re-export of `@jfs/vue-nuxt-ui` |
-| `@jfs/designer-react` | `packages/designer-react` | React component library — no form preview |
+| `@jfs/designer-nuxt-ui` | `packages/designer-nuxt-ui` | Compat re-export of `@jfs/vue-nuxt-ui` |
+| `@jfs/designer-react-css` | `packages/designer-react-css` | React designer chrome styled with plain CSS — no form preview |
 | `@jfs/docs` | `apps/docs` | Starlight docs + framework demo islands |
 | `@jfs/jsonforms-nuxt-ui` | `packages/jsonforms-nuxt-ui` | Nuxt UI JSON Forms controls and layouts — **Tailwind** + exports **`cn`**. Separate from designer packages. |
 | `@jfs/playground` | `apps/playground` | Standalone Nuxt playground that consumes `@jfs/jsonforms-nuxt-ui` (`http://127.0.0.1:4340`) |

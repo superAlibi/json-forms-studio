@@ -102,24 +102,24 @@ export default defineConfig({
           ),
         },
         {
-          find: "@jfs/designer-vue",
+          find: "@jfs/designer-nuxt-ui",
           replacement: fileURLToPath(
-            new URL("../../packages/designer-vue/src/index.ts", import.meta.url),
+            new URL("../../packages/designer-nuxt-ui/src/index.ts", import.meta.url),
           ),
         },
         {
-          find: "@jfs/designer-react/styles.css",
+          find: "@jfs/designer-react-css/styles.css",
           replacement: fileURLToPath(
             new URL(
-              "../../packages/designer-react/src/styles.css",
+              "../../packages/designer-react-css/src/styles.css",
               import.meta.url,
             ),
           ),
         },
         {
-          find: "@jfs/designer-react",
+          find: "@jfs/designer-react-css",
           replacement: fileURLToPath(
-            new URL("../../packages/designer-react/src/index.ts", import.meta.url),
+            new URL("../../packages/designer-react-css/src/index.ts", import.meta.url),
           ),
         },
       ],

@@ -1,5 +1,5 @@
 /**
- * @jfs/designer-react — ui-schema designer chrome (component library).
+ * @jfs/designer-react-css — ui-schema designer chrome styled with plain CSS.
  * DesignerShell is palette / canvas / inspector only — app toolbars
  * (sample / import / export) belong in the host demo shell.
  * Consumes `@jfs/core` `defineRender` via `renderers`; optional controlled `document`.
