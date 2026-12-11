@@ -2,8 +2,8 @@
 import { defineComponent } from "vue"
 import { rendererProps } from "@jsonforms/vue"
 import type { ControlElement } from "@jsonforms/core"
-import { playgroundMessages } from "../../../i18n/locale"
-import { formatMessage } from "../../../i18n/messages"
+import { formatMessage, jsonFormsNuxtUiMessages } from "../i18n"
+import { cn } from "../cn"
 import {
   parseFileRefs,
   readMaxUploads,
@@ -38,7 +38,7 @@ export default defineComponent({
   },
   computed: {
     copy() {
-      return playgroundMessages.value
+      return jsonFormsNuxtUiMessages.value
     },
     maxUploads(): number {
       return readMaxUploads(this.control?.uischema)
@@ -51,6 +51,9 @@ export default defineComponent({
     },
     scopeKey(): string {
       return String(this.control?.path ?? "file-ref")
+    },
+    panelClass(): string {
+      return cn("space-y-2 rounded-md border border-default bg-elevated/40 p-3")
     },
     noticeText(): string {
       const notice = this.notice
@@ -137,7 +140,7 @@ export default defineComponent({
     :data-max-uploads="String(maxUploads)"
     :data-path="scopeKey"
   >
-    <div class="space-y-2 rounded-md border border-default bg-elevated/40 p-3">
+    <div :class="panelClass">
       <div class="flex items-center justify-between gap-2 text-xs text-muted">
         <span data-testid="file-ref-limit-label">
           {{ copy.maxFiles }}: {{ maxUploads }}

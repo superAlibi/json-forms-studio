@@ -2,8 +2,7 @@
 import { defineComponent } from "vue"
 import { rendererProps, DispatchRenderer } from "@jsonforms/vue"
 import type { ControlElement, JsonSchema, UISchemaElement } from "@jsonforms/core"
-import { playgroundMessages } from "../../../i18n/locale"
-import { formatMessage } from "../../../i18n/messages"
+import { formatMessage, jsonFormsNuxtUiMessages } from "../i18n"
 import { useControlBinding } from "../useControl"
 
 type ItemSchema = JsonSchema & {
@@ -85,13 +84,13 @@ export default defineComponent({
       return { type: "Control", scope: "#", label: false } as unknown as UISchemaElement
     },
     addItemLabel(): string {
-      return playgroundMessages.value.addItem
+      return jsonFormsNuxtUiMessages.value.addItem
     },
     removeItemLabel(): string {
-      return playgroundMessages.value.removeItem
+      return jsonFormsNuxtUiMessages.value.removeItem
     },
     copy() {
-      return playgroundMessages.value
+      return jsonFormsNuxtUiMessages.value
     },
   },
   methods: {

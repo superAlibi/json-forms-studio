@@ -2,8 +2,7 @@
 import { defineComponent } from "vue"
 import { rendererProps } from "@jsonforms/vue"
 import type { ControlElement } from "@jsonforms/core"
-import { playgroundMessages } from "../../../i18n/locale"
-import { formatMessage } from "../../../i18n/messages"
+import { formatMessage, jsonFormsNuxtUiMessages } from "../i18n"
 import { useControlBinding } from "../useControl"
 
 export default defineComponent({
@@ -16,7 +15,7 @@ export default defineComponent({
   },
   computed: {
     unsupportedText(): string {
-      return formatMessage(playgroundMessages.value.unsupportedControl, {
+      return formatMessage(jsonFormsNuxtUiMessages.value.unsupportedControl, {
         path: String(this.control?.path ?? ""),
       })
     },

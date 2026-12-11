@@ -12,9 +12,10 @@ description: npm scope @jfs package map.
 | `@jfs/designer-vue` | `packages/designer-vue` | Compat re-export of `@jfs/vue-nuxt-ui` |
 | `@jfs/designer-react` | `packages/designer-react` | React component library — no form preview |
 | `@jfs/docs` | `apps/docs` | Starlight docs + framework demo islands |
-| `@jfs/playground` | `apps/playground` | Standalone Nuxt playground for the file-ref Nuxt UI JSON Forms chain (`http://127.0.0.1:4340`) |
+| `@jfs/jsonforms-nuxt-ui` | `packages/jsonforms-nuxt-ui` | Nuxt UI JSON Forms controls and layouts — **Tailwind** + exports **`cn`**. Separate from designer packages. |
+| `@jfs/playground` | `apps/playground` | Standalone Nuxt playground that consumes `@jfs/jsonforms-nuxt-ui` (`http://127.0.0.1:4340`) |
 
-No `@jfs/preview-*` and no `@jfs/jsonforms-*` packages — product packaging is **ui-schema designer only**. Preview / JSON Forms modules stay under `apps/docs` as **tutorials** (e.g. `/demos/vue-designer/preview/`).
+Designer product packages stay **ui-schema designer only** and do not ship form preview. There is no `@jfs/preview-*` package. Docs demos may still illustrate JSON Forms consumers (e.g. `/demos/vue-designer/preview/`).
 
 Chrome skins **must** target Tailwind and export `cn` (`clsx` + `tailwind-merge`). Headless `@jfs/vue` does **not** depend on Tailwind.
 
