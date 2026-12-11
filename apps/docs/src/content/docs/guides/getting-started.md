@@ -32,6 +32,14 @@ pnpm --filter @jfs/docs dev
 
 Open `http://127.0.0.1:4330` (preferred local docs port).
 
+The file-ref → Nuxt UI JSON Forms chain runs in the standalone playground, not in Astro islands:
+
+```bash
+pnpm --filter @jfs/playground dev
+```
+
+Open `http://127.0.0.1:4340`. Designer packages still only edit ui-schema; this playground hosts the JSON Forms consumer.
+
 ## Docs vs demos
 
 - **Guides / reference** use the normal Starlight docs chrome (sidebar + TOC).

@@ -58,6 +58,7 @@
 | [ADR-0012](./adr/0012-vue-uiless-and-ui-packages.md) | Vue uiless `@jfs/vue` + 皮肤包（Tailwind/`cn`）；不发布 JSON Forms 适配包 | **Accepted** |
 | [ADR-0013](./adr/0013-define-render-selection-context.md) | defineRender 选中上下文：uiSchema + resolved jsonSchema；options/rule 槽 | **Accepted** |
 | [ADR-0014](./adr/0014-nested-panel-slots.md) | 嵌套面板槽：palette/inspector 子槽；父覆盖则子失效 | **Accepted** |
+| [ADR-0015](./adr/0015-file-ref-nuxt-ui-playground.md) | file-ref 链路：设计器 options → playground Nuxt UI JSON Forms | **Accepted** |
 
 ### Changelog（决策）
 

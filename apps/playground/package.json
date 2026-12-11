@@ -1,0 +1,31 @@
+{
+  "name": "@jfs/playground",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Standalone Vite Vue playground: Nuxt UI designer + JSON Forms Nuxt UI consumer (file-ref chain)",
+  "type": "module",
+  "scripts": {
+    "predev": "pnpm --filter @jfs/core build",
+    "dev": "vite --host 127.0.0.1 --port 4340",
+    "prebuild": "pnpm --filter @jfs/core build",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4340",
+    "typecheck": "pnpm run predev && vue-tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@jfs/core": "workspace:*",
+    "@jfs/vue-nuxt-ui": "workspace:*",
+    "@jsonforms/core": "3.6.0",
+    "@jsonforms/vue": "3.6.0",
+    "@nuxt/ui": "^4.3.0",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.0.0",
+    "vue-tsc": "^2.2.0"
+  }
+}

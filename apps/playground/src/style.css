@@ -1,0 +1,17 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@source "../../../packages/vue-nuxt-ui/src/**/*.{vue,ts,js}";
+@source "./**/*.{vue,ts}";
+
+html,
+body,
+#app {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--ui-bg-muted, #f4f4f5);
+  color: var(--ui-text, #18181b);
+}

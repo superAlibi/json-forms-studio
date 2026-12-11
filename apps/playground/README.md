@@ -1,0 +1,27 @@
+# `@jfs/playground`
+
+Standalone Vite + Vue app for the `file-ref` chain. It hosts the Nuxt UI designer and a custom JSON Forms renderer set that paints with Nuxt UI.
+
+This app is intentionally outside Astro islands so Nuxt UI and JSON Forms run in a normal Vue host.
+
+## Run
+
+From the repository root:
+
+```bash
+pnpm install
+pnpm --filter @jfs/core build
+pnpm --filter @jfs/playground dev
+```
+
+Open http://127.0.0.1:4340
+
+## What it shows
+
+1. The sample schema includes string properties with `format: "file-ref"`.
+2. Selecting that control replaces Advanced options via `defineRender` on the `options` slot. The tester receives the selected `uiSchema` and the resolved `jsonSchema`. Changing **Max upload count** writes `options.maxUploads`.
+3. The preview passes the active step ui-schema into JSON Forms. The file-ref renderer reads `format: "file-ref"` and `options.maxUploads`.
+
+File upload is stubbed: chosen files stay in the browser as `local:<filename>` references. Nothing is uploaded to a server.
+
+Designer packages still only edit ui-schema. Preview lives in this playground.

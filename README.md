@@ -11,6 +11,7 @@ This product designs and exports **ui-schema** (bound to an existing json-schema
 - **Compat:** `@jfs/designer-vue` re-exports `@jfs/vue-nuxt-ui`
 - **React designer:** `@jfs/designer-react`
 - **Docs + demos:** `apps/docs` (Astro Starlight)
+- **file-ref playground:** `apps/playground` (standalone Vite Vue; Nuxt UI JSON Forms consumer)
 - **Extension API:** `defineRender` in `@jfs/core` (palette / designArea / inspector)
 
 ## Layout
@@ -24,6 +25,7 @@ This product designs and exports **ui-schema** (bound to an existing json-schema
 | `packages/designer-vue` | `@jfs/designer-vue` | Compat re-export → `@jfs/vue-nuxt-ui` |
 | `packages/designer-react` | `@jfs/designer-react` | React designer component library |
 | `apps/docs` | `@jfs/docs` | Starlight docs + per-framework demos / tutorials |
+| `apps/playground` | `@jfs/playground` | Standalone Vite Vue host for the file-ref → Nuxt UI JSON Forms chain |
 
 See [ADR-0012](./docs/adr/0012-vue-uiless-and-ui-packages.md) for package boundaries. **No** `@jfs/jsonforms-*` / `@jfs/preview-*` packages.
 
@@ -38,6 +40,7 @@ See [ADR-0012](./docs/adr/0012-vue-uiless-and-ui-packages.md) for package bounda
 pnpm install
 pnpm --filter @jfs/core build
 pnpm dev              # apps/docs → http://127.0.0.1:4330
+pnpm dev:playground   # apps/playground → http://127.0.0.1:4340
 ```
 
 Other scripts:
