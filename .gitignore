@@ -17,3 +17,6 @@ packages/*/components.d.ts
 apps/playground/auto-imports.d.ts
 apps/playground/components.d.ts
 apps/playground/dist
+apps/playground/.output
+apps/playground/.data
+apps/playground/.nitro

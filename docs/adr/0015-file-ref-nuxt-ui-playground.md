@@ -25,7 +25,7 @@
    自定义 renderer 在渲染时读取 `format: file-ref` 与 `options.maxUploads`，用 Nuxt UI 画出字段。上传是本地 stub：选中的文件名保存为 `local:<filename>`，不发送到服务器。
 
 4. **宿主是 `apps/playground`**  
-   Vite + Vue 独立应用，端口 `4340`。文档可以链接到该应用的启动方式。设计器包不内置表单预览。
+   Nuxt 独立应用，端口 `4340`。文档可以链接到该应用的启动方式。设计器包不内置表单预览。该应用不启动、也不依赖 Astro 文档站。
 
 ## Consequences
 
@@ -37,3 +37,4 @@
 ## Changelog
 
 - 2026-12-11：Accepted；落地 file-ref 设计器 options 与 Nuxt UI JSON Forms playground。
+- 2026-12-11：playground 宿主改为 Nuxt，端口仍为 `4340`。

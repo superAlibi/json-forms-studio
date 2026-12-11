@@ -1,12 +1,12 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 
-@source "../../../packages/vue-nuxt-ui/src/**/*.{vue,ts,js}";
-@source "./**/*.{vue,ts}";
+@source "../../../../../packages/vue-nuxt-ui/src/**/*.{vue,ts,js}";
+@source "../../../**/*.{vue,ts}";
 
 html,
 body,
-#app {
+#__nuxt {
   margin: 0;
   height: 100%;
 }

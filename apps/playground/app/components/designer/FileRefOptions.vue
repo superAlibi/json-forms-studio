@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue"
 import type { ControlNode, OptionsSlotProps } from "@jfs/core"
-import { usePlaygroundI18n } from "../i18n/usePlaygroundI18n"
+import { usePlaygroundI18n } from "../../i18n/usePlaygroundI18n"
 
 const props = defineProps<OptionsSlotProps>()
 const { messages } = usePlaygroundI18n()

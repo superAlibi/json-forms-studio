@@ -2,7 +2,7 @@
 import { defineComponent } from "vue"
 import { rendererProps, DispatchRenderer } from "@jsonforms/vue"
 import type { ControlElement } from "@jsonforms/core"
-import { playgroundMessages } from "../../i18n/locale"
+import { playgroundMessages } from "../../../i18n/locale"
 import { useControlBinding } from "../useControl"
 
 /** Minimal array renderer so object-array schemas still show something. */
