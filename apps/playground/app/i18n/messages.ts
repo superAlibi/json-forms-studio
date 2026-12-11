@@ -27,6 +27,12 @@ export type PlaygroundMessages = {
   remove: string
   uploadStubHint: string
   addItem: string
+  removeItem: string
+  itemLabel: string
+  samplesLabel: string
+  sampleFileRef: string
+  sampleObject: string
+  sampleArray: string
   unsupportedControl: string
   noticeKeptOne: string
   noticeKeptMany: string
@@ -60,6 +66,12 @@ export const playgroundEn: PlaygroundMessages = {
   uploadStubHint:
     "Upload is stubbed. Selected names are stored as local file references.",
   addItem: "Add item",
+  removeItem: "Remove item",
+  itemLabel: "Item {index}",
+  samplesLabel: "Samples",
+  sampleFileRef: "File references",
+  sampleObject: "Object (nested)",
+  sampleArray: "Array (items)",
   unsupportedControl: "Unsupported control at {path}",
   noticeKeptOne:
     "Kept the first {count} file reference after maxUploads changed.",
@@ -95,6 +107,12 @@ export const playgroundZh: PlaygroundMessages = {
   remove: "移除",
   uploadStubHint: "上传为本地占位。选中的文件名保存为本地文件引用。",
   addItem: "添加一项",
+  removeItem: "移除该项",
+  itemLabel: "第 {index} 项",
+  samplesLabel: "示例",
+  sampleFileRef: "文件引用",
+  sampleObject: "对象（嵌套属性）",
+  sampleArray: "数组（条目）",
   unsupportedControl: "不支持的控件：{path}",
   noticeKeptOne: "maxUploads 变更后保留了前 {count} 个文件引用。",
   noticeKeptMany: "maxUploads 变更后保留了前 {count} 个文件引用。",
