@@ -36,7 +36,7 @@ function onMaxUploads(value: string | number) {
 </script>
 
 <template>
-  <div class="space-y-3" data-testid="file-ref-options">
+  <div class="w-full space-y-3" data-testid="file-ref-options">
     <p class="text-xs text-muted">
       {{ messages.resolvedSchema }}:
       <span class="font-mono" data-testid="file-ref-schema-type">{{
@@ -53,12 +53,14 @@ function onMaxUploads(value: string | number) {
     <UFormField
       :label="messages.maxUploadCount"
       :description="messages.maxUploadCountHint"
+      class="w-full"
     >
       <UInput
         type="number"
         :min="1"
         :max="20"
         :model-value="maxUploads"
+        class="w-full"
         data-testid="file-ref-max-uploads"
         @update:model-value="onMaxUploads"
       />

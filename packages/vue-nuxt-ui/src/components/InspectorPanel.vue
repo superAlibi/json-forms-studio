@@ -189,7 +189,7 @@ const panelTypeItems = computed(() => [
     </div>
 
     <div v-else-if="target.kind === 'panel'" class="p-4 space-y-4">
-      <UFormField :label="t.rootOrientation">
+      <UFormField :label="t.rootOrientation" class="w-full">
         <USelect
           v-model="panelType"
           :items="panelTypeItems"
@@ -203,7 +203,7 @@ const panelTypeItems = computed(() => [
     </div>
 
     <div v-else-if="target.kind === 'container'" class="p-4 space-y-4">
-      <UFormField :label="t.layoutType">
+      <UFormField :label="t.layoutType" class="w-full">
         <USelect
           v-model="containerType"
           :items="containerTypeItems"
@@ -211,8 +211,12 @@ const panelTypeItems = computed(() => [
           class="w-full"
         />
       </UFormField>
-      <UFormField :label="t.labelGroup">
-        <UInput v-model="containerLabel" :placeholder="t.optionalGroupLabel" />
+      <UFormField :label="t.labelGroup" class="w-full">
+        <UInput
+          v-model="containerLabel"
+          :placeholder="t.optionalGroupLabel"
+          class="w-full"
+        />
       </UFormField>
       <p class="text-xs text-muted font-mono break-all">{{ target.path }}</p>
       <UButton
@@ -317,7 +321,10 @@ const panelTypeItems = computed(() => [
           </UTooltip>
         </header>
 
-        <div v-show="isGroupExpanded(group)" class="mt-3 space-y-3">
+        <div
+          v-show="isGroupExpanded(group)"
+          class="mt-3 w-full space-y-3 [&>*]:w-full [&_[data-slot=root]]:w-full [&_button[role=combobox]]:w-full [&_input]:w-full [&_select]:w-full [&_textarea]:w-full"
+        >
           <component
             :is="generalRenderer"
             v-if="group.id === 'basic' && generalRenderer && selectionSlotProps"
@@ -348,6 +355,7 @@ const panelTypeItems = computed(() => [
               <UFormField
                 v-else-if="field.control === 'readonly-text'"
                 :label="field.label"
+                class="w-full"
               >
                 <p
                   v-if="field.description"
@@ -366,6 +374,7 @@ const panelTypeItems = computed(() => [
               <UFormField
                 v-else-if="field.control === 'text'"
                 :label="field.label"
+                class="w-full"
               >
                 <p
                   v-if="field.description"
@@ -376,6 +385,7 @@ const panelTypeItems = computed(() => [
                 <UInput
                   :model-value="String(fieldValue(field))"
                   :placeholder="field.placeholder"
+                  class="w-full"
                   :data-testid="field.testId"
                   @update:model-value="setField(field.id, $event)"
                 />
@@ -384,6 +394,7 @@ const panelTypeItems = computed(() => [
               <UFormField
                 v-else-if="field.control === 'textarea'"
                 :label="field.label"
+                class="w-full"
               >
                 <p
                   v-if="field.description"
@@ -395,12 +406,13 @@ const panelTypeItems = computed(() => [
                   :model-value="String(fieldValue(field))"
                   :rows="2"
                   autoresize
+                  class="w-full"
                   :data-testid="field.testId"
                   @update:model-value="setField(field.id, $event)"
                 />
               </UFormField>
 
-              <div v-else-if="field.control === 'checkbox'" class="space-y-1">
+              <div v-else-if="field.control === 'checkbox'" class="w-full space-y-1">
                 <UCheckbox
                   :model-value="Boolean(fieldValue(field))"
                   :label="field.label"
