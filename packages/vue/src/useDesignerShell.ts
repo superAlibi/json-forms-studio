@@ -345,12 +345,14 @@ export function useDesignerShell(
         })
         return
       }
-      if (blocking.some((i) => i.code === "NESTING_TOO_DEEP")) {
+      const depthWarning = result.issues.find(
+        (i) => i.code === "NESTING_DEPTH_WARNING",
+      )
+      if (depthWarning && result.doc !== doc.value) {
         toast.add({
-          title: "Nesting limit",
-          description: blocking.find((i) => i.code === "NESTING_TOO_DEEP")
-            ?.message,
-          color: "error",
+          title: "Deep nesting",
+          description: depthWarning.message,
+          color: "warning",
         })
       }
     }

@@ -1,13 +1,21 @@
 import { createId } from "./ids.js"
 import { getActiveStep, isStepEmpty } from "./document.js"
-import { isContainerNode, isControlNode, validatePanelNesting } from "./nesting.js"
+import {
+  collectNestingDepthWarnings,
+  isContainerNode,
+  isControlNode,
+  validatePanelNesting,
+} from "./nesting.js"
 import { canDrop } from "./placement.js"
 import {
+  adjustIndicesAfterRemoval,
+  containerPathOf,
   getActivePanel,
   getNodeAtPath,
   insertAtRoot,
   insertIntoContainer,
   insertIntoDetail,
+  pathFromIndices,
   removeAtPath,
   parsePath,
 } from "./paths.js"
@@ -21,6 +29,8 @@ import type {
   DragPayload,
   DropTarget,
   JsonSchema,
+  LayoutElement,
+  PanelNode,
   StepPatch,
 } from "./types.js"
 import {
@@ -229,7 +239,12 @@ export function setJsonSchema(
 export function addControl(
   doc: DesignerDocument,
   scope: string,
-  options?: { containerIndex?: number; index?: number; label?: string | boolean },
+  options?: {
+    containerIndex?: number
+    containerPath?: string
+    index?: number
+    label?: string | boolean
+  },
 ): CommandResult {
   const payload: DragPayload = {
     kind: "palette-property",
@@ -237,13 +252,19 @@ export function addControl(
     label: options?.label,
   }
   const target: DropTarget =
-    options?.containerIndex !== undefined
+    options?.containerPath !== undefined
       ? {
           location: "container",
-          containerIndex: options.containerIndex,
+          containerPath: options.containerPath,
           index: options.index,
         }
-      : { location: "root", index: options?.index }
+      : options?.containerIndex !== undefined
+        ? {
+            location: "container",
+            containerIndex: options.containerIndex,
+            index: options.index,
+          }
+        : { location: "root", index: options?.index }
   return applyDrop(doc, payload, target)
 }
 
@@ -318,6 +339,55 @@ export function setPanelOrientation(
   return { doc: next, issues: [] }
 }
 
+function placementIssues(panel: PanelNode): DesignerIssue[] {
+  return [...validatePanelNesting(panel), ...collectNestingDepthWarnings(panel)]
+}
+
+function insertNodes(
+  panel: PanelNode,
+  target: DropTarget,
+  nodes: LayoutElement[],
+): DesignerIssue | undefined {
+  if (target.location === "root") {
+    let insertIndex = target.index
+    for (const node of nodes) {
+      insertAtRoot(panel, node, insertIndex)
+      if (insertIndex !== undefined) insertIndex += 1
+    }
+    return undefined
+  }
+  if (target.location !== "container") {
+    return {
+      code: "DETAIL_DROP_REJECTED",
+      message: "Cannot drop palette items into array detail.",
+    }
+  }
+  const containerPath = containerPathOf(target)
+  if (!containerPath) {
+    return {
+      code: "CONTAINER_NOT_FOUND",
+      message: "Container drop target is missing a path.",
+    }
+  }
+  let insertIndex = target.index
+  for (const node of nodes) {
+    const ok = insertIntoContainer(panel, containerPath, node, insertIndex)
+    if (!ok) {
+      return {
+        code: "CONTAINER_NOT_FOUND",
+        message: `No container at path "${containerPath}".`,
+      }
+    }
+    if (insertIndex !== undefined) insertIndex += 1
+  }
+  return undefined
+}
+
+function sameParentList(source: number[], targetParent: number[]): boolean {
+  if (source.length - 1 !== targetParent.length) return false
+  return targetParent.every((value, index) => value === source[index])
+}
+
 /**
  * Apply a palette or panel-node drop onto a target (source of truth for DnD).
  */
@@ -345,61 +415,21 @@ export function applyDrop(
     if (payload.label !== undefined) {
       container.label = payload.label
     }
-    insertAtRoot(panel, container, target.location === "root" ? target.index : undefined)
-    return { doc: next, issues: validatePanelNesting(panel) }
+    const failed = insertNodes(panel, target, [container])
+    if (failed) return { doc, issues: [failed] }
+    return { doc: next, issues: placementIssues(panel) }
   }
 
   if (payload.kind === "palette-property") {
-    // Object → Group on root; into an existing container → expand child Controls
-    // (ADR-0003: no nested Groups). Array → JSON Forms array Control (+ detail).
+    // Object → Group with nested Groups for nested object properties.
+    // Array → JSON Forms array Control (+ detail).
     const mapped = mapPalettePropertyDrop(next.jsonSchema, payload.scope, {
       label: payload.label,
       propertyKind: payload.propertyKind,
-      asGroup: target.location === "root",
+      asGroup: true,
     })
 
-    if (target.location === "root") {
-      let insertIndex = target.index
-      for (const node of mapped.nodes) {
-        insertAtRoot(panel, node, insertIndex)
-        if (insertIndex !== undefined) insertIndex += 1
-      }
-    } else if (target.location === "container") {
-      let insertIndex = target.index
-      for (const node of mapped.nodes) {
-        if (node.type !== "Control") {
-          return {
-            doc,
-            issues: [
-              {
-                code: "NESTING_TOO_DEEP",
-                message:
-                  "Object Groups can only be placed on the panel root — nested containers are not allowed.",
-              },
-            ],
-          }
-        }
-        const ok = insertIntoContainer(
-          panel,
-          target.containerIndex,
-          node,
-          insertIndex,
-        )
-        if (!ok) {
-          return {
-            doc,
-            issues: [
-              {
-                code: "CONTAINER_NOT_FOUND",
-                message: `No container at index ${target.containerIndex}.`,
-              },
-            ],
-          }
-        }
-        if (insertIndex !== undefined) insertIndex += 1
-      }
-    } else {
-      // detail — rejected by canDrop for palette payloads
+    if (target.location === "detail") {
       return {
         doc,
         issues: [
@@ -410,7 +440,9 @@ export function applyDrop(
         ],
       }
     }
-    return { doc: next, issues: validatePanelNesting(panel) }
+    const failed = insertNodes(panel, target, mapped.nodes)
+    if (failed) return { doc, issues: [failed] }
+    return { doc: next, issues: placementIssues(panel) }
   }
 
   // Move existing node — remove first, then insert (adjust indices).
@@ -486,37 +518,85 @@ export function applyDrop(
     return { doc: next, issues: [] }
   }
 
-  // Adjust target index when removing from the same list before the insert point.
-  let adjustedTarget = { ...target }
-  if (
-    from.kind === "root" &&
-    target.location === "root" &&
-    target.index !== undefined &&
-    from.index < target.index
-  ) {
-    adjustedTarget = { location: "root", index: target.index - 1 }
-  }
-  if (
-    from.kind === "inside" &&
-    target.location === "container" &&
-    target.containerIndex === from.containerIndex &&
-    target.index !== undefined &&
-    from.index < target.index
-  ) {
-    adjustedTarget = {
-      location: "container",
-      containerIndex: target.containerIndex,
-      index: target.index - 1,
+  if (from.kind !== "node") {
+    return {
+      doc,
+      issues: [
+        { code: "INVALID_PATH", message: `Invalid path "${payload.path}".` },
+      ],
     }
   }
 
-  // Moving a container onto itself / no-op
-  if (
-    from.kind === "root" &&
-    target.location === "root" &&
-    (target.index === from.index || target.index === from.index + 1)
-  ) {
-    return { doc, issues: [] }
+  const sourceIndices = from.indices
+  const sourceIndex = sourceIndices[sourceIndices.length - 1]!
+
+  let adjustedTarget: DropTarget = { ...target }
+  let targetParent: number[] = []
+
+  if (target.location === "root") {
+    targetParent = []
+    if (
+      sameParentList(sourceIndices, targetParent) &&
+      target.index !== undefined &&
+      (target.index === sourceIndex || target.index === sourceIndex + 1)
+    ) {
+      return { doc, issues: [] }
+    }
+    if (
+      sameParentList(sourceIndices, targetParent) &&
+      target.index !== undefined &&
+      sourceIndex < target.index
+    ) {
+      adjustedTarget = { location: "root", index: target.index - 1 }
+    }
+  } else if (target.location === "container") {
+    const originalPath = containerPathOf(target)
+    const parsedTarget = originalPath ? parsePath(originalPath) : null
+    if (!originalPath || !parsedTarget || parsedTarget.kind !== "node") {
+      return {
+        doc,
+        issues: [
+          {
+            code: "CONTAINER_NOT_FOUND",
+            message: "Container drop target is missing a path.",
+          },
+        ],
+      }
+    }
+    targetParent = parsedTarget.indices
+    if (
+      sameParentList(sourceIndices, targetParent) &&
+      target.index !== undefined &&
+      (target.index === sourceIndex || target.index === sourceIndex + 1)
+    ) {
+      return { doc, issues: [] }
+    }
+    let nextIndex = target.index
+    if (
+      sameParentList(sourceIndices, targetParent) &&
+      nextIndex !== undefined &&
+      sourceIndex < nextIndex
+    ) {
+      nextIndex -= 1
+    }
+    const adjustedPath = pathFromIndices(
+      adjustIndicesAfterRemoval(parsedTarget.indices, sourceIndices),
+    )
+    adjustedTarget = {
+      location: "container",
+      containerPath: adjustedPath,
+      index: nextIndex,
+    }
+  } else {
+    return {
+      doc,
+      issues: [
+        allowed.issue ?? {
+          code: "DETAIL_DROP_REJECTED",
+          message: "Cannot move a panel node into array detail.",
+        },
+      ],
+    }
   }
 
   const removed = removeAtPath(panel, payload.path)
@@ -533,67 +613,13 @@ export function applyDrop(
   }
 
   const node = removed.removed
-
-  // If we removed a root-level node before a container target index, shift containerIndex.
-  if (
-    from.kind === "root" &&
-    adjustedTarget.location === "container" &&
-    from.index < adjustedTarget.containerIndex
-  ) {
-    adjustedTarget = {
-      ...adjustedTarget,
-      containerIndex: adjustedTarget.containerIndex - 1,
-    }
+  const failed = insertNodes(panel, adjustedTarget, [node])
+  if (failed) {
+    insertAtRoot(panel, node)
+    return { doc: next, issues: [failed] }
   }
 
-  if (isContainerNode(node)) {
-    if (adjustedTarget.location !== "root") {
-      // Should have been rejected by canDrop — restore defensively.
-      insertAtRoot(panel, node, from.kind === "root" ? from.index : undefined)
-      return { doc, issues: [allowed.issue ?? {
-        code: "NESTING_TOO_DEEP",
-        message: "Cannot place a container inside another container.",
-      }] }
-    }
-    insertAtRoot(panel, node, adjustedTarget.index)
-  } else if (isControlNode(node)) {
-    if (adjustedTarget.location === "root") {
-      insertAtRoot(panel, node, adjustedTarget.index)
-    } else if (adjustedTarget.location === "container") {
-      const ok = insertIntoContainer(
-        panel,
-        adjustedTarget.containerIndex,
-        node,
-        adjustedTarget.index,
-      )
-      if (!ok) {
-        insertAtRoot(panel, node)
-        return {
-          doc: next,
-          issues: [
-            {
-              code: "CONTAINER_NOT_FOUND",
-              message: `No container at index ${adjustedTarget.containerIndex}.`,
-            },
-          ],
-        }
-      }
-    } else {
-      // detail target should have been rejected by canDrop for non-detail sources
-      insertAtRoot(panel, node, from.kind === "root" ? from.index : undefined)
-      return {
-        doc: next,
-        issues: [
-          allowed.issue ?? {
-            code: "DETAIL_DROP_REJECTED",
-            message: "Cannot move a panel Control into array detail.",
-          },
-        ],
-      }
-    }
-  }
-
-  return { doc: next, issues: validatePanelNesting(panel) }
+  return { doc: next, issues: placementIssues(panel) }
 }
 
 /** Patch a Control at path (label / description / options). */
@@ -686,13 +712,13 @@ export function updateContainer(
     return { doc, issues: [{ code: "NO_ACTIVE_STEP", message: "No active step." }] }
   }
   const parsed = parsePath(path)
-  if (!parsed || parsed.kind !== "root") {
+  if (!parsed || parsed.kind !== "node") {
     return {
       doc,
       issues: [
         {
           code: "INVALID_PATH",
-          message: "Containers can only be selected at panel root paths.",
+          message: `Invalid container path "${path}".`,
         },
       ],
     }

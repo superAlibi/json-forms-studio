@@ -38,7 +38,7 @@
 1. **步骤 chrome**：默认 **Tabs**；每个 Tab = 一步 = 一个独立 panel / ui-schema。Tags 为文档化备选（v1 不实现）。
 2. **布局 chrome**：左调色板（Containers + 属性树）；中 Tabs + panel；右选中节点检查器；通过 **Export** 产出文档 / JSON Forms bundle。
 3. **Panel**：根表面；方向 horizontal | vertical，**默认 vertical**。
-4. **嵌套**：除 panel 根容器外，内部**最多一层** grouping container（禁止深层嵌套）。
+4. **嵌套**：`VerticalLayout`、`HorizontalLayout` 与 `Group` 可以嵌套。深度达到 4 时警告设计不够合理，且不阻止编辑。
 
 ## 决策状态一览
 
@@ -46,7 +46,7 @@
 | --- | --- | --- |
 | [ADR-0001](./adr/0001-monorepo-and-package-boundaries.md) | Monorepo、`@jfs` 包边界、pnpm+TS | **Accepted** |
 | [ADR-0002](./adr/0002-step-model-tabs.md) | 步骤模型（Tabs → per-step ui-schema） | **Accepted** |
-| [ADR-0003](./adr/0003-panel-composition-nesting.md) | Panel 组合与单层容器嵌套 | **Accepted** |
+| [ADR-0003](./adr/0003-panel-composition-nesting.md) | Panel 组合与布局嵌套 | **Accepted** |
 | [ADR-0004](./adr/0004-dnd-property-palette.md) | DnD 属性调色板与 schema 绑定 | **Accepted** |
 | [ADR-0005](./adr/0005-designer-document-serialization.md) | 设计器文档状态与序列化 | **Accepted** |
 | [ADR-0006](./adr/0006-vue-nuxt-ui-host.md) | v1 宿主：Vue + Nuxt UI + Vite SPA | **Accepted** |
@@ -65,13 +65,14 @@
 - 2026-12-10：确认仓库名 `json-forms-studio`、scope `@jfs`；Vue/Nuxt UI Accepted。
 - 2026-12-10：脚手架前将 Tabs、单层嵌套、pnpm+TS、Vite SPA、序列化等 v1 默认全部标为 **Accepted**。
 - 2026-12-10：ADR-0007 经产品内预览否决后修订为：设计器无预览；playground 可本地多框架预览；不发 `@jfs/preview-*`。
+- 2026-12-11：ADR-0003 修订为允许布局嵌套；深度 4 起警告，不阻止编辑。
 
 ## 非目标（v1）
 
 - 不实现完整 json-schema 可视化编辑器（属性树来自既有 schema）。
 - 不在 v1 交付 React / Angular / Solid **设计器**包。
 - **不在 `@jfs/designer-nuxt-ui` 提供表单预览**；不发布 `@jfs/preview-*`。
-- 不以深层嵌套布局为目标；复杂表单通过多步骤拆分。
+- 过深嵌套以警告提示设计不够合理，不作为技术拒绝。
 - 不与 `json-schema-editor` 仓库混用。
 - 不以 Nuxt UI 作为 JSON Forms renderer。
 

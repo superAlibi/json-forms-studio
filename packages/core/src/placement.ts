@@ -1,5 +1,10 @@
 import { isContainerNode, isControlNode } from "./nesting.js"
-import { getNodeAtPath, isControlHostPath, parsePath } from "./paths.js"
+import {
+  containerPathOf,
+  getNodeAtPath,
+  isControlHostPath,
+  parsePath,
+} from "./paths.js"
 import type {
   DesignerIssue,
   DragPayload,
@@ -7,10 +12,9 @@ import type {
   PanelNode,
 } from "./types.js"
 
-const REJECT_NESTED_CONTAINER: DesignerIssue = {
-  code: "NESTING_TOO_DEEP",
-  message:
-    "Containers can only be placed on the panel root — nested containers are not allowed.",
+const REJECT_SELF_DESCENDANT: DesignerIssue = {
+  code: "NESTING_SELF_DESCENDANT",
+  message: "A container cannot be dropped into itself or one of its descendants.",
 }
 
 const REJECT_DETAIL_EXTERNAL: DesignerIssue = {
@@ -25,8 +29,42 @@ const REJECT_DETAIL_LEAVE: DesignerIssue = {
     "Array item fields use item-relative scopes and can only be reordered within the same array detail.",
 }
 
+function containerTargetIssue(
+  panel: PanelNode,
+  target: Extract<DropTarget, { location: "container" }>,
+): DesignerIssue | undefined {
+  const path = containerPathOf(target)
+  if (!path) {
+    return {
+      code: "CONTAINER_NOT_FOUND",
+      message: "Container drop target is missing a path.",
+    }
+  }
+  const container = getNodeAtPath(panel, path)
+  if (!container || !isContainerNode(container)) {
+    return {
+      code: "CONTAINER_NOT_FOUND",
+      message: `No container at path "${path}".`,
+    }
+  }
+  return undefined
+}
+
+function dropsIntoSelfOrDescendant(
+  fromPath: string,
+  target: DropTarget,
+): boolean {
+  if (target.location !== "container") return false
+  const containerPath = containerPathOf(target)
+  if (!containerPath) return false
+  return (
+    containerPath === fromPath || containerPath.startsWith(`${fromPath}/`)
+  )
+}
+
 /**
  * Whether a drag payload may land on the given drop target (ADR-0003 / 0004 / 0009).
+ * Nested layouts are allowed. Deep nesting warns after the drop and does not reject it.
  */
 export function canDrop(
   panel: PanelNode,
@@ -67,27 +105,16 @@ export function canDrop(
     return { ok: true }
   }
 
+  if (target.location === "container") {
+    const missing = containerTargetIssue(panel, target)
+    if (missing) return { ok: false, issue: missing }
+  }
+
   if (payload.kind === "palette-container") {
-    if (target.location !== "root") {
-      return { ok: false, issue: REJECT_NESTED_CONTAINER }
-    }
     return { ok: true }
   }
 
   if (payload.kind === "palette-property") {
-    // Objects map to Group on root, or expand to Controls inside a container.
-    // Arrays and leaves are always Controls and may land in either place.
-    if (target.location === "root") return { ok: true }
-    const container = panel.elements[target.containerIndex]
-    if (!container || !isContainerNode(container)) {
-      return {
-        ok: false,
-        issue: {
-          code: "CONTAINER_NOT_FOUND",
-          message: `No container at index ${target.containerIndex}.`,
-        },
-      }
-    }
     return { ok: true }
   }
 
@@ -116,26 +143,11 @@ export function canDrop(
     }
   }
 
-  if (isContainerNode(node)) {
-    if (target.location !== "root") {
-      return { ok: false, issue: REJECT_NESTED_CONTAINER }
-    }
-    return { ok: true }
+  if (isContainerNode(node) && dropsIntoSelfOrDescendant(payload.path, target)) {
+    return { ok: false, issue: REJECT_SELF_DESCENDANT }
   }
 
-  // Control moves: root or into a container
-  if (isControlNode(node)) {
-    if (target.location === "root") return { ok: true }
-    const container = panel.elements[target.containerIndex]
-    if (!container || !isContainerNode(container)) {
-      return {
-        ok: false,
-        issue: {
-          code: "CONTAINER_NOT_FOUND",
-          message: `No container at index ${target.containerIndex}.`,
-        },
-      }
-    }
+  if (isContainerNode(node) || isControlNode(node)) {
     return { ok: true }
   }
 

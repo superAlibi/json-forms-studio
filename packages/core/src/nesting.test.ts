@@ -19,7 +19,7 @@ describe("validatePanelNesting", () => {
     assert.deepEqual(validatePanelNesting(panel), [])
   })
 
-  it("rejects nested containers", () => {
+  it("allows nested layouts", () => {
     const panel = {
       type: "VerticalLayout",
       elements: [
@@ -36,7 +36,6 @@ describe("validatePanelNesting", () => {
     } as unknown as PanelNode
 
     const issues = validatePanelNesting(panel)
-    assert.equal(issues.length, 1)
-    assert.equal(issues[0]?.code, "NESTING_TOO_DEEP")
+    assert.equal(issues.length, 0)
   })
 })

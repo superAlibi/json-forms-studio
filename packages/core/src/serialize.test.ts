@@ -25,7 +25,7 @@ describe("serialize / parse / export", () => {
     assert.deepEqual(parsed.doc, doc)
   })
 
-  it("rejects nested containers on import", () => {
+  it("imports nested layout documents", () => {
     const raw = JSON.stringify({
       version: 1,
       jsonSchema: {},
@@ -46,8 +46,63 @@ describe("serialize / parse / export", () => {
       ],
     })
     const parsed = parseDocument(raw)
-    assert.equal(parsed.doc, undefined)
-    assert.ok(parsed.issues.some((i) => i.code === "NESTING_TOO_DEEP"))
+    assert.ok(parsed.doc)
+    const group = parsed.doc.steps[0]?.panel.elements[0]
+    assert.ok(group && group.type === "Group")
+    assert.equal(group.elements[0]?.type, "HorizontalLayout")
+  })
+
+  it("imports previously flattened object documents", () => {
+    const raw = JSON.stringify({
+      version: 1,
+      jsonSchema: {
+        type: "object",
+        properties: {
+          address: {
+            type: "object",
+            properties: {
+              street: { type: "string" },
+              geo: {
+                type: "object",
+                properties: { lat: { type: "number" } },
+              },
+            },
+          },
+        },
+      },
+      steps: [
+        {
+          id: "s1",
+          label: "One",
+          panel: {
+            type: "VerticalLayout",
+            elements: [
+              {
+                type: "Group",
+                label: "Address",
+                elements: [
+                  {
+                    type: "Control",
+                    scope: "#/properties/address/properties/street",
+                  },
+                  {
+                    type: "Control",
+                    scope: "#/properties/address/properties/geo/properties/lat",
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      ],
+    })
+    const parsed = parseDocument(raw)
+    assert.ok(parsed.doc)
+    const group = parsed.doc.steps[0]?.panel.elements[0]
+    assert.ok(group && group.type === "Group")
+    assert.equal(group.elements.length, 2)
+    assert.equal(group.elements[0]?.type, "Control")
+    assert.equal(group.elements[1]?.type, "Control")
   })
 
   it("exports optional Categorization", () => {

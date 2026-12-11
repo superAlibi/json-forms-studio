@@ -1,7 +1,7 @@
 import { getActiveStep } from "../document.js"
 import { buildControlInspectorGroupsFromDoc } from "../inspector/groups.js"
 import { isContainerNode, isControlNode } from "../nesting.js"
-import { getNodeAtPath, isDetailPath, parsePath } from "../paths.js"
+import { ancestorPaths, getNodeAtPath, isDetailPath, parsePath } from "../paths.js"
 import { resolveSchemaAtPointer } from "../property-mapping.js"
 import {
   resolveSelection,
@@ -26,10 +26,10 @@ export type PaletteContainerInfo = {
   /** Human-readable label (English; hosts may i18n). */
   label: string
   /**
-   * Where this container may be dropped (ADR-0003: only panel root —
-   * never inside another grouping container).
+   * Where this container may be dropped (ADR-0003: panel root or
+   * inside another VerticalLayout / HorizontalLayout / Group).
    */
-  dropTargets: ReadonlyArray<"root">
+  dropTargets: ReadonlyArray<"root" | "container">
   description: string
 }
 
@@ -56,23 +56,23 @@ export const DEFAULT_PALETTE_CONTAINERS: readonly PaletteContainerInfo[] = [
   {
     type: "VerticalLayout",
     label: "Vertical layout",
-    dropTargets: ["root"],
+    dropTargets: ["root", "container"],
     description:
-      "Grouping container; drops only at panel root (single nesting layer).",
+      "Grouping container; may nest inside another layout or Group.",
   },
   {
     type: "HorizontalLayout",
     label: "Horizontal layout",
-    dropTargets: ["root"],
+    dropTargets: ["root", "container"],
     description:
-      "Grouping container; drops only at panel root (single nesting layer).",
+      "Grouping container; may nest inside another layout or Group.",
   },
   {
     type: "Group",
     label: "Group",
-    dropTargets: ["root"],
+    dropTargets: ["root", "container"],
     description:
-      "Labeled grouping container; drops only at panel root (single nesting layer).",
+      "Labeled grouping container; may nest inside another layout or Group.",
   },
 ] as const
 
@@ -80,9 +80,9 @@ export const DEFAULT_PALETTE_DND_GUIDE: PaletteDndGuide = {
   summary:
     "Drag containers or schema properties into the design area. Designer packages only write ui-schema nodes; they never mutate the source json-schema.",
   rules: [
-    "Containers (VerticalLayout / HorizontalLayout / Group) may only drop on the panel root — never inside another container (ADR-0003).",
-    "Property leaves drop on the panel root or inside one existing container and become Control + scope.",
-    "Object properties may expand into a Group (at root) or child Controls (inside a container).",
+    "Containers (VerticalLayout / HorizontalLayout / Group) may drop on the panel root or inside another layout or Group (ADR-0003). Dropping a container into itself or a descendant is rejected. Nesting at depth 4 or deeper warns and still applies.",
+    "Property leaves drop on the panel root or inside an existing container and become Control + scope.",
+    "Object properties become a Group whose nested objects stay nested Groups.",
     "Array properties become Control with optional options.detail; array item rows in the tree are not draggable onto the panel.",
     "Duplicate scopes are allowed; default ScopePolicy is warn (still place, surface a warning).",
     "Encode drags as DragPayload (`palette-container` | `palette-property` | `panel-node`) and apply with core `applyDrop`.",
@@ -153,74 +153,38 @@ export function buildSelectionHierarchy(
     return levels
   }
 
-  if (parsed.kind === "root") {
-    levels.push({
-      path: selection,
-      kind: targetKind(target, selection),
-      type: targetType(target),
-      label: selectionLabel(target),
-    })
-    return levels
-  }
-
-  if (parsed.kind === "inside") {
-    const containerPath = `root/${parsed.containerIndex}`
-    const container = getNodeAtPath(step.panel, containerPath)
-    if (container && isContainerNode(container)) {
+  for (const ancestor of ancestorPaths(selection)) {
+    if (parsed.kind === "detail" && ancestor === parsed.controlPath) continue
+    const node = getNodeAtPath(step.panel, ancestor)
+    if (!node) continue
+    if (isContainerNode(node)) {
       levels.push({
-        path: containerPath,
+        path: ancestor,
         kind: "container",
-        type: container.type,
+        type: node.type,
         label: selectionLabel({
           kind: "container",
-          path: containerPath,
-          node: container,
+          path: ancestor,
+          node,
         }),
       })
-    }
-    levels.push({
-      path: selection,
-      kind: targetKind(target, selection),
-      type: targetType(target),
-      label: selectionLabel(target),
-    })
-    return levels
-  }
-
-  // detail child: panel → (optional container) → array control → detail field
-  const host = getNodeAtPath(step.panel, parsed.controlPath)
-  const hostParsed = parsePath(parsed.controlPath)
-  if (hostParsed?.kind === "inside") {
-    const containerPath = `root/${hostParsed.containerIndex}`
-    const container = getNodeAtPath(step.panel, containerPath)
-    if (container && isContainerNode(container)) {
+    } else if (isControlNode(node) && parsed.kind === "detail") {
       levels.push({
-        path: containerPath,
-        kind: "container",
-        type: container.type,
-        label: selectionLabel({
-          kind: "container",
-          path: containerPath,
-          node: container,
-        }),
-      })
-    }
-  }
-  if (host && isControlNode(host)) {
-    levels.push({
-      path: parsed.controlPath,
-      kind: "control",
-      type: host.type,
-      label: selectionLabel({
+        path: ancestor,
         kind: "control",
-        path: parsed.controlPath,
-        node: host,
-      }),
-    })
+        type: node.type,
+        label: selectionLabel({
+          kind: "control",
+          path: ancestor,
+          node,
+        }),
+      })
+    }
   }
+
   levels.push({
     path: selection,
-    kind: "detail-control",
+    kind: targetKind(target, selection),
     type: targetType(target),
     label: selectionLabel(target),
   })

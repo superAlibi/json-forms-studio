@@ -55,8 +55,9 @@ export function parseDocument(raw: string): {
     )
   }
 
-  // ADR-0005: reject illegal nesting on load (do not auto-repair).
-  if (nestingIssues.some((i) => i.code === "NESTING_TOO_DEEP")) {
+  // Reject malformed layout shape on load (do not auto-repair).
+  // Nested layouts, including deep ones, are valid documents.
+  if (nestingIssues.some((i) => i.code === "INVALID_NODE_SHAPE")) {
     return { issues: nestingIssues }
   }
 

@@ -2,6 +2,7 @@ export type {
   JsonSchema,
   LayoutOrientation,
   ArrayDetailLayout,
+  LayoutElement,
   ControlOptions,
   ControlRule,
   ControlNode,
@@ -38,17 +39,24 @@ export {
   isControlNode,
   isContainerNode,
   validatePanelNesting,
+  NESTING_WARN_DEPTH,
+  maxContainerDepth,
+  panelHasDeepNesting,
+  collectNestingDepthWarnings,
 } from "./nesting.js"
 
 export {
   parsePath,
   rootPath,
   insidePath,
+  childPath,
   detailPath,
   isDetailPath,
   isControlHostPath,
   getNodeAtPath,
   getActivePanel,
+  containerPathOf,
+  ancestorPaths,
 } from "./paths.js"
 
 export { canDrop } from "./placement.js"

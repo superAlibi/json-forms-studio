@@ -2,6 +2,7 @@ import type {
   ContainerNode,
   ControlNode,
   JsonSchema,
+  LayoutElement,
   SchemaPropertyNode,
 } from "./types.js"
 
@@ -86,26 +87,27 @@ export function classifyPropertyNode(
 }
 
 /**
- * Collect Controls for an object Group: immediate leaves + arrays as Controls;
- * nested objects contribute their descendant Controls flattened (no nested Groups).
+ * Collect layout children for an object Group.
+ * Leaves and arrays become Controls. Nested objects become nested Groups
+ * so schema nesting (for example Address → Coordinates) is preserved.
  */
 export function collectObjectChildControls(
   objectSchema: JsonSchema,
   objectScope: string,
-): ControlNode[] {
+): LayoutElement[] {
   const props = asRecord(objectSchema.properties)
   if (!props) return []
-  const controls: ControlNode[] = []
+  const children: LayoutElement[] = []
   for (const [key, raw] of Object.entries(props)) {
     const childSchema = asRecord(raw) ?? {}
     const childScope = `${objectScope}/properties/${escapePointer(key)}`
     const kind = classifyPropertySchema(childSchema)
     if (kind === "object") {
-      controls.push(...collectObjectChildControls(childSchema, childScope))
+      children.push(buildObjectGroup(childSchema, childScope, titleOf(childSchema, key)))
       continue
     }
     if (kind === "array") {
-      controls.push(buildArrayControl(childSchema, childScope, titleOf(childSchema, key)))
+      children.push(buildArrayControl(childSchema, childScope, titleOf(childSchema, key)))
       continue
     }
     const control: ControlNode = {
@@ -118,9 +120,9 @@ export function collectObjectChildControls(
     } else {
       control.label = key
     }
-    controls.push(control)
+    children.push(control)
   }
-  return controls
+  return children
 }
 
 /**
@@ -190,8 +192,9 @@ export function buildObjectGroup(
 /**
  * Map a palette property drop to panel node(s).
  * - leaf → single Control
- * - object → Group (+ flattened child Controls) when `asGroup`
- * - object → child Controls only when `asGroup` is false (drop into existing container)
+ * - object → Group with nested Groups for nested objects (`asGroup` defaults true)
+ * - object → the same nested Groups when `asGroup` is false is no longer used;
+ *   object drops keep schema nesting wherever they land
  * - array → single array Control with optional detail
  */
 export function mapPalettePropertyDrop(
@@ -199,7 +202,7 @@ export function mapPalettePropertyDrop(
   scope: string,
   options?: {
     label?: string | boolean
-    /** When true (default on root), wrap object props in a Group. */
+    /** When true (default), wrap object props in a Group. */
     asGroup?: boolean
     propertyKind?: PalettePropertyKind
   },

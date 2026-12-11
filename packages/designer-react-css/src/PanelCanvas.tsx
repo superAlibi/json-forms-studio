@@ -1,9 +1,11 @@
 /** @jsxImportSource react */
-import type { DesignAreaSlotProps } from "@jfs/core"
+import type { DesignAreaSlotProps, LayoutElement } from "@jfs/core"
 import {
   getControlDetail,
   isContainerNode,
   isControlNode,
+  NESTING_WARN_DEPTH,
+  panelHasDeepNesting,
   type ControlNode,
 } from "@jfs/core"
 
@@ -54,6 +56,77 @@ function ArrayDetailBlock(props: {
   )
 }
 
+function LayoutNode(props: {
+  node: LayoutElement
+  path: string
+  selection?: string | null
+  onSelect: (path: string) => void
+}) {
+  const selected = props.selection === props.path
+  if (isControlNode(props.node)) {
+    const detail = getControlDetail(props.node)
+    return (
+      <div
+        className="jfs-react-node"
+        data-selected={selected ? "true" : "false"}
+        data-array-control={detail ? "true" : undefined}
+        data-path={props.path}
+        onClick={(e) => {
+          e.stopPropagation()
+          props.onSelect(props.path)
+        }}
+      >
+        {detail ? "Array · " : "Control · "}
+        {controlCaption(props.node)}
+        <div className="jfs-react-muted" style={{ fontSize: "0.7rem" }}>
+          {props.node.scope}
+        </div>
+        {detail ? (
+          <ArrayDetailBlock
+            control={props.node}
+            controlPath={props.path}
+            selection={props.selection}
+            onSelect={props.onSelect}
+          />
+        ) : null}
+      </div>
+    )
+  }
+  if (isContainerNode(props.node)) {
+    return (
+      <div
+        className="jfs-react-node"
+        data-selected={selected ? "true" : "false"}
+        data-path={props.path}
+        data-container-type={props.node.type}
+        onClick={(e) => {
+          e.stopPropagation()
+          props.onSelect(props.path)
+        }}
+      >
+        {props.node.type}
+        {props.node.label ? ` · ${props.node.label}` : ""}
+        <div
+          className="jfs-react-canvas__nodes"
+          style={{ marginTop: "0.5rem" }}
+          data-testid="react-container-children"
+        >
+          {props.node.elements.map((child, index) => (
+            <LayoutNode
+              key={`${props.path}/elements/${index}`}
+              node={child}
+              path={`${props.path}/elements/${index}`}
+              selection={props.selection}
+              onSelect={props.onSelect}
+            />
+          ))}
+        </div>
+      </div>
+    )
+  }
+  return null
+}
+
 export function PanelCanvas(props: DesignAreaSlotProps) {
   const panel = props.panel
   if (!panel) {
@@ -76,94 +149,30 @@ export function PanelCanvas(props: DesignAreaSlotProps) {
           </button>
         </div>
       </div>
+      {panelHasDeepNesting(panel) ? (
+        <p
+          className="jfs-react-muted"
+          data-testid="nesting-depth-warning"
+          role="status"
+          style={{ marginBottom: "0.75rem" }}
+        >
+          This design is not reasonable enough: layout nesting reaches depth{" "}
+          {NESTING_WARN_DEPTH} or more. Editing is still allowed.
+        </p>
+      ) : null}
       {panel.elements.length === 0 ? (
         <p className="jfs-react-muted">Drop controls here (Vue demo has full DnD).</p>
       ) : (
         <div className="jfs-react-canvas__nodes" data-testid="panel-root-list">
-          {panel.elements.map((node, index) => {
-            const path = `root/${index}`
-            const selected = props.selection === path
-            if (isControlNode(node)) {
-              const detail = getControlDetail(node)
-              return (
-                <div
-                  key={path}
-                  className="jfs-react-node"
-                  data-selected={selected ? "true" : "false"}
-                  data-array-control={detail ? "true" : undefined}
-                  onClick={() => props.onSelect(path)}
-                >
-                  {detail ? "Array · " : "Control · "}
-                  {controlCaption(node)}
-                  <div className="jfs-react-muted" style={{ fontSize: "0.7rem" }}>
-                    {node.scope}
-                  </div>
-                  {detail ? (
-                    <ArrayDetailBlock
-                      control={node}
-                      controlPath={path}
-                      selection={props.selection}
-                      onSelect={props.onSelect}
-                    />
-                  ) : null}
-                </div>
-              )
-            }
-            if (isContainerNode(node)) {
-              return (
-                <div
-                  key={path}
-                  className="jfs-react-node"
-                  data-selected={selected ? "true" : "false"}
-                  onClick={() => props.onSelect(path)}
-                >
-                  {node.type}
-                  <div
-                    className="jfs-react-canvas__nodes"
-                    style={{ marginTop: "0.5rem" }}
-                  >
-                    {node.elements.map((child, j) => {
-                      const childPath = `${path}/elements/${j}`
-                      if (!isControlNode(child)) return null
-                      const childDetail = getControlDetail(child)
-                      return (
-                        <div
-                          key={childPath}
-                          className="jfs-react-node"
-                          data-selected={
-                            props.selection === childPath ? "true" : "false"
-                          }
-                          data-array-control={childDetail ? "true" : undefined}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            props.onSelect(childPath)
-                          }}
-                        >
-                          {childDetail ? "Array · " : ""}
-                          {controlCaption(child)}
-                          <div
-                            className="jfs-react-muted"
-                            style={{ fontSize: "0.7rem" }}
-                          >
-                            {child.scope}
-                          </div>
-                          {childDetail ? (
-                            <ArrayDetailBlock
-                              control={child}
-                              controlPath={childPath}
-                              selection={props.selection}
-                              onSelect={props.onSelect}
-                            />
-                          ) : null}
-                        </div>
-                      )
-                    })}
-                  </div>
-                </div>
-              )
-            }
-            return null
-          })}
+          {panel.elements.map((node, index) => (
+            <LayoutNode
+              key={`root/${index}`}
+              node={node}
+              path={`root/${index}`}
+              selection={props.selection}
+              onSelect={props.onSelect}
+            />
+          ))}
         </div>
       )}
     </div>

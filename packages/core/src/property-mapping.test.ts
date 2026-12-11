@@ -64,20 +64,21 @@ describe("property mapping (object / array drag-in)", () => {
     )
   })
 
-  it("maps object → Group with flattened child Controls", () => {
+  it("maps object → Group with nested Groups for nested objects", () => {
     const group = buildObjectGroup(
       resolveSchemaAtPointer(schema, "#/properties/address")!,
       "#/properties/address",
     )
     assert.equal(group.type, "Group")
     assert.equal(group.label, "Address")
+    assert.equal(group.elements[0]?.type, "Control")
+    assert.equal(group.elements[1]?.type, "Control")
+    const nested = group.elements[2]
+    assert.ok(nested && nested.type === "Group")
+    assert.equal(nested.label, "Geo")
     assert.deepEqual(
-      group.elements.map((el) => el.scope),
-      [
-        "#/properties/address/properties/street",
-        "#/properties/address/properties/city",
-        "#/properties/address/properties/geo/properties/lat",
-      ],
+      nested.elements.map((el) => (el.type === "Control" ? el.scope : el.type)),
+      ["#/properties/address/properties/geo/properties/lat"],
     )
   })
 
@@ -110,13 +111,13 @@ describe("property mapping (object / array drag-in)", () => {
     assert.equal(control.options?.detail, undefined)
   })
 
-  it("expands object into Controls when asGroup is false", () => {
+  it("keeps nested Groups when asGroup is false", () => {
     const mapped = mapPalettePropertyDrop(schema, "#/properties/address", {
       asGroup: false,
     })
     assert.equal(mapped.kind, "object")
-    assert.equal(mapped.nodes.every((n) => n.type === "Control"), true)
     assert.equal(mapped.nodes.length, 3)
+    assert.equal(mapped.nodes[2]?.type, "Group")
   })
 
   it("maps leaf to a single Control", () => {
