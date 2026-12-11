@@ -38,15 +38,17 @@ import FormPreviewDemo from "../../../components/demos/FormPreviewDemo.vue"
 
   .jfs-react-preview-stack__preview {
     flex: 0 0 auto;
-    border-top: 1px solid #e4e4e7;
-    background: #fafafa;
+    border-top: 1px solid var(--ui-border, #e4e4e7);
+    background: var(--ui-bg-muted, #fafafa);
+    color: var(--ui-text, #3f3f46);
+    color-scheme: inherit;
   }
 
   .jfs-react-preview-stack__note {
     margin: 0;
     padding: 0.75rem 1rem 0;
     font-size: 0.8125rem;
-    color: #52525b;
+    color: var(--ui-text-muted, #52525b);
   }
 
   .jfs-react-preview-stack__preview .jfs-demo-frame {

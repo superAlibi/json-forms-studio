@@ -47,5 +47,7 @@ const panel = ref<PanelNode | undefined>(seed.steps[0]?.panel)
   padding: 1rem 1.25rem;
   height: 100%;
   box-sizing: border-box;
+  background: var(--ui-bg-muted, #fafafa);
+  color: var(--ui-text, #3f3f46);
 }
 </style>

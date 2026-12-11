@@ -1,22 +1,100 @@
+.jfs-pg-react-vanilla {
+  color: var(--ui-text, #3f3f46);
+  color-scheme: inherit;
+}
+
 .jfs-pg-react-vanilla label {
   display: block;
   font-size: 0.75rem;
   font-weight: 600;
   margin-bottom: 0.25rem;
+  color: var(--ui-text-highlighted, #18181b);
 }
 
 .jfs-pg-react-vanilla input,
 .jfs-pg-react-vanilla select,
 .jfs-pg-react-vanilla textarea {
-  border: 1px solid #d4d4d8;
+  border: 1px solid var(--ui-border-accented, #d4d4d8);
   border-radius: 0.375rem;
   padding: 0.35rem 0.5rem;
   width: 100%;
   max-width: 36rem;
-  background: #fff;
+  background: var(--ui-bg, #fff);
+  color: var(--ui-text-highlighted, #18181b);
 }
 
-.jfs-pg-react-vanilla .validation_error {
-  color: #dc2626;
+.jfs-pg-react-vanilla input::placeholder,
+.jfs-pg-react-vanilla textarea::placeholder {
+  color: var(--ui-text-dimmed, #a1a1aa);
+}
+
+.jfs-pg-react-vanilla input[type="checkbox"],
+.jfs-pg-react-vanilla input[type="radio"] {
+  width: auto;
+  max-width: none;
+  accent-color: var(--ui-primary, #2563eb);
+}
+
+.jfs-pg-react-vanilla option {
+  background: var(--ui-bg, #fff);
+  color: var(--ui-text-highlighted, #18181b);
+}
+
+.jfs-pg-react-vanilla .validation_error,
+.jfs-pg-react-vanilla .validation {
+  color: var(--ui-error, #dc2626);
   font-size: 0.75rem;
+}
+
+.jfs-pg-react-vanilla .input-description {
+  color: var(--ui-text-muted, #71717a);
+  font-size: 0.75rem;
+}
+
+.jfs-pg-react-vanilla .group-layout,
+.jfs-pg-react-vanilla .array-layout,
+.jfs-pg-react-vanilla .array-control-layout,
+.jfs-pg-react-vanilla .array-table-layout {
+  border: 1px solid var(--ui-border, #e4e4e7);
+  border-radius: 0.5rem;
+  background: var(--ui-bg, #fff);
+  color: var(--ui-text, #3f3f46);
+  padding: 0.75rem;
+}
+
+.jfs-pg-react-vanilla .group-layout > legend,
+.jfs-pg-react-vanilla .array-layout > legend {
+  color: var(--ui-text-highlighted, #18181b);
+  font-weight: 600;
+}
+
+.jfs-pg-react-vanilla button {
+  border: 1px solid var(--ui-border-accented, #d4d4d8);
+  border-radius: 0.375rem;
+  background: var(--ui-bg, #fff);
+  color: var(--ui-text-highlighted, #18181b);
+  padding: 0.3rem 0.55rem;
+  cursor: pointer;
+}
+
+.jfs-pg-react-vanilla button:hover:not(:disabled) {
+  background: var(--ui-bg-elevated, #f4f4f5);
+}
+
+.jfs-pg-react-vanilla button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.jfs-pg-react-vanilla .array-table-layout table,
+.jfs-pg-react-vanilla .array-table-layout th,
+.jfs-pg-react-vanilla .array-table-layout td {
+  border-color: var(--ui-border, #e4e4e7);
+  color: var(--ui-text, #3f3f46);
+}
+
+.jfs-pg-react-vanilla .vertical-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }

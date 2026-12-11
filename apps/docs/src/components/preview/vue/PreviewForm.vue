@@ -1,11 +1,19 @@
 <script setup lang="ts">
-import { computed } from "vue"
+import { computed, markRaw } from "vue"
 import { JsonForms } from "@jsonforms/vue"
+import { createAjv } from "@jsonforms/core"
 import type {
   JsonSchema,
   UISchemaElement,
   JsonFormsRendererRegistryEntry,
 } from "@jsonforms/core"
+
+/**
+ * Vue makes component data reactive. A proxied Ajv mutates Maps during
+ * schema compile and emits duplicate `const` declarations, so the form
+ * never mounts. Keep the validator raw.
+ */
+const ajv = markRaw(createAjv())
 
 const props = defineProps<{
   schema: Record<string, unknown>
@@ -34,6 +42,7 @@ function onChange(event: { data: Record<string, unknown> }) {
     :schema="schema"
     :uischema="uischema"
     :renderers="renderers"
+    :ajv="ajv"
     @change="onChange"
   />
 </template>
