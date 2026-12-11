@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue"
+import { computed, ref, watch } from "vue"
 import {
   exportJsonFormsBundle,
   getActiveStep,
@@ -7,8 +7,11 @@ import {
 } from "@jfs/core"
 import { DesignerShell } from "@jfs/vue-nuxt-ui"
 import { fileRefOptionsRenderer } from "./designer/fileRefOptionsRenderer"
+import { usePlaygroundI18n } from "./i18n/usePlaygroundI18n"
 import JsonFormsNuxtPreview from "./jsonforms/JsonFormsNuxtPreview.vue"
 import { createFileRefSampleDocument, FILE_REF_SAMPLE_SCHEMA } from "./sampleSchema"
+
+const { locale, messages, setLocale } = usePlaygroundI18n()
 
 const renderers = [fileRefOptionsRenderer]
 const doc = ref<DesignerDocument>(createFileRefSampleDocument())
@@ -46,21 +49,62 @@ function exportBundle() {
 function onFormChange(data: Record<string, unknown>) {
   formData.value = data
 }
+
+watch(locale, () => {
+  // Keep the document title in sync when the visible switch changes language.
+  document.title = messages.value.pageTitle
+})
 </script>
 
 <template>
   <UApp>
-    <div class="h-full min-h-0 flex flex-col" data-testid="playground-app">
+    <div
+      class="h-full min-h-0 flex flex-col"
+      data-testid="playground-app"
+      :data-locale="locale"
+    >
       <header
         class="flex flex-wrap items-center justify-between gap-3 border-b border-default bg-default px-4 py-3"
       >
         <div>
-          <p class="text-xs uppercase tracking-wide text-muted">
-            Standalone playground
+          <p class="text-xs uppercase tracking-wide text-muted" data-testid="playground-eyebrow">
+            {{ messages.eyebrow }}
           </p>
-          <h1 class="text-base font-semibold">file-ref · Nuxt UI chain</h1>
+          <h1 class="text-base font-semibold" data-testid="playground-title">
+            {{ messages.title }}
+          </h1>
         </div>
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <div
+            class="inline-flex overflow-hidden rounded-md border border-default"
+            role="group"
+            :aria-label="messages.localeLabel"
+            data-testid="playground-locale-switch"
+          >
+            <button
+              type="button"
+              class="px-2.5 py-1 text-xs font-semibold"
+              :class="locale === 'en' ? 'bg-primary text-inverted' : 'bg-default text-default'"
+              :aria-pressed="locale === 'en'"
+              data-testid="playground-locale-en"
+              @click="setLocale('en')"
+            >
+              English
+            </button>
+            <button
+              type="button"
+              class="border-l border-default px-2.5 py-1 text-xs font-semibold"
+              :class="locale === 'zh' ? 'bg-primary text-inverted' : 'bg-default text-default'"
+              :aria-pressed="locale === 'zh'"
+              data-testid="playground-locale-zh"
+              @click="setLocale('zh')"
+            >
+              中文
+            </button>
+          </div>
+          <code class="text-[11px] text-muted" data-testid="playground-active-locale">
+            locale={{ locale }}
+          </code>
           <UButton
             size="sm"
             color="neutral"
@@ -68,7 +112,7 @@ function onFormChange(data: Record<string, unknown>) {
             data-testid="reset-sample"
             @click="resetSample"
           >
-            Load sample
+            {{ messages.loadSample }}
           </UButton>
           <UButton
             size="sm"
@@ -76,21 +120,27 @@ function onFormChange(data: Record<string, unknown>) {
             data-testid="export-bundle"
             @click="exportBundle"
           >
-            Export ui-schema bundle
+            {{ messages.exportBundle }}
           </UButton>
         </div>
       </header>
 
       <div class="flex-1 min-h-0 grid grid-cols-1 xl:grid-cols-[minmax(0,1.4fr)_minmax(22rem,0.8fr)]">
         <section class="min-h-0 border-r border-default bg-default" data-testid="designer-pane">
-          <DesignerShell v-model:document="doc" :renderers="renderers" />
+          <DesignerShell
+            v-model:document="doc"
+            :renderers="renderers"
+            :locale="locale"
+          />
         </section>
 
         <aside class="min-h-0 overflow-auto bg-default p-4 space-y-4" data-testid="preview-pane">
           <div>
-            <h2 class="text-sm font-semibold">JSON Forms · Nuxt UI</h2>
-            <p class="text-xs text-muted mt-1">
-              Consumes the active step ui-schema. File upload stays in the browser.
+            <h2 class="text-sm font-semibold" data-testid="preview-title">
+              {{ messages.previewTitle }}
+            </h2>
+            <p class="text-xs text-muted mt-1" data-testid="preview-hint">
+              {{ messages.previewHint }}
             </p>
           </div>
           <JsonFormsNuxtPreview
@@ -101,7 +151,7 @@ function onFormChange(data: Record<string, unknown>) {
           />
           <div>
             <h3 class="text-xs font-semibold uppercase tracking-wide text-muted">
-              Form data
+              {{ messages.formData }}
             </h3>
             <pre
               class="mt-1 max-h-40 overflow-auto rounded-md border border-default bg-elevated/40 p-2 text-[11px]"
@@ -110,7 +160,7 @@ function onFormChange(data: Record<string, unknown>) {
           </div>
           <div>
             <h3 class="text-xs font-semibold uppercase tracking-wide text-muted">
-              Active ui-schema
+              {{ messages.activeUiSchema }}
             </h3>
             <pre
               class="mt-1 max-h-56 overflow-auto rounded-md border border-default bg-elevated/40 p-2 text-[11px]"
@@ -119,15 +169,15 @@ function onFormChange(data: Record<string, unknown>) {
           </div>
           <div v-if="exported">
             <h3 class="text-xs font-semibold uppercase tracking-wide text-muted">
-              Exported bundle
+              {{ messages.exportedBundle }}
             </h3>
             <pre
               class="mt-1 max-h-56 overflow-auto rounded-md border border-default bg-elevated/40 p-2 text-[11px]"
               data-testid="exported-bundle"
             >{{ exported }}</pre>
           </div>
-          <p class="text-[11px] text-muted">
-            Sample schema title: {{ FILE_REF_SAMPLE_SCHEMA.title }}
+          <p class="text-[11px] text-muted" data-testid="sample-schema-title">
+            {{ messages.sampleSchemaTitle }}: {{ FILE_REF_SAMPLE_SCHEMA.title }}
           </p>
         </aside>
       </div>
