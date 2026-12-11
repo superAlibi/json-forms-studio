@@ -26,7 +26,7 @@ type Step = {
   title?: string
   description?: string
   icon?: string // e.g. i-lucide-user
-  panel: PanelNode // root layout + children（单层约束）
+  panel: PanelNode // root layout + nested layouts
 }
 
 type PanelNode = {
@@ -37,7 +37,7 @@ type PanelNode = {
 type ContainerNode = {
   type: 'VerticalLayout' | 'HorizontalLayout' | 'Group'
   label?: string // Group
-  elements: ControlNode[] // 不再嵌套 Container
+  elements: Array<ContainerNode | ControlNode> // 可继续嵌套布局
 }
 
 type ControlNode = {
@@ -52,12 +52,12 @@ type ControlNode = {
    - **JSON Forms bundle**：`{ schema, uischema }` 或按步多个 uischema；多步 **可选** 合成 `Categorization`（见 ADR-0002）——不阻塞主路径。
 3. **不序列化**：瞬时 UI 状态（拖拽 ghost、popover 开闭）不进文档；`activeStepId` 可保留以改善 UX。
 4. **版本字段**：`version: 1`；破坏性变更走迁移函数。
-5. **非法文档**：load 时 **拒绝并报错**（不自动深修嵌套）。
+5. **非法文档**：结构损坏时 load **拒绝并报错**（不自动深修）。嵌套布局（含深度达到 4 的文档）可以导入；展平的旧文档仍可打开。
 
 ## Consequences
 
 - 框架包只做视图；持久化与校验集中在 `@jfs/core`。
-- 与「单层嵌套」一致的类型使非法结构在边界被拦住。
+- 递归布局类型允许嵌套文档往返；结构损坏仍在导入边界被拦住。
 
 ## Alternatives considered
 
@@ -70,3 +70,4 @@ type ControlNode = {
 
 - 2026-12-10：Accepted；json-schema 默认内联；非法文档拒绝；Categorization 导出可选。
 - 2026-12-10：Step 增加可选 `title` / `description` / `icon`；Forms bundle 的 per-step 条目带上这些元数据。
+- 2026-12-11：容器 `elements` 可包含嵌套布局；嵌套文档可导入。

@@ -55,16 +55,22 @@ export type ControlNode = {
   rule?: ControlRule
 }
 
+/** Panel child: a Control or a layout that may itself contain layouts. */
+export type LayoutElement = ContainerNode | ControlNode
+
 export type ContainerNode = {
   type: "VerticalLayout" | "HorizontalLayout" | "Group"
   label?: string
-  /** Nested containers are forbidden (ADR-0003). */
-  elements: ControlNode[]
+  /**
+   * VerticalLayout, HorizontalLayout, and Group may nest (ADR-0003).
+   * Array `options.detail` stays a separate Control-only layout.
+   */
+  elements: LayoutElement[]
 }
 
 export type PanelNode = {
   type: LayoutOrientation
-  elements: Array<ContainerNode | ControlNode>
+  elements: LayoutElement[]
 }
 
 export type Step = {
@@ -104,9 +110,8 @@ export type DesignerDocument = {
  * Path format:
  * - `panel` (root layout)
  * - `root/{i}`
- * - `root/{i}/elements/{j}`
- * - `root/{i}/detail/{k}` (array Control `options.detail` child)
- * - `root/{i}/elements/{j}/detail/{k}`
+ * - `root/{i}/elements/{j}` and deeper `/elements/{n}` chains
+ * - `{controlPath}/detail/{k}` (array Control `options.detail` child)
  */
 export type SelectionPath = string
 
@@ -136,7 +141,7 @@ export type DragPayload =
   | {
       kind: "panel-node"
       /**
-       * Path: `root/{i}`, `root/{i}/elements/{j}`, or `…/detail/{k}`
+       * Path: `root/{i}`, nested `…/elements/{j}` chains, or `…/detail/{k}`
        * (array item field inside `options.detail`).
        */
       path: string
@@ -144,11 +149,23 @@ export type DragPayload =
 
 export type DropTarget =
   | { location: "root"; index?: number }
-  | { location: "container"; containerIndex: number; index?: number }
+  | {
+      location: "container"
+      /**
+       * Path of the container that receives the drop.
+       * Preferred when nesting can be deeper than the panel root.
+       */
+      containerPath?: string
+      /**
+       * Root child index of a first-level container.
+       * Used when `containerPath` is omitted (`root/{containerIndex}`).
+       */
+      containerIndex?: number
+      index?: number
+    }
   /**
    * Reorder slot inside an array Control's `options.detail`.
-   * `controlPath` is the array Control path (`root/{i}` or
-   * `root/{i}/elements/{j}`) — never a detail path itself.
+   * `controlPath` is the array Control path — never a detail path itself.
    */
   | { location: "detail"; controlPath: string; index?: number }
 

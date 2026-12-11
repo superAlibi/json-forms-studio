@@ -1,5 +1,10 @@
 import { isContainerNode, isControlNode } from "./nesting.js"
-import type { DesignerDocument, DesignerIssue, PanelNode } from "./types.js"
+import type {
+  DesignerDocument,
+  DesignerIssue,
+  LayoutElement,
+  PanelNode,
+} from "./types.js"
 
 /**
  * Collect every Control `scope` across all steps (global designer usage).
@@ -96,19 +101,26 @@ export function validateDuplicateScopes(doc: DesignerDocument): DesignerIssue[] 
   })
 }
 
-function walkPanelScopes(
-  panel: PanelNode,
+function walkElements(
+  elements: LayoutElement[] | undefined,
   visit: (scope: string) => void,
 ): void {
-  for (const el of panel.elements) {
+  if (!Array.isArray(elements)) return
+  for (const el of elements) {
+    if (!el) continue
     if (isControlNode(el)) {
       visit(el.scope)
       continue
     }
     if (isContainerNode(el)) {
-      for (const child of el.elements) {
-        visit(child.scope)
-      }
+      walkElements(el.elements, visit)
     }
   }
+}
+
+function walkPanelScopes(
+  panel: PanelNode,
+  visit: (scope: string) => void,
+): void {
+  walkElements(panel.elements, visit)
 }

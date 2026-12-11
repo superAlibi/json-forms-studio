@@ -50,6 +50,8 @@ export const en: Translation = {
   browseOnly: "Browse only",
   dragHintObject: "Drag → Group",
   dragHintArray: "Drag → array Control",
+  nestingDepthWarning:
+    "This design is not reasonable enough: layout nesting reaches depth {depth} or more. Editing is still allowed.",
 
   inspectorTitle: "Inspector",
   nothingSelected: "Nothing selected",

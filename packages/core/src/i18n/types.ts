@@ -54,6 +54,7 @@ export interface Translation {
   browseOnly: string
   dragHintObject: string
   dragHintArray: string
+  nestingDepthWarning: string
 
   // —— Inspector chrome ——
   inspectorTitle: string

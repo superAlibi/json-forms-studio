@@ -26,7 +26,7 @@ v1 交付物是 monorepo **`json-forms-studio`** 中的 **`@jfs/designer-vue`**�
 1. 加载或粘贴 **json-schema**。
 2. 使用 Tabs 创建多个步骤并命名。
 3. 在右侧调色板将 **容器** 与 **属性** 拖入当前步骤 panel。
-4. 调整根方向（默认 vertical）、单层分组、控件顺序与标签。
+4. 调整根方向（默认 vertical）、嵌套分组、控件顺序与标签。
 5. 导出 `DesignerDocument` 和/或 JSON Forms `{ schema, uischema }`。
 
 ### 2.3 次要流程
@@ -46,7 +46,7 @@ v1 交付物是 monorepo **`json-forms-studio`** 中的 **`@jfs/designer-vue`**�
 │  Palette     │  Steps：Tabs（+ 新增）           │  Inspector               │
 │  Containers  ├───────────────────────────────┤  选中 Control / Layout    │
 │  Properties  │  Active Step Panel（DnD）      │  label / description /   │
-│  tree        │  root + ≤1 container          │  options / orientation   │
+│  tree        │  root + nested layouts        │  options / orientation   │
 └──────────────┴───────────────────────────────┴───────────────────────────┘
 ```
 
@@ -71,19 +71,19 @@ v1 交付物是 monorepo **`json-forms-studio`** 中的 **`@jfs/designer-vue`**�
 
 - Panel 即根设计表面。
 - 方向：`horizontal` | `vertical`；**默认 `vertical`**；有子节点后仍可切换。
-- 子节点：Control 或至多一层 Container（内仅 Control）；`Group` 与 Layout 同级占用该层。
+- 子节点：Control，或 `VerticalLayout` / `HorizontalLayout` / `Group`。这三种容器可以继续包含布局与控件。
 
 ### 4.3 Palette 与 DnD
 
 | 拖拽源 | 可放置目标 | 结果 |
 | --- | --- | --- |
-| Container | Panel 根子槽 | 新增一层容器；若目标已在容器内 → 拒绝 |
-| Property leaf | Panel 根或一层容器内 | `Control` + `scope`（允许重复 scope；默认 **warn**） |
-| Property object | Panel 根 → `Group` + 子 Control；已有容器内 → 仅展开子 Control | 嵌套 object 叶子扁平进同一 Group；不造二层容器 |
-| Property array | Panel 根或一层容器内 | `Control` + array `scope`；object items 时带 `options.detail`（item 相对 scope） |
-| 已有节点 | 同级重排 / 合法父级间移动 | `moveNode`；违反嵌套则拒绝 |
+| Container | Panel 根，或任意已有布局 / Group 内 | 新增容器；落入自身或后代时拒绝 |
+| Property leaf | Panel 根或任意容器内 | `Control` + `scope`（允许重复 scope；默认 **warn**） |
+| Property object | Panel 根或任意容器内 → `Group` | 嵌套 object 保留为嵌套 `Group`（Address 内的 Coordinates 保持嵌套） |
+| Property array | Panel 根或任意容器内 | `Control` + array `scope`；object items 时带 `options.detail`（item 相对 scope） |
+| 已有节点 | 同级重排 / 合法父级间移动 | `moveNode`；容器进入自身或后代时拒绝 |
 
-画布在根与单层容器内提供 **带 index 的插入槽**（项与项之间），拖拽已有节点落到槽位即可同级重排；`ui-schema` / `DesignerDocument` 的 `elements` 顺序随之同步。无 index 的根落点仍为末尾追加。
+画布在根与每一层容器内提供 **带 index 的插入槽**（项与项之间），拖拽已有节点落到槽位即可同级重排；`ui-schema` / `DesignerDocument` 的 `elements` 顺序随之同步。无 index 的根落点仍为末尾追加。Nuxt UI 画布按层级递归渲染嵌套布局。React 画布递归渲染嵌套布局；React 目前不以拖拽编辑，因此不新增拖拽。
 
 array **items** 下的属性行只读浏览，不可拖入 panel。已放入 panel 的 array Control（object items）在画布上展开 `options.detail` 子字段，可选择、检查器编辑与同 detail 内重排（ADR-0009）；不可把 detail 子节点拖出，也不可从调色板拖入 detail。
 
@@ -97,9 +97,15 @@ array **items** 下的属性行只读浏览，不可拖入 panel。已放入 pan
 - 步骤 panel 无子节点：显示「从右侧拖入容器或字段」。
 - 启动即有默认 Step。
 
-### 4.5 嵌套约束（不可放宽于 v1）
+### 4.5 嵌套
 
-除 panel 根外，**最多一层** grouping container。目的：避免难管的深层表单；复杂结构用多步骤拆分。
+`VerticalLayout`、`HorizontalLayout` 与 `Group` 可以嵌套。面板根深度为 0，根上的容器深度为 1。
+
+当任一容器深度达到 **4** 或更深时，设计器显示警告：该设计不够合理。警告不阻止放置，节点仍可选择、编辑、移动和删除。
+
+唯一的硬拒绝是把容器放入自身或其后代。
+
+已保存的展平对象文档（嵌套字段与父字段并列在同一个 `Group` 中）仍可打开。
 
 ## 5. 数据模型
 
@@ -109,14 +115,14 @@ array **items** 下的属性行只读浏览，不可拖入 panel。已放入 pan
 - `jsonSchema`（v1 默认内联）+ `steps[]`（`id`, `label`, 可选 `title`/`description`/`icon`, `panel`）
 - `panel` → JSON Forms layout/control 子集
 - 属性通过 `scope`（JSON Pointer）绑定
-- 非法嵌套文档：load 时拒绝；Categorization 导出可选
+- 嵌套布局文档可以导入；结构损坏的 `elements` 在 load 时拒绝。深度达到 4 的文档可以打开，并显示警告。Categorization 导出可选
 
 ### 5.1 与 JSON Forms 的对应
 
 | 设计器概念 | JSON Forms ui-schema |
 | --- | --- |
 | Panel 根 vertical/horizontal | `VerticalLayout` / `HorizontalLayout` |
-| 单层分组 | `Group` 或嵌套一层 Layout |
+| 嵌套分组 | `Group`、`VerticalLayout`、`HorizontalLayout`，可继续嵌套 |
 | 字段 | `Control` + `scope` |
 | 多步骤（导出选项） | 多个 uischema，或 `Categorization`/`Category` |
 
@@ -129,7 +135,7 @@ array **items** 下的属性行只读浏览，不可拖入 panel。已放入 pan
 | UI | Vue 3；chrome = Nuxt UI（ADR-0006） |
 | App 壳 | **Vite + Vue SPA** + `@nuxt/ui`；Nuxt app 可选非默认 |
 | JSON Forms | `@jsonforms/core` + `@jsonforms/vue`（预览若需要） |
-| 测试 | `@jfs/core` 单测覆盖嵌套校验与序列化；Vue 包做关键交互测 |
+| 测试 | `@jfs/core` 单测覆盖嵌套放置、自身/后代拒绝、深度警告、对象嵌套与导入；Vue 包做关键交互测 |
 
 ### 6.1 Nuxt UI 依赖含义（实现注意）
 
@@ -142,7 +148,7 @@ array **items** 下的属性行只读浏览，不可拖入 panel。已放入 pan
 
 - React / Angular 设计器包的实现与发布。
 - 完整 json-schema 可视化编辑（增删改字段类型等）。
-- 任意深度 layout 嵌套编辑。
+- `Categorization` 画布编辑；数组 `options.detail` 内部再套布局。
 - 完整规则引擎（JSON Forms `rule`）可视化编辑（条件表达式等）。v1 检查器「Hide」**只**写入始终生效的 `rule.effect = HIDE`；**不**使用 / 不保留 `options.hide` 或 `options.hidden`（导入或切换时会剥离遗留字段）。
 - 协作/实时多人编辑、云端保存后端。
 - Tags 步骤 chrome；独立 `apps/playground`。
@@ -151,8 +157,8 @@ array **items** 下的属性行只读浏览，不可拖入 panel。已放入 pan
 
 1. **步骤**：可新增/切换/删除 Tabs；每步 panel 内容互不影响。
 2. **Panel**：默认垂直布局；可切换水平/垂直。
-3. **嵌套**：只能加一层容器；试图再嵌套容器时被拒绝并有提示。
-4. **Palette**：顶部 containers + 下方 schema 属性树；叶子 / object / array 可拖入（object→Group，array→Control+detail）。
+3. **嵌套**：布局可以嵌套；深度达到 4 时警告设计不够合理，且不阻止编辑。把容器放入自身或后代时拒绝。
+4. **Palette**：顶部 containers + 下方 schema 属性树；叶子 / object / array 可拖入（object→嵌套 Group，array→Control+detail）。
 5. **绑定**：Control 带正确 `scope`；导出 JSON 可被 JSON Forms（Vue）消费或通过文档化映射消费。
 6. **持久化**：可导出/再导入 `DesignerDocument` 且往返一致（在合法文档前提下）。
 7. **删除**：可从 panel 移除选中 Control/容器；used-scope 随之更新。
@@ -186,3 +192,4 @@ array **items** 下的属性行只读浏览，不可拖入 panel。已放入 pan
 - 2026-12-10：Inspector Control 属性分组 — scalars 置顶，`options`/`rule` 独立对象组（含 array options）；见 ADR-0010。
 - 2026-12-10：`options`/`rule` 改为默认可折叠高级区（Advanced options / Side-effect conditions · 副作用条件）。
 - 2026-12-10：`defineRender` 选中上下文契约（uiSchema + resolved jsonSchema；options/rule 细粒度槽）见 [define-render-selection-context.md](./define-render-selection-context.md) / ADR-0013。
+- 2026-12-11：允许布局嵌套；深度 4 起警告且不阻止编辑；对象拖入保留嵌套 Group。见 ADR-0003。

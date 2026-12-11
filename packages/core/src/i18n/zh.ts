@@ -49,6 +49,8 @@ export const zh: Translation = {
   browseOnly: "仅浏览",
   dragHintObject: "拖入 → Group",
   dragHintArray: "拖入 → 数组 Control",
+  nestingDepthWarning:
+    "当前设计不够合理：布局嵌套已达到深度 {depth} 或更深。仍可继续编辑。",
 
   inspectorTitle: "检查器",
   nothingSelected: "未选中",

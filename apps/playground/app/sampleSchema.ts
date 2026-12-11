@@ -73,8 +73,8 @@ export function createFileRefSampleDocument(): DesignerDocument {
 /**
  * Sample document for a nested object.
  * `address` is an object with its own properties, and `address.geo` is a
- * second nested object. The designer maps the object to a `Group` whose child
- * Controls bind the flattened leaf scopes; the preview renders those fields.
+ * second nested object. This saved document keeps the older flattened Group
+ * so previously saved layouts still open. Dropping Address creates nested Groups.
  */
 export const OBJECT_SAMPLE_SCHEMA: JsonSchema = {
   type: "object",

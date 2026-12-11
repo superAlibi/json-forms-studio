@@ -1,8 +1,10 @@
 import { buildPropertyTree, collectLeafScopes } from "./schema.js"
 import { isControlNode, isContainerNode, validatePanelNesting } from "./nesting.js"
+import { collectNestingDepthWarnings } from "./nesting.js"
 import type {
   DesignerDocument,
   DesignerIssue,
+  LayoutElement,
   PanelNode,
 } from "./types.js"
 
@@ -36,6 +38,12 @@ export function validateDocument(doc: DesignerDocument): DesignerIssue[] {
     ids.add(step.id)
     issues.push(
       ...validatePanelNesting(step.panel).map((issue) => ({
+        ...issue,
+        path: `steps[${step.id}].${issue.path ?? "panel"}`,
+      })),
+    )
+    issues.push(
+      ...collectNestingDepthWarnings(step.panel).map((issue) => ({
         ...issue,
         path: `steps[${step.id}].${issue.path ?? "panel"}`,
       })),
@@ -85,20 +93,22 @@ function validatePanelScopes(
     }
   }
 
-  panel.elements.forEach((el, i) => {
-    if (isControlNode(el)) {
-      checkControl(el.scope, `steps[${stepId}].elements[${i}]`)
-      return
-    }
-    if (isContainerNode(el)) {
-      el.elements.forEach((child, j) => {
-        checkControl(
-          child.scope,
-          `steps[${stepId}].elements[${i}].elements[${j}]`,
-        )
-      })
-    }
-  })
+  const walk = (elements: LayoutElement[] | undefined, prefix: string) => {
+    if (!Array.isArray(elements)) return
+    elements.forEach((el, i) => {
+      if (!el) return
+      const path = `${prefix}[${i}]`
+      if (isControlNode(el)) {
+        checkControl(el.scope, path)
+        return
+      }
+      if (isContainerNode(el)) {
+        walk(el.elements, `${path}.elements`)
+      }
+    })
+  }
+
+  walk(panel.elements, `steps[${stepId}].elements`)
 
   return issues
 }

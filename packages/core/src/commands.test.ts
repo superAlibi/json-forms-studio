@@ -99,7 +99,7 @@ describe("commands + placement", () => {
     assert.equal(removed.doc.steps.length, 1)
   })
 
-  it("places containers only on the root", () => {
+  it("places containers on the root and inside another container", () => {
     let doc = createEmptyDocument()
     doc = addContainer(doc, "Group", "Group A").doc
     const panel = doc.steps[0]!.panel
@@ -108,16 +108,20 @@ describe("commands + placement", () => {
       { kind: "palette-container", containerType: "VerticalLayout" },
       { location: "container", containerIndex: 0 },
     )
-    assert.equal(intoContainer.ok, false)
-    assert.equal(intoContainer.issue?.code, "NESTING_TOO_DEEP")
+    assert.equal(intoContainer.ok, true)
 
     const result = applyDrop(
       doc,
       { kind: "palette-container", containerType: "HorizontalLayout" },
       { location: "container", containerIndex: 0 },
     )
-    assert.equal(result.issues[0]?.code, "NESTING_TOO_DEEP")
-    assert.equal(result.doc, doc)
+    assert.equal(
+      result.issues.filter((i) => i.code === "NESTING_SELF_DESCENDANT").length,
+      0,
+    )
+    const group = result.doc.steps[0]!.panel.elements[0]
+    assert.ok(group && group.type === "Group")
+    assert.equal(group.elements[0]?.type, "HorizontalLayout")
   })
 
   it("places property leaves on root or inside one container", () => {
@@ -160,7 +164,7 @@ describe("commands + placement", () => {
     )
   })
 
-  it("expands an object into Controls when dropped into a container", () => {
+  it("keeps an object as a nested Group when dropped into a container", () => {
     let doc = createEmptyDocument(sampleSchema)
     doc = setJsonSchema(doc, sampleSchema).doc
     doc = addContainer(doc, "VerticalLayout").doc
@@ -176,8 +180,10 @@ describe("commands + placement", () => {
     const layout = doc.steps[0]!.panel.elements[0]
     assert.ok(layout && layout.type === "VerticalLayout")
     assert.equal(layout.elements.length, 1)
+    const group = layout.elements[0]
+    assert.ok(group && group.type === "Group")
     assert.equal(
-      layout.elements[0]?.scope,
+      group.elements[0]?.type === "Control" ? group.elements[0].scope : null,
       "#/properties/address/properties/city",
     )
   })
