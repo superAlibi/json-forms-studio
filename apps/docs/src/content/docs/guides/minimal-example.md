@@ -43,9 +43,9 @@ export function App() {
 
 ## 边界
 
-- 包**只编辑 ui-schema**（绑定到既有 json-schema）。
-- 设计器皮肤内**无表单预览**。预览在 playground / demo island，不进共享 Starlight chrome。
-- 下一步定制：[左边面板](/guides/palette-slots/) → [中间面板](/guides/design-area-slots/) → [右边面板](/guides/inspector-slots/)。
+1. 本包本身只用来编辑 [JSON Forms](https://jsonforms.io/) 的 **ui-schema**，并且依赖你已经准备好的 **json-schema**（设计器不会从零生成 schema）。
+2. 设计器**没有内置表单预览**。若要预览，请应用本包产出的 ui-schema，并自行安装、接入 JSON Forms 做预览。
+3. json-schema 可与 [json-schema-editor](https://github.com/superAlibi/json-schema-editor) 形成闭环：在那边编辑 schema，再交给本设计器编辑 ui-schema。
 
 ## 外部示例
 
@@ -54,3 +54,5 @@ export function App() {
 | Vue · 最简（独立全屏 demo layout） | [`/demos/vue-designer/`](/demos/vue-designer/) |
 | React · 最简 | [`/demos/react-designer/`](/demos/react-designer/) |
 | file-ref + propsSchema options（JSON Forms 消费方） | Playground `http://127.0.0.1:4340`（见仓库根 README） |
+
+深度定制三栏见 [自定义渲染](/guides/palette-slots/)：[左边面板](/guides/palette-slots/) → [中间面板](/guides/design-area-slots/) → [右边面板](/guides/inspector-slots/)。
