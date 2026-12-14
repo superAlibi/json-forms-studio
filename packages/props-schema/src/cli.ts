@@ -5,6 +5,8 @@ import {
   writeScannedPropsSchemas,
 } from "./scan.js"
 
+import { DEFAULT_PROPS_SCHEMA_CACHE } from "./vite-plugin.js"
+
 function printHelp(): void {
   console.log(`Usage:
   jfs-props-schema scan --input <dir> [--output <dir>]
@@ -16,7 +18,8 @@ Commands:
 
 Options (scan):
   --input, -i    Source directory (component library root)
-  --output, -o   Optional artifact directory for *.propsSchema.json
+  --output, -o   Artifact directory for *.propsSchema.json
+                 (default: ${DEFAULT_PROPS_SCHEMA_CACHE} under cwd)
   --exclude      Comma-separated extra prop names to skip
 
 Options (generate):
@@ -62,22 +65,14 @@ export async function runCli(argv: string[]): Promise<void> {
 
   if (command === "scan") {
     const input = readFlag(rest, ["--input", "-i"])
-    const output = readFlag(rest, ["--output", "-o"])
+    const outputFlag = readFlag(rest, ["--output", "-o"])
     if (!input) throw new Error("scan requires --input <dir>")
     const hits = scanPropsToSchemaExports(path.resolve(input), { excludeProps })
-    if (output) {
-      writeScannedPropsSchemas(hits, path.resolve(output))
-      console.log(
-        `Scanned ${hits.length} export(s); wrote artifacts → ${path.resolve(output)}`,
-      )
-    } else {
-      for (const hit of hits) {
-        console.log(
-          `${hit.exportName} ← ${hit.interfaceName} (${Object.keys(hit.schema.properties).length} props) @ ${hit.filePath}`,
-        )
-      }
-      console.log(`Scanned ${hits.length} propsToSchema export(s)`)
-    }
+    const output = path.resolve(outputFlag ?? DEFAULT_PROPS_SCHEMA_CACHE)
+    writeScannedPropsSchemas(hits, output)
+    console.log(
+      `Scanned ${hits.length} export(s); wrote artifacts → ${output}`,
+    )
     return
   }
 

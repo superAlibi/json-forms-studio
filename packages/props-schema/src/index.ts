@@ -19,5 +19,8 @@ export {
   listOptionFields,
   readOptionValue,
 } from "./options.js"
-export { propsSchemaPlugin } from "./vite-plugin.js"
+export {
+  propsSchemaPlugin,
+  DEFAULT_PROPS_SCHEMA_CACHE,
+} from "./vite-plugin.js"
 export type { PropsSchemaVitePluginOptions } from "./vite-plugin.js"

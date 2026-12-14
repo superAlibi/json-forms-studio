@@ -1,23 +1,18 @@
 import { defineConfig } from "vite"
-import { propsSchemaPlugin } from "@jfs/props-schema/vite"
 
 /**
  * JSON Forms UI library build — directory-oriented, not a single-file SFC.
- * `propsSchemaPlugin` scans `src` for `propsToSchema(...)` exports.
+ * `propsSchemaPlugin` belongs on **consumer** Vite configs (e.g. playground),
+ * which scan this package's `src` and cache under the consumer's
+ * `node_modules/.props-schema`.
  */
 export default defineConfig({
-  plugins: [
-    propsSchemaPlugin({
-      input: "src",
-      output: "src/.props-schema",
-    }),
-  ],
   build: {
     lib: {
       entry: "src/index.ts",
       name: "JfsJsonformsNuxtUi",
       formats: ["es"],
-      fileName: "index",
+    20|      fileName: "index",
     },
     rollupOptions: {
       external: [

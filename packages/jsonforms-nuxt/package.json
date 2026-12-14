@@ -16,7 +16,7 @@
     "README.md"
   ],
   "scripts": {
-    "scan:props-schema": "jfs-props-schema scan --input src --output src/.props-schema",
+    "scan:props-schema": "jfs-props-schema scan --input src",
     "build": "pnpm run scan:props-schema && vue-tsc -p tsconfig.json --noEmit",
     "typecheck": "pnpm run scan:props-schema && vue-tsc -p tsconfig.json --noEmit",
     "test": "tsx --test src/*.test.ts"

@@ -20,7 +20,7 @@ UI 控件设计器可配置面 **故意不支持** 函数 props 与运行时内�
 
 ```text
 1. 安装 @jfs/props-schema
-2. vite.config：propsSchemaPlugin({ input: "src", output: "src/.props-schema" })  // 目录
+2. vite.config：propsSchemaPlugin({ input: "src" })  // 目录；缓存默认 node_modules/.props-schema
 3. 在库内：export const x = propsToSchema<MyProps>()
 4. 导出组件集合 + markers（不要 export from "./generated/propsSchema"）
 5. （可选）注册 JSON Forms testers（如 nuxtUiRenderers）
@@ -34,7 +34,7 @@ import { propsSchemaPlugin } from "@jfs/props-schema/vite"
 
 propsSchemaPlugin({
   input: "src", // library source directory — not a single SFC
-  output: "src/.props-schema", // optional artifacts only
+  // output defaults to consuming project's node_modules/.props-schema
 })
 ```
 

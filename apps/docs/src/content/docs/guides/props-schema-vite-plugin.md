@@ -41,7 +41,7 @@ export default defineConfig({
   plugins: [
     propsSchemaPlugin({
       input: "src", // library root directory
-      output: "src/.props-schema", // optional *.propsSchema.json artifacts
+      // cache defaults to node_modules/.props-schema on the consuming project
     }),
   ],
   build: {

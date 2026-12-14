@@ -36,11 +36,9 @@ export default defineNuxtConfig({
   vite: {
     plugins: [
       // Scan the JSON Forms UI library directory (not a single SFC).
+      // Cache defaults to this Nuxt app's node_modules/.props-schema.
       propsSchemaPlugin({
         input: jsonformsSrc,
-        output: fileURLToPath(
-          new URL("../../packages/jsonforms-nuxt/src/.props-schema", import.meta.url),
-        ),
       }),
     ],
     resolve: {

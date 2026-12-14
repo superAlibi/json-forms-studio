@@ -7,6 +7,9 @@ import {
   type ScannedPropsSchema,
 } from "./scan.js"
 
+/** Default cache dir under the consuming Vite project root (not package `src/`). */
+export const DEFAULT_PROPS_SCHEMA_CACHE = "node_modules/.props-schema"
+
 export type PropsSchemaVitePluginOptions = {
   /**
    * Library source **directory** to scan for `propsToSchema(...)` exports
@@ -14,10 +17,11 @@ export type PropsSchemaVitePluginOptions = {
    */
   input: string
   /**
-   * Optional directory for build artifacts (`*.propsSchema.json`).
-   * Debug / tooling only — do not re-export these as the public package API.
+   * Artifact directory for `*.propsSchema.json` (relative to Vite root, or absolute).
+   * Defaults to {@link DEFAULT_PROPS_SCHEMA_CACHE} (`node_modules/.props-schema`).
+   * Pass `false` to skip writing artifacts.
    */
-  output?: string
+  output?: string | false
   /** Extra prop names to skip even when serializable. */
   excludeProps?: string[]
   /** Plugin name shown in Vite logs. */
@@ -39,7 +43,8 @@ type VitePlugin = {
 /**
  * Vite plugin for a UI **component library** package:
  * scans `input` (directory) for `export const x = propsToSchema<T>()`,
- * writes optional artifacts under `output`, and transforms call sites so the
+ * caches optional artifacts under the **consuming project**
+ * (`node_modules/.props-schema` by default), and transforms call sites so the
  * exported value is the generated propsSchema.
  */
 export function propsSchemaPlugin(
@@ -50,8 +55,10 @@ export function propsSchemaPlugin(
   let cache = new Map<string, ScannedPropsSchema[]>()
 
   const scanDir = () => path.resolve(root, options.input)
-  const outDir = () =>
-    options.output ? path.resolve(root, options.output) : undefined
+  const outDir = () => {
+    if (options.output === false) return undefined
+    return path.resolve(root, options.output ?? DEFAULT_PROPS_SCHEMA_CACHE)
+  }
 
   const rescan = () => {
     const hits = scanPropsToSchemaExports(scanDir(), {
@@ -77,8 +84,10 @@ export function propsSchemaPlugin(
     },
     buildStart() {
       const hits = rescan()
+      const output = outDir()
       console.log(
-        `[${name}] scanned ${hits.length} propsToSchema export(s) under ${scanDir()}`,
+        `[${name}] scanned ${hits.length} propsToSchema export(s) under ${scanDir()}` +
+          (output ? `; cache → ${output}` : ""),
       )
     },
     transform(code, id) {
@@ -96,9 +105,10 @@ export function propsSchemaPlugin(
     },
     watchChange(id) {
       const filePath = path.resolve(id)
+      const output = outDir()
       if (
         filePath.startsWith(scanDir()) ||
-        (outDir() && filePath.startsWith(outDir()!))
+        (output && filePath.startsWith(output))
       ) {
         if (fs.existsSync(filePath) || filePath.startsWith(scanDir())) {
           rescan()

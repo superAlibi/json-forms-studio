@@ -34,7 +34,7 @@ export default defineConfig({
   plugins: [
     propsSchemaPlugin({
       input: "src", // library source directory (not a single SFC)
-      output: "src/.props-schema", // optional *.propsSchema.json artifacts
+      // output defaults to node_modules/.props-schema (consuming project)
     }),
   ],
   build: {
@@ -49,7 +49,8 @@ export default defineConfig({
 ## CLI
 
 ```bash
-jfs-props-schema scan --input src --output src/.props-schema
+jfs-props-schema scan --input src
+# artifacts → node_modules/.props-schema (override with --output)
 ```
 
 ## Runtime helpers (browser-safe)

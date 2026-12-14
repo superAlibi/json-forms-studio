@@ -29,7 +29,7 @@ export interface FileRefControlProps {
 export const fileRefProps = propsToSchema<FileRefControlProps>()
 ```
 
-Wire `@jfs/props-schema`’s Vite plugin with **directory** `input` / optional `output` (see `vite.config.ts`). Do **not** `export { propsSchema } from "./generated/..."`. Optional `src/.props-schema/*.json` scan artifacts are gitignored debug output only — not part of the public API.
+Consumers wire `@jfs/props-schema`’s Vite plugin on **their** Vite/Nuxt config with directory `input` pointing at this library’s `src` (see playground `nuxt.config.ts`). This package’s own `vite.config.ts` does **not** register the plugin. Do **not** `export { propsSchema } from "./generated/..."`. Scan/cache artifacts default to the consuming project’s `node_modules/.props-schema` (gitignored) — never under package `src/`.
 
 **Founding scope:** serializable props only — no function props / runtime callbacks via designer options (ADR-0016).
 
