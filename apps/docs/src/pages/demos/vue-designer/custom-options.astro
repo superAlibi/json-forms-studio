@@ -1,0 +1,14 @@
+---
+import DemoAppLayout from "../../../layouts/DemoAppLayout.astro"
+import VueDesignerDemo from "../../../components/demos/VueDesignerDemo.vue"
+---
+
+<DemoAppLayout
+  title="Vue · options child slot"
+  packageName="@jfs/vue-nuxt"
+  description="Nested inspector options slot with illustrative propsSchema."
+  framework="vue"
+  demoId="custom-options"
+>
+  <VueDesignerDemo client:only="vue" variant="custom-options" />
+</DemoAppLayout>

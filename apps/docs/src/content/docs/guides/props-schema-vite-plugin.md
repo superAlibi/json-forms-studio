@@ -61,6 +61,27 @@ export default defineConfig({
 4. Optionally mirror `@jfs/jsonforms-nuxt` for JSON Forms testers.
 5. Designer options: feed the marker export into JSON Forms (`@jfs/jsonforms-nuxt` renderers) and write changes into `uiSchema.options`.
 
+## Designer options wiring
+
+Register tester + renderer + business schema together:
+
+```ts
+defineOptionsRender({
+  name: "file-ref-options",
+  tester: rankWith(10, isSlot("options"), uiSchemaIsControl(), schemaFormatIs("file-ref")),
+  renderer: PropsSchemaOptions,
+  propsSchema: fileRefProps,
+})
+```
+
+Tutorial: [Right panel (inspector)](/guides/inspector-slots/).
+
 ## In-repo demo
 
-`@jfs/jsonforms-nuxt` hosts the file-ref control + `fileRefProps` (no separate `control-file-ref-*` package). Playground options use a generic JSON Forms consumer of `fileRefProps` (`pnpm --filter @jfs/playground dev`).
+`@jfs/jsonforms-nuxt` hosts the file-ref control + `fileRefProps` (no separate `control-file-ref-*` package). Playground options use a generic JSON Forms consumer of `fileRefProps`:
+
+```bash
+pnpm --filter @jfs/playground dev
+```
+
+Open `http://127.0.0.1:4340`. Docs island: [`/demos/vue-designer/custom-options/`](/demos/vue-designer/custom-options/) (illustrative propsSchema panel).

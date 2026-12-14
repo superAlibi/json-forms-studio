@@ -42,7 +42,12 @@
    - 不与 jsonforms UI 库合并。
 
 4. **用法流**  
-   安装 Vite 插件 → 在消费者组件库目录写控件 + `propsToSchema` →（可选）使用/仿照 `@jfs/jsonforms-nuxt` → 设计器 options 用 JSON Forms 消费 marker 导出的 propsSchema，写入 `uiSchema.options`（非手写字段表单）。
+   安装 Vite 插件 → 在消费者组件库目录写控件 + `propsToSchema` →（可选）使用/仿照 `@jfs/jsonforms-nuxt` → 设计器 `defineOptionsRender({ tester, renderer, propsSchema })` → shell 注入 `OptionsSlotProps.propsSchema` → JSON Forms 面板写入 `uiSchema.options`（非手写字段表单）。
+
+5. **与 defineRender 的关系**  
+   - 控件包：**component + propsSchema marker**（无 tester）。  
+   - 消费方 / playground：注册 JSON Forms tester；设计器侧用同一业务 `propsSchema` 挂 options 子槽。  
+   - 详见 [ADR-0008](./0008-define-render-slots.md)、[ADR-0013](./0013-define-render-selection-context.md)、spec `control-props-schema-adapter.md`。
 
 ## Package inventory（本仓）
 

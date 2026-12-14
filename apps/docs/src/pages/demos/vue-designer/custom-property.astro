@@ -1,0 +1,14 @@
+---
+import DemoAppLayout from "../../../layouts/DemoAppLayout.astro"
+import VueDesignerDemo from "../../../components/demos/VueDesignerDemo.vue"
+---
+
+<DemoAppLayout
+  title="Vue · property child slot"
+  packageName="@jfs/vue-nuxt"
+  description="Nested palette property slot only — default parent stays."
+  framework="vue"
+  demoId="custom-property"
+>
+  <VueDesignerDemo client:only="vue" variant="custom-property" />
+</DemoAppLayout>

@@ -25,11 +25,13 @@
 | `palette` | 左栏父面板 |
 | `container` | 默认 palette 内：容器条 |
 | `property` | 默认 palette 内：schema 属性树 |
-| `designArea` | 中栏（无子槽） |
+| `designArea` | 中栏父面板；**当前无子槽**（`PANEL_SLOT_CHILDREN.designArea = []`） |
 | `inspector` | 右栏父面板 |
 | `general` | 默认 inspector 内：基础/basic 组 |
-| `options` | 默认 inspector 内：Advanced options |
+| `options` | 默认 inspector 内：Advanced options（可带 `propsSchema` → `uiSchema.options`） |
 | `rule` | 默认 inspector 内：Side-effect conditions |
+
+> **现状（对照代码）：** `designArea` 尚未拆成 header / canvas 等子槽。覆盖 `designArea` 只替换默认画布挂载点；步骤 Tabs 与（Nuxt 皮肤下）步骤标题行仍由壳层渲染，不在本 ADR 子槽模型内。不在文档中承诺未实现的子槽。
 
 不用点号路径（如 `palette.container`）；父子关系由 `PANEL_SLOT_CHILDREN` / `PANEL_SLOT_PARENT` 表达。
 
@@ -81,3 +83,4 @@ flowchart TB
 
 - 2026-12-10：Accepted；落地 hierarchy API 与 Vue/React 默认面板接线。
 - 2026-12-10：补充 mermaid UI 插槽层级图。
+- 2026-12-14：对照实现写明 `designArea` 无子槽；`options` 与 propsSchema 的关系指向 ADR-0013/0016。

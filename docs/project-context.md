@@ -2,12 +2,12 @@
 
 > Project: jamie jojo / json-forms-designer  
 > 仓库名：**json-forms-studio**（npm scope：**`@jfs`**）  
-> 更新：2026-12-10（Asia/Shanghai）  
-> 阶段：ui-schema 设计器 v1（Starlight 文档站 + defineRender）
+> 更新：2026-12-14（Asia/Shanghai）  
+> 阶段：ui-schema 设计器 v1（Starlight 文档站 + defineRender + propsSchema 工具）
 
 ## 一句话目标
 
-为 [JSON Forms](https://jsonforms.io/) 构建可拖拽编辑的 **ui-schema designer**，支持多步骤表单；以 ADR/Spec 为门禁，monorepo（`@jfs/core` + `@jfs/vue` + `@jfs/vue-nuxt` / `@jfs/vue-shadcn` + `@jfs/react-shadcn` + `@jfs/props-schema` + 可选 `@jfs/jsonforms-nuxt` + `apps/docs`）。设计器包**不**内置表单预览；JSON Forms companion 与设计器分离。
+为 [JSON Forms](https://jsonforms.io/) 构建可拖拽编辑的 **ui-schema designer**，支持多步骤表单；以 ADR/Spec 为门禁，monorepo（`@jfs/core` + `@jfs/vue` + `@jfs/vue-nuxt` / `@jfs/vue-shadcn` + `@jfs/react-shadcn` + **`@jfs/props-schema`（主产品工具）** + 可选 `@jfs/jsonforms-nuxt` + `apps/docs` / `apps/playground`）。设计器包**不**内置表单预览；JSON Forms companion 与设计器分离。**立项范围：** 控件配置仅可序列化 props → `uiSchema.options`，不支持 function props。
 
 ## 稳定目标
 
@@ -27,8 +27,8 @@
 | v1 chrome | **Vue 3** headless `@jfs/vue` + **Nuxt UI** `@jfs/vue-nuxt`（Tailwind + `cn`）；shadcn 骨架 `@jfs/vue-shadcn`；**React** `@jfs/react-shadcn`；表单 UI 库 `@jfs/jsonforms-nuxt` |
 | 可运行应用 | **`apps/docs`** Astro Starlight（文档 + demos） |
 | 表单预览 | 设计器包**不提供**；嵌套在 Vue/React demo island（ADR-0007） |
-| 扩展 | **`defineRender`** 嵌套槽（ADR-0008/0013/0014）：palette→container/property；inspector→general/options/rule；父覆盖则子失效 |
-| 产品边界 | 包只编辑 **ui-schema**；JSON Forms 自定义 renderer 仅 demos/docs 教程 |
+| 扩展 | **`defineRender`** 嵌套槽（ADR-0008/0013/0014）：palette→container/property；`designArea` 无子槽；inspector→general/options/rule；父覆盖则子失效；options 可带 `propsSchema` |
+| 产品边界 | 包只编辑 **ui-schema**；JSON Forms 自定义 renderer 仅 demos/docs/playground；props 仅可序列化 |
 | 文档位置 | Project Library `docs/` 与仓库 `docs/` 同步镜像 |
 
 ## 交互模型摘要（不可轻易改动）

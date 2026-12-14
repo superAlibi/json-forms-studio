@@ -3,10 +3,10 @@ title: JSON Forms Studio
 description: ui-schema designer monorepo (@jfs) — docs, ADRs, and live demos.
 template: splash
 hero:
-  tagline: Packages edit ui-schema only. Customize designer chrome with defineRender. Preview and custom JSON Forms renderers live in demos and docs tutorials.
+  tagline: Packages edit ui-schema only. Customize designer chrome with defineRender. Serializable propsSchema → uiSchema.options. Preview lives in playground and demo islands.
   actions:
-    - text: Getting started
-      link: /guides/getting-started/
+    - text: Minimal example
+      link: /guides/minimal-example/
       icon: right-arrow
     - text: Vue · minimal demo
       link: /demos/vue-designer/
@@ -16,9 +16,16 @@ hero:
 
 import { Card, CardGrid } from "@astrojs/starlight/components"
 
+## Tutorial
+
+Read in order: [Minimal](/guides/minimal-example/) → [Left panel](/guides/palette-slots/) → [Middle panel](/guides/design-area-slots/) → [Right panel](/guides/inspector-slots/).
+
 ## Packages
 
 <CardGrid stagger>
+  <Card title="@jfs/props-schema" icon="setting">
+    Primary product — Vite plugin turns `propsToSchema` into serializable propsSchema.
+  </Card>
   <Card title="@jfs/core" icon="puzzle">
     Document model and `defineRender` slot contracts (ui-schema only).
   </Card>
@@ -26,9 +33,6 @@ import { Card, CardGrid } from "@astrojs/starlight/components"
     Vue 3 + Nuxt UI designer chrome. No form preview package.
   </Card>
   <Card title="@jfs/react-shadcn" icon="seti:react">
-    React designer chrome styled with plain CSS, on the same core contracts.
-  </Card>
-  <Card title="Starlight docs" icon="document">
-    Docs + framework islands (minimal / custom left / custom right / nested preview).
+    React designer chrome on the same core contracts.
   </Card>
 </CardGrid>

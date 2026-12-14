@@ -14,6 +14,12 @@ const solidInclude = /[/\\]components[/\\]preview[/\\]solid[/\\].*\.[tj]sx?$/
  * Starlight is the docs + demos host.
  * Future: deepen content collections / i18n without rewriting the app shell.
  * Solid preview islands use vite-plugin-solid (not @astrojs/solid-js) to stay on solid-js v1.
+ *
+ * Tutorial reading order (sidebar):
+ *   1. Minimal example
+ *   2. Left panel (palette) — child slots → whole panel
+ *   3. Middle panel (designArea) — no children today → whole panel
+ *   4. Right panel (inspector) — general/options/rule → whole; options + propsSchema
  */
 export default defineConfig({
   site: "https://example.com",
@@ -31,6 +37,24 @@ export default defineConfig({
       ],
       sidebar: [
         {
+          label: "Tutorial",
+          items: [
+            { label: "1. Minimal example", slug: "guides/minimal-example" },
+            {
+              label: "2. Left panel (palette)",
+              slug: "guides/palette-slots",
+            },
+            {
+              label: "3. Middle panel (designArea)",
+              slug: "guides/design-area-slots",
+            },
+            {
+              label: "4. Right panel (inspector)",
+              slug: "guides/inspector-slots",
+            },
+          ],
+        },
+        {
           label: "Guides",
           items: [
             { label: "Getting started", slug: "guides/getting-started" },
@@ -38,7 +62,7 @@ export default defineConfig({
               label: "propsSchema Vite plugin",
               slug: "guides/props-schema-vite-plugin",
             },
-            { label: "defineRender", slug: "guides/define-render" },
+            { label: "defineRender overview", slug: "guides/define-render" },
             { label: "Designer i18n", slug: "guides/i18n" },
             {
               label: "Custom JSON Forms renderers",
@@ -53,11 +77,23 @@ export default defineConfig({
             // Preview is nested under each framework island — not a top-level chrome link.
             { label: "Vue · minimal", link: "/demos/vue-designer/" },
             {
-              label: "Vue · custom left",
+              label: "Vue · property child",
+              link: "/demos/vue-designer/custom-property/",
+            },
+            {
+              label: "Vue · whole left",
               link: "/demos/vue-designer/custom-left/",
             },
             {
-              label: "Vue · custom right",
+              label: "Vue · designArea",
+              link: "/demos/vue-designer/custom-design-area/",
+            },
+            {
+              label: "Vue · options child",
+              link: "/demos/vue-designer/custom-options/",
+            },
+            {
+              label: "Vue · whole right",
               link: "/demos/vue-designer/custom-right/",
             },
             { label: "Vue · preview", link: "/demos/vue-designer/preview/" },
