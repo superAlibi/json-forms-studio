@@ -10,7 +10,7 @@
     "prebuild": "pnpm --filter @jfs/props-schema build && pnpm --filter @jfs/core build",
     "build": "nuxt build",
     "preview": "nuxt preview --host 127.0.0.1 --port 4340",
-    "postinstall": "nuxt prepare",
+    "postinstall": "pnpm --filter @jfs/props-schema build && nuxt prepare",
     "typecheck": "pnpm run predev && nuxt prepare && nuxt typecheck"
   },
   "dependencies": {
