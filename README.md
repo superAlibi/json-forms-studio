@@ -78,6 +78,19 @@ pnpm version            # apply bumps + changelogs from pending changesets
 pnpm release            # npm publish (requires npm login + @jfs org access)
 ```
 
+### CI (main)
+
+`.github/workflows/release.yml` runs [`changesets/action@v2`](https://github.com/changesets/action) on pushes to `main`:
+
+1. **Pending changesets** → open / update the Version Packages PR  
+2. **No pending changesets** and versions need publishing → `pnpm ci:publish` (`build` publishable packages + `changeset publish`, then git tags)
+
+**GitHub Environment:** the Release job uses environment **`publisher`** (create it under repo Settings → Environments; put `NPM_TOKEN` there or at repo level as your policy allows).
+
+**Secret to configure:** `NPM_TOKEN` (npm automation token with publish access to the `@jfs` org). `GITHUB_TOKEN` is provided by GitHub Actions for opening the version PR.
+
+This Origin-hosted repo currently has **no GitHub mirror** and no other CI workflows; connect Depot CI (migrate into `.depot/workflows`) or a GitHub mirror before the Release workflow will actually run.
+
 Designer packages (`core` / `vue` / `vue-nuxt` / `react-shadcn`) are **linked** so they share a version line when released together. Internal `workspace:` dependencies bump with **patch** when needed.
 
 ## Docs
