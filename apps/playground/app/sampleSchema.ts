@@ -1,4 +1,4 @@
-import type { DesignerDocument, JsonSchema } from "@jfs/core"
+import type { DesignerDocument, JsonSchema } from "@jsonforms-studio/core"
 
 /**
  * Sample document for the file-ref chain.

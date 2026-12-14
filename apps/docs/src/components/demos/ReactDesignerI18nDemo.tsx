@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { useMemo, useState } from "react"
-import type { MessageOverrides } from "@jfs/core"
+import type { MessageOverrides } from "@jsonforms-studio/core"
 import ReactDemoHost from "./ReactDemoHost"
 
 /** Concrete host case: switch DesignerShell locale (+ optional messages overlay). */

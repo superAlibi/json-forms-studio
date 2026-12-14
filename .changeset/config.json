@@ -4,12 +4,12 @@
   "commit": false,
   "fixed": [],
   "linked": [
-    ["@jfs/core", "@jfs/vue", "@jfs/vue-nuxt", "@jfs/react-shadcn"]
+    ["@jsonforms-studio/core", "@jsonforms-studio/vue", "@jsonforms-studio/vue-nuxt", "@jsonforms-studio/react-shadcn"]
   ],
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["@jfs/docs", "@jfs/playground", "@jfs/vue-shadcn"],
+  "ignore": ["@jsonforms-studio/docs", "@jsonforms-studio/playground", "@jsonforms-studio/vue-shadcn"],
   "privatePackages": {
     "version": false,
     "tag": false

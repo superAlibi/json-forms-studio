@@ -1,5 +1,5 @@
 import type { InjectionKey } from "vue"
-import type { ControlNode, DropTarget } from "@jfs/core"
+import type { ControlNode, DropTarget } from "@jsonforms-studio/core"
 
 export type PanelCanvasApi = {
   draggingPath: string | null

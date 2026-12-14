@@ -3,8 +3,8 @@ import {
   classifyPropertyNode,
   translate,
   type SchemaPropertyNode,
-} from "@jfs/core"
-import { setDragPayload, useTranslation } from "@jfs/vue"
+} from "@jsonforms-studio/core"
+import { setDragPayload, useTranslation } from "@jsonforms-studio/vue"
 
 defineProps<{
   nodes: SchemaPropertyNode[]

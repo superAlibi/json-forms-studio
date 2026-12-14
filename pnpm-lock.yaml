@@ -35,13 +35,13 @@ importers:
       '@emotion/styled':
         specifier: ^11.14.0
         version: 11.14.1(@emotion/react@11.14.0(@types/react@18.3.32)(react@18.3.1))(@types/react@18.3.32)(react@18.3.1)
-      '@jfs/core':
+      '@jsonforms-studio/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@jfs/react-shadcn':
+      '@jsonforms-studio/react-shadcn':
         specifier: workspace:*
         version: link:../../packages/react-shadcn
-      '@jfs/vue-nuxt':
+      '@jsonforms-studio/vue-nuxt':
         specifier: workspace:*
         version: link:../../packages/vue-nuxt
       '@jsonforms/core':
@@ -111,16 +111,16 @@ importers:
 
   apps/playground:
     dependencies:
-      '@jfs/core':
+      '@jsonforms-studio/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@jfs/jsonforms-nuxt':
+      '@jsonforms-studio/jsonforms-nuxt':
         specifier: workspace:*
         version: link:../../packages/jsonforms-nuxt
-      '@jfs/props-schema':
+      '@jsonforms-studio/props-schema':
         specifier: workspace:*
         version: link:../../packages/props-schema
-      '@jfs/vue-nuxt':
+      '@jsonforms-studio/vue-nuxt':
         specifier: workspace:*
         version: link:../../packages/vue-nuxt
       '@jsonforms/core':
@@ -163,7 +163,7 @@ importers:
 
   packages/jsonforms-nuxt:
     dependencies:
-      '@jfs/props-schema':
+      '@jsonforms-studio/props-schema':
         specifier: workspace:*
         version: link:../props-schema
       clsx:
@@ -219,7 +219,7 @@ importers:
 
   packages/react-shadcn:
     dependencies:
-      '@jfs/core':
+      '@jsonforms-studio/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -241,7 +241,7 @@ importers:
 
   packages/vue:
     dependencies:
-      '@jfs/core':
+      '@jsonforms-studio/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -260,10 +260,10 @@ importers:
 
   packages/vue-nuxt:
     dependencies:
-      '@jfs/core':
+      '@jsonforms-studio/core':
         specifier: workspace:*
         version: link:../core
-      '@jfs/vue':
+      '@jsonforms-studio/vue':
         specifier: workspace:*
         version: link:../vue
       clsx:
@@ -294,10 +294,10 @@ importers:
 
   packages/vue-shadcn:
     dependencies:
-      '@jfs/core':
+      '@jsonforms-studio/core':
         specifier: workspace:*
         version: link:../core
-      '@jfs/vue':
+      '@jsonforms-studio/vue':
         specifier: workspace:*
         version: link:../vue
       clsx:

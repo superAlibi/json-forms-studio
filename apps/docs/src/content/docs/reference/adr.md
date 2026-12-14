@@ -12,7 +12,7 @@ description: 架构决策记录（中文）位于仓库 docs/adr 树。
 - [ADR-0009](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0009-array-detail-canvas-editing.md) — array `options.detail` 画布编辑
 - [ADR-0010](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0010-inspector-property-groups.md) — Inspector 标量优先 + `options`/`rule` 组
 - [ADR-0011](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0011-designer-i18n.md) — 设计器 i18n（`locale` / `messages`）
-- [ADR-0012](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0012-vue-uiless-and-ui-packages.md) — Vue uiless `@jfs/vue` + Tailwind/`cn` 皮肤
+- [ADR-0012](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0012-vue-uiless-and-ui-packages.md) — Vue uiless `@jsonforms-studio/vue` + Tailwind/`cn` 皮肤
 - [ADR-0013](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0013-define-render-selection-context.md) — 选中上下文 `uiSchema` + 解析后的 `jsonSchema`
 - [ADR-0014](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0014-nested-panel-slots.md) — 嵌套面板槽（覆盖父则子失效）
 - [ADR-0015](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0015-file-ref-nuxt-ui-playground.md) — file-ref：设计器 options → playground Nuxt UI JSON Forms

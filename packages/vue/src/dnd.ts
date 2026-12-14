@@ -1,4 +1,4 @@
-import type { DragPayload } from "@jfs/core"
+import type { DragPayload } from "@jsonforms-studio/core"
 
 export const JFS_DRAG_MIME = "application/x-jfs-drag"
 export const JFS_DRAG_PREFIX = "jfs-drag:"

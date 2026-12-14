@@ -13,7 +13,7 @@ import {
   type InspectorPropertyGroup,
   type InspectorSlotProps,
   type OptionsSlotProps,
-} from "@jfs/core"
+} from "@jsonforms-studio/core"
 import { useTranslation } from "./i18n"
 
 export type InspectorPanelProps = InspectorSlotProps & {

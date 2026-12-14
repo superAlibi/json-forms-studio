@@ -5,12 +5,12 @@ import {
   type DesignerDocument,
   type DesignerRendererEntry,
   type MessageOverrides,
-} from "@jfs/core"
+} from "@jsonforms-studio/core"
 import { useToast } from "@nuxt/ui/composables"
 import {
   provideDesignerToast,
   useDesignerShell,
-} from "@jfs/vue"
+} from "@jsonforms-studio/vue"
 import type { Component } from "vue"
 import { cn } from "../cn"
 import PanelCanvas from "./PanelCanvas.vue"
@@ -79,7 +79,7 @@ const shellClass = cn(
   <!--
     Designer chrome only: palette | steps+canvas | inspector (+ optional #preview).
     App toolbar (sample / import / export) belongs in the host demo shell.
-    Behavior from @jfs/vue; chrome from Nuxt UI.
+    Behavior from @jsonforms-studio/vue; chrome from Nuxt UI.
   -->
   <div
     :class="shellClass"

@@ -10,7 +10,7 @@
 
 ## Decision
 
-1. **源真相**：`DesignerDocument`（纯 JSON / TS 类型，存于 **`@jfs/core`**），大致形状：
+1. **源真相**：`DesignerDocument`（纯 JSON / TS 类型，存于 **`@jsonforms-studio/core`**），大致形状：
 
 ```ts
 type DesignerDocument = {
@@ -56,7 +56,7 @@ type ControlNode = {
 
 ## Consequences
 
-- 框架包只做视图；持久化与校验集中在 `@jfs/core`。
+- 框架包只做视图；持久化与校验集中在 `@jsonforms-studio/core`。
 - 递归布局类型允许嵌套文档往返；结构损坏仍在导入边界被拦住。
 
 ## Alternatives considered

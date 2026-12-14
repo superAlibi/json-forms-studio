@@ -1,13 +1,13 @@
 <script setup lang="ts">
 /**
  * Headless (uiless) DesignerShell — layout + slots, no UI library.
- * Skins (`@jfs/vue-nuxt`, `@jfs/vue-shadcn`) supply chrome components.
+ * Skins (`@jsonforms-studio/vue-nuxt`, `@jsonforms-studio/vue-shadcn`) supply chrome components.
  * Hosts may fill `#palette` / `#designArea` / `#inspector` / `#stepsBar`
  * or rely on defineRender entries + empty placeholders.
  */
 import type { Component } from "vue"
 import { reactive } from "vue"
-import { stepDisplayTitle, type DesignerDocument, type DesignerRendererEntry, type MessageOverrides, type StepPatch } from "@jfs/core"
+import { stepDisplayTitle, type DesignerDocument, type DesignerRendererEntry, type MessageOverrides, type StepPatch } from "@jsonforms-studio/core"
 import { useDesignerShell } from "../useDesignerShell"
 
 const props = withDefaults(

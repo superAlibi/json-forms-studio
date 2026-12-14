@@ -7,8 +7,8 @@ import type {
   PaletteContainerInfo,
   PropertySlotProps,
   SchemaPropertyNode,
-} from "@jfs/core"
-import { setDragPayload, useTranslation } from "@jfs/vue"
+} from "@jsonforms-studio/core"
+import { setDragPayload, useTranslation } from "@jsonforms-studio/vue"
 import PropertyTree from "./PropertyTree.vue"
 
 const props = defineProps<{

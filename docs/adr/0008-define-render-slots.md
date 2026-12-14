@@ -14,7 +14,7 @@
 
 ## Decision
 
-1. **`@jfs/core` 导出框架无关契约**  
+1. **`@jsonforms-studio/core` 导出框架无关契约**  
    - `defineRender` / `defineRendererEntry`（别名）  
    - `defineOptionsRender`（options 槽便捷助手：强制携带业务 `propsSchema`）  
    - `createRenderRegistry`、`dispatchRenderer`、`rankWith`、`isSlot`、`NOT_APPLICABLE`  
@@ -23,9 +23,9 @@
    - 各槽 `*SlotProps` 描述 props/回调（无 Vue/React 类型）
 
 2. **皮肤包消费同一契约**  
-   - `@jfs/vue`（headless）+ `@jfs/vue-nuxt` / `@jfs/vue-shadcn`；React：`@jfs/react-shadcn`。  
+   - `@jsonforms-studio/vue`（headless）+ `@jsonforms-studio/vue-nuxt` / `@jsonforms-studio/vue-shadcn`；React：`@jsonforms-studio/react-shadcn`。  
    - 接受 `renderers` 列表；对各槽 `dispatch`；无命中则用包内默认实现。  
-   - Vue 默认 chrome 仍为 Nuxt UI（`@jfs/vue-nuxt`），可被更高 rank 的自定义 renderer 替换。
+   - Vue 默认 chrome 仍为 Nuxt UI（`@jsonforms-studio/vue-nuxt`），可被更高 rank 的自定义 renderer 替换。
 
 3. **粒度**  
    - 顶层三栏 + 默认父面板下的嵌套子槽（palette / inspector）。  
@@ -44,7 +44,7 @@
 
 6. **产品边界**  
    - 设计器包只编辑 **ui-schema**；JSON Forms 自定义 runtime renderer 属于 demos/docs/playground，不是设计器皮肤产品功能。  
-   - 可选 companion：`@jfs/jsonforms-nuxt`（ADR-0016）。
+   - 可选 companion：`@jsonforms-studio/jsonforms-nuxt`（ADR-0016）。
 
 ## Consequences
 
@@ -68,4 +68,4 @@
 - 2026-12-10：Accepted；落地 core API 与 designer 消费约定。
 - 2026-12-10：补充左右槽上下文 props；明确 ui-schema-only 与 demos 教程边界。
 - 2026-12-10：选中作用域 `uiSchema` + resolved `jsonSchema` 与细粒度 `options`/`rule` 槽见 [ADR-0013](./0013-define-render-selection-context.md)。
-- 2026-12-14：包名对齐 `@jfs/vue*` / `@jfs/react-shadcn`；补充 `defineOptionsRender` + `propsSchema`；标明 `designArea` 无子槽；preview 在 playground。
+- 2026-12-14：包名对齐 `@jsonforms-studio/vue*` / `@jsonforms-studio/react-shadcn`；补充 `defineOptionsRender` + `propsSchema`；标明 `designArea` 无子槽；preview 在 playground。

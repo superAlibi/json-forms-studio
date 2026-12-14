@@ -1,7 +1,7 @@
 /**
- * @jfs/vue — headless (uiless) Vue designer core.
+ * @jsonforms-studio/vue — headless (uiless) Vue designer core.
  * Behavior, slots, state, DnD, i18n — no Nuxt UI / shadcn / JSON Forms renderer deps.
- * Pair with `@jfs/vue-nuxt` or `@jfs/vue-shadcn` for chrome skins.
+ * Pair with `@jsonforms-studio/vue-nuxt` or `@jsonforms-studio/vue-shadcn` for chrome skins.
  */
 export { default as DesignerShell } from "./components/DesignerShell.vue"
 
@@ -70,7 +70,7 @@ export {
   registerLocale,
   createTranslator,
   translate,
-} from "@jfs/core"
+} from "@jsonforms-studio/core"
 export type {
   Translation,
   I18nConfig,
@@ -79,4 +79,4 @@ export type {
   LocaleCode,
   DesignerDocument,
   DesignerRendererEntry,
-} from "@jfs/core"
+} from "@jsonforms-studio/core"

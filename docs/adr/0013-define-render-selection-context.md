@@ -29,8 +29,8 @@ ADR-0008 开放了三栏级 `defineRender` 槽位，右栏已提供 `selectionHi
    - 辅助断言：`uiSchemaIsControl` / `uiSchemaTypeIs` / `schemaFormatIs` / `schemaTypeIs`。
 
 3. **所有权**  
-   - 解析与上下文构建在 `@jfs/core`（`resolveSelectedUiSchema`、`resolveSelectedJsonSchema`、`buildSelectionRenderContext`）。  
-   - `@jfs/vue` / `@jfs/react-shadcn` 在 dispatch 时传入该上下文；Nuxt UI / React 默认 Inspector 消费 `options`/`rule` 覆盖。
+   - 解析与上下文构建在 `@jsonforms-studio/core`（`resolveSelectedUiSchema`、`resolveSelectedJsonSchema`、`buildSelectionRenderContext`）。  
+   - `@jsonforms-studio/vue` / `@jsonforms-studio/react-shadcn` 在 dispatch 时传入该上下文；Nuxt UI / React 默认 Inspector 消费 `options`/`rule` 覆盖。
 
 4. **`propsSchema` 与 `defineOptionsRender`**  
    - `DesignerRendererEntry.propsSchema`：业务控件的可序列化 props JSON Schema（`propsToSchema` 导出）。  

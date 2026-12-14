@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
-import type { MessageOverrides } from "@jfs/core"
+import type { MessageOverrides } from "@jsonforms-studio/core"
 import VueDemoHost from "./VueDemoHost.vue"
 
 /** Concrete host case: switch DesignerShell locale (+ optional messages overlay). */

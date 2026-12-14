@@ -1,7 +1,7 @@
 # Spec：JSON Forms UI Schema Designer（v1）
 
 > 状态：**Accepted for v1 scaffolding**（2026-12-10）  
-> 仓库：`json-forms-studio` · scope：`@jfs` · 包：`@jfs/core`、`@jfs/vue-nuxt`  
+> 仓库：`json-forms-studio` · scope：`@jsonforms-studio` · 包：`@jsonforms-studio/core`、`@jsonforms-studio/vue-nuxt`  
 > 宿主：**Vue 3 + Nuxt UI**（默认 Vite + Vue SPA）  
 > 相关：[`project-context.md`](../project-context.md)、ADR-0001〜0006（均为 **Accepted**）
 
@@ -9,7 +9,7 @@
 
 本产品是面向 [JSON Forms](https://jsonforms.io/) 的 **ui-schema 可视化设计器**：在既有 **json-schema** 上，通过多步骤 Tabs + 拖拽，编辑每个步骤独立的 ui-schema（panel）。
 
-v1 交付物是 monorepo **`json-forms-studio`** 中的 **`@jfs/vue-nuxt`**（Nuxt UI chrome）+ 框架无关的 **`@jfs/core`**；不包含 React 设计器实现。勿与 `json-schema-editor` 混淆。
+v1 交付物是 monorepo **`json-forms-studio`** 中的 **`@jsonforms-studio/vue-nuxt`**（Nuxt UI chrome）+ 框架无关的 **`@jsonforms-studio/core`**；不包含 React 设计器实现。勿与 `json-schema-editor` 混淆。
 
 ## 2. Personas 与主流程
 
@@ -18,8 +18,8 @@ v1 交付物是 monorepo **`json-forms-studio`** 中的 **`@jfs/vue-nuxt`**（Nu
 | Persona | 诉求 |
 | --- | --- |
 | 表单设计者 | 快速把 schema 字段摆进多步骤布局，导出可给 JSON Forms 使用的 ui-schema |
-| 前端集成者 | 在 Vue 应用中嵌入或运行 `@jfs/vue-nuxt`，拿到稳定 JSON 文档 |
-| 后续框架维护者 | 复用 `@jfs/core`，另写 `@jfs/react-shadcn` 等（v1 之后） |
+| 前端集成者 | 在 Vue 应用中嵌入或运行 `@jsonforms-studio/vue-nuxt`，拿到稳定 JSON 文档 |
+| 后续框架维护者 | 复用 `@jsonforms-studio/core`，另写 `@jsonforms-studio/react-shadcn` 等（v1 之后） |
 
 ### 2.2 主流程（Happy path）
 
@@ -53,7 +53,7 @@ v1 交付物是 monorepo **`json-forms-studio`** 中的 **`@jfs/vue-nuxt`**（Nu
 - **左侧**：Containers + json-schema 属性树（可拖入中栏）。
 - **中栏**：Tabs + 当前步骤 panel；点击节点选中。Panel **根**默认铺满父容器高度；根内子节点默认**内容高度**（不纵向拉伸），但在垂直根上保持**全宽**（勿用 `items-start` 导致左贴窄条）。
 - **右侧**：选中节点的 JSON Forms 选项检查器（无选中时可编辑 panel 根）。Control：**顶层标量字段置顶**；深层对象成组列于下方且默认可折叠——`options` 为 **Advanced options**，`rule` 为 **Side-effect conditions（副作用条件）**（ADR-0010）；array Control 的 `options` 组含 `showSortButtons` / `elementLabelProp` / `detail` 摘要。
-- **非目标**：`@jfs/vue-nuxt` 内 Form preview / `@jfs/preview-*` 包。playground 本地预览演示允许。
+- **非目标**：`@jsonforms-studio/vue-nuxt` 内 Form preview / `@jsonforms-studio/preview-*` 包。playground 本地预览演示允许。
 - 移动端：调色板 / 画布 / 检查器纵向堆叠。
 
 ## 4. 交互细节
@@ -111,7 +111,7 @@ array **items** 下的属性行只读浏览，不可拖入 panel。已放入 pan
 
 见 [ADR-0005](../adr/0005-designer-document-serialization.md)。摘要：
 
-- `DesignerDocument.version = 1`（实现于 `@jfs/core`）
+- `DesignerDocument.version = 1`（实现于 `@jsonforms-studio/core`）
 - `jsonSchema`（v1 默认内联）+ `steps[]`（`id`, `label`, 可选 `title`/`description`/`icon`, `panel`）
 - `panel` → JSON Forms layout/control 子集
 - 属性通过 `scope`（JSON Pointer）绑定
@@ -131,18 +131,18 @@ array **items** 下的属性行只读浏览，不可拖入 panel。已放入 pan
 | 项 | 要求 |
 | --- | --- |
 | 仓库 | `json-forms-studio`（非 `json-schema-editor`） |
-| Monorepo | pnpm + TypeScript；`@jfs/core` + `@jfs/vue-nuxt`（ADR-0001） |
+| Monorepo | pnpm + TypeScript；`@jsonforms-studio/core` + `@jsonforms-studio/vue-nuxt`（ADR-0001） |
 | UI | Vue 3；chrome = Nuxt UI（ADR-0006） |
 | App 壳 | **Vite + Vue SPA** + `@nuxt/ui`；Nuxt app 可选非默认 |
 | JSON Forms | `@jsonforms/core` + `@jsonforms/vue`（预览若需要） |
-| 测试 | `@jfs/core` 单测覆盖嵌套放置、自身/后代拒绝、深度警告、对象嵌套与导入；Vue 包做关键交互测 |
+| 测试 | `@jsonforms-studio/core` 单测覆盖嵌套放置、自身/后代拒绝、深度警告、对象嵌套与导入；Vue 包做关键交互测 |
 
 ### 6.1 Nuxt UI 依赖含义（实现注意）
 
 - 设计器 **不必须** 是 Nuxt 应用；默认 Vite Vue 宿主即可使用 Nuxt UI。
 - 需配置 Tailwind 与 `UApp`；注意 auto-import 与 typecheck 顺序。
 - 无路由场景使用 `router: false`。
-- `@jfs/core` 保持 framework-agnostic，零 Nuxt UI 依赖。
+- `@jsonforms-studio/core` 保持 framework-agnostic，零 Nuxt UI 依赖。
 
 ## 7. 非目标（v1 Out of scope）
 
@@ -163,7 +163,7 @@ array **items** 下的属性行只读浏览，不可拖入 panel。已放入 pan
 6. **持久化**：可导出/再导入 `DesignerDocument` 且往返一致（在合法文档前提下）。
 7. **删除**：可从 panel 移除选中 Control/容器；used-scope 随之更新。
 8. **重排**：可拖拽画布同级 Control/容器到插入槽，更新 panel `elements` 顺序并反映到导出 ui-schema。
-9. **技术**：`@jfs/vue-nuxt`（Vue + Nuxt UI）+ `@jfs/core`；`json-forms-studio` 为 pnpm+TS monorepo。
+9. **技术**：`@jsonforms-studio/vue-nuxt`（Vue + Nuxt UI）+ `@jsonforms-studio/core`；`json-forms-studio` 为 pnpm+TS monorepo。
 10. **文档**：ADR/Spec 与实现无未记录的重大偏离。
 
 ## 9. 已锁定决策（原开放点）
@@ -174,7 +174,7 @@ array **items** 下的属性行只读浏览，不可拖入 panel。已放入 pan
 | 重复 `scope` | 允许 |
 | Categorization 导出 | 可选，不阻塞 |
 | App 壳 | Vite + Vue SPA |
-| 包布局 / 命名 | `packages/core` → `@jfs/core`；`packages/vue-nuxt` → `@jfs/vue-nuxt` |
+| 包布局 / 命名 | `packages/core` → `@jsonforms-studio/core`；`packages/vue-nuxt` → `@jsonforms-studio/vue-nuxt` |
 | 仓库名 | `json-forms-studio`（非 `json-schema-editor`） |
 
 ### Changelog

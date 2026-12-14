@@ -23,7 +23,7 @@ palette
 ### 替换容器条
 
 ```ts
-import { defineRender, rankWith, isSlot } from "@jfs/core"
+import { defineRender, rankWith, isSlot } from "@jsonforms-studio/core"
 import { markRaw } from "vue"
 import MyContainers from "./MyContainers.vue"
 
@@ -52,7 +52,7 @@ defineRender({
 
 ```vue
 <script setup lang="ts">
-import { DesignerShell, defineRender, rankWith, isSlot } from "@jfs/vue-nuxt"
+import { DesignerShell, defineRender, rankWith, isSlot } from "@jsonforms-studio/vue-nuxt"
 import { markRaw } from "vue"
 import MyPropertyTree from "./MyPropertyTree.vue"
 

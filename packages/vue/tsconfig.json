@@ -6,7 +6,7 @@
     "types": ["vite/client", "node"],
     "baseUrl": ".",
     "paths": {
-      "@jfs/core": ["../core/src/index.ts"]
+      "@jsonforms-studio/core": ["../core/src/index.ts"]
     },
     "noEmit": true,
     "declaration": false,

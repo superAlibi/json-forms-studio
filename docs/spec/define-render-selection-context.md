@@ -1,7 +1,7 @@
 # Spec：defineRender 选中上下文契约
 
 > 状态：**Accepted**（2026-12-10）  
-> 仓库：`json-forms-studio` · scope：`@jfs`  
+> 仓库：`json-forms-studio` · scope：`@jsonforms-studio`  
 > 相关：[ADR-0008](../adr/0008-define-render-slots.md)、[ADR-0013](../adr/0013-define-render-selection-context.md)、[ui-schema-designer.md](./ui-schema-designer.md)
 
 ## 1. 目的
@@ -64,7 +64,7 @@
 | Control | Control 节点（含 scope/options/rule） | `resolveSchemaAtPointer(doc.jsonSchema, scope)` 或 `null` |
 | Array detail 子 Control | 子 Control | 相对 host array 的 `items` 解析；失败 → `null` |
 
-实现：`resolveSelectedUiSchema`、`resolveSelectedJsonSchema`、`buildSelectionRenderContext`（`@jfs/core`）。
+实现：`resolveSelectedUiSchema`、`resolveSelectedJsonSchema`、`buildSelectionRenderContext`（`@jsonforms-studio/core`）。
 
 ## 4. 排名示例
 
@@ -75,7 +75,7 @@ import {
   isSlot,
   uiSchemaIsControl,
   schemaFormatIs,
-} from "@jfs/core"
+} from "@jsonforms-studio/core"
 
 defineOptionsRender({
   name: "file-ref-options",

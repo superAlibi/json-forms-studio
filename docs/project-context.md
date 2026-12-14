@@ -1,13 +1,13 @@
 # JSON Forms UI Schema Designer — 项目上下文
 
 > Project: jamie jojo / json-forms-designer  
-> 仓库名：**json-forms-studio**（npm scope：**`@jfs`**）  
+> 仓库名：**json-forms-studio**（npm scope：**`@jsonforms-studio`**）  
 > 更新：2026-12-14（Asia/Shanghai）  
 > 阶段：ui-schema 设计器 v1（Starlight 文档站 + defineRender + propsSchema 工具）
 
 ## 一句话目标
 
-为 [JSON Forms](https://jsonforms.io/) 构建可拖拽编辑的 **ui-schema designer**，支持多步骤表单；以 ADR/Spec 为门禁，monorepo（`@jfs/core` + `@jfs/vue` + `@jfs/vue-nuxt` / `@jfs/vue-shadcn` + `@jfs/react-shadcn` + **`@jfs/props-schema`（主产品工具）** + 可选 `@jfs/jsonforms-nuxt` + `apps/docs` / `apps/playground`）。设计器包**不**内置表单预览；JSON Forms companion 与设计器分离。**立项范围：** 控件配置仅可序列化 props → `uiSchema.options`，不支持 function props。
+为 [JSON Forms](https://jsonforms.io/) 构建可拖拽编辑的 **ui-schema designer**，支持多步骤表单；以 ADR/Spec 为门禁，monorepo（`@jsonforms-studio/core` + `@jsonforms-studio/vue` + `@jsonforms-studio/vue-nuxt` / `@jsonforms-studio/vue-shadcn` + `@jsonforms-studio/react-shadcn` + **`@jsonforms-studio/props-schema`（主产品工具）** + 可选 `@jsonforms-studio/jsonforms-nuxt` + `apps/docs` / `apps/playground`）。设计器包**不**内置表单预览；JSON Forms companion 与设计器分离。**立项范围：** 控件配置仅可序列化 props → `uiSchema.options`，不支持 function props。
 
 ## 稳定目标
 
@@ -22,9 +22,9 @@
 | 项 | 约定 |
 | --- | --- |
 | 仓库 | **`json-forms-studio`**（**不是** `json-schema-editor`） |
-| npm scope | **`@jfs`** → `props-schema`（工具）、`core`、`vue`、`vue-nuxt`、`vue-shadcn`、`react-shadcn`、`jsonforms-nuxt`（表单 UI 库）、`docs`、`playground` |
+| npm scope | **`@jsonforms-studio`** → `props-schema`（工具）、`core`、`vue`、`vue-nuxt`、`vue-shadcn`、`react-shadcn`、`jsonforms-nuxt`（表单 UI 库）、`docs`、`playground` |
 | 包管理 / 语言 | **pnpm** workspaces + **TypeScript**（ADR-0001，**Accepted**） |
-| v1 chrome | **Vue 3** headless `@jfs/vue` + **Nuxt UI** `@jfs/vue-nuxt`（Tailwind + `cn`）；shadcn 骨架 `@jfs/vue-shadcn`；**React** `@jfs/react-shadcn`；表单 UI 库 `@jfs/jsonforms-nuxt` |
+| v1 chrome | **Vue 3** headless `@jsonforms-studio/vue` + **Nuxt UI** `@jsonforms-studio/vue-nuxt`（Tailwind + `cn`）；shadcn 骨架 `@jsonforms-studio/vue-shadcn`；**React** `@jsonforms-studio/react-shadcn`；表单 UI 库 `@jsonforms-studio/jsonforms-nuxt` |
 | 可运行应用 | **`apps/docs`** Astro Starlight（文档 + demos） |
 | 表单预览 | 设计器包**不提供**；嵌套在 Vue/React demo island（ADR-0007） |
 | 扩展 | **`defineRender`** 嵌套槽（ADR-0008/0013/0014）：palette→container/property；`designArea` 无子槽；inspector→general/options/rule；父覆盖则子失效；options 可带 `propsSchema` |
@@ -44,7 +44,7 @@
 
 | ID | 主题 | 状态 |
 | --- | --- | --- |
-| [ADR-0001](./adr/0001-monorepo-and-package-boundaries.md) | Monorepo、`@jfs` 包边界、pnpm+TS | **Accepted** |
+| [ADR-0001](./adr/0001-monorepo-and-package-boundaries.md) | Monorepo、`@jsonforms-studio` 包边界、pnpm+TS | **Accepted** |
 | [ADR-0002](./adr/0002-step-model-tabs.md) | 步骤模型（Tabs → per-step ui-schema） | **Accepted** |
 | [ADR-0003](./adr/0003-panel-composition-nesting.md) | Panel 组合与布局嵌套 | **Accepted** |
 | [ADR-0004](./adr/0004-dnd-property-palette.md) | DnD 属性调色板与 schema 绑定 | **Accepted** |
@@ -55,7 +55,7 @@
 | [ADR-0009](./adr/0009-array-detail-canvas-editing.md) | Array `options.detail` 画布可编辑 | **Accepted** |
 | [ADR-0010](./adr/0010-inspector-property-groups.md) | Inspector：scalars 置顶；options/rule 可折叠高级组 | **Accepted** |
 | [ADR-0011](./adr/0011-designer-i18n.md) | Designer i18n：locale + messages 外部注入（对齐 jse） | **Accepted** |
-| [ADR-0012](./adr/0012-vue-uiless-and-ui-packages.md) | Vue uiless `@jfs/vue` + 皮肤包（Tailwind/`cn`）；不发布 JSON Forms 适配包 | **Accepted** |
+| [ADR-0012](./adr/0012-vue-uiless-and-ui-packages.md) | Vue uiless `@jsonforms-studio/vue` + 皮肤包（Tailwind/`cn`）；不发布 JSON Forms 适配包 | **Accepted** |
 | [ADR-0013](./adr/0013-define-render-selection-context.md) | defineRender 选中上下文：uiSchema + resolved jsonSchema；options/rule 槽 | **Accepted** |
 | [ADR-0014](./adr/0014-nested-panel-slots.md) | 嵌套面板槽：palette/inspector 子槽；父覆盖则子失效 | **Accepted** |
 | [ADR-0015](./adr/0015-file-ref-nuxt-ui-playground.md) | file-ref 链路：设计器 options → playground Nuxt UI JSON Forms | **Accepted** |
@@ -63,16 +63,16 @@
 
 ### Changelog（决策）
 
-- 2026-12-10：确认仓库名 `json-forms-studio`、scope `@jfs`；Vue/Nuxt UI Accepted。
+- 2026-12-10：确认仓库名 `json-forms-studio`、scope `@jsonforms-studio`；Vue/Nuxt UI Accepted。
 - 2026-12-10：脚手架前将 Tabs、单层嵌套、pnpm+TS、Vite SPA、序列化等 v1 默认全部标为 **Accepted**。
-- 2026-12-10：ADR-0007 经产品内预览否决后修订为：设计器无预览；playground 可本地多框架预览；不发 `@jfs/preview-*`。
+- 2026-12-10：ADR-0007 经产品内预览否决后修订为：设计器无预览；playground 可本地多框架预览；不发 `@jsonforms-studio/preview-*`。
 - 2026-12-11：ADR-0003 修订为允许布局嵌套；深度 4 起警告，不阻止编辑。
 
 ## 非目标（v1）
 
 - 不实现完整 json-schema 可视化编辑器（属性树来自既有 schema）。
 - 不在 v1 交付 React / Angular / Solid **设计器**包。
-- **不在设计器皮肤包提供表单预览**；不发布 `@jfs/preview-*`。
+- **不在设计器皮肤包提供表单预览**；不发布 `@jsonforms-studio/preview-*`。
 - 过深嵌套以警告提示设计不够合理，不作为技术拒绝。
 - 不与 `json-schema-editor` 仓库混用。
 - 不以 Nuxt UI 作为 JSON Forms renderer。

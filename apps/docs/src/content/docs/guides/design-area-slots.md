@@ -16,14 +16,14 @@ description: designArea 当前无子槽 — 通过整栏覆盖定制。
 | 结构画布 | 整栏覆盖 `designArea` |
 | 步骤 Tabs / 步骤标题行（Nuxt 皮肤） | **不**经 `defineRender` — 壳层 chrome |
 
-不要假设 `@jfs/core` 里不存在的子槽。若只需左右嵌套，见 [palette](/guides/palette-slots/) 与 [inspector](/guides/inspector-slots/)。
+不要假设 `@jsonforms-studio/core` 里不存在的子槽。若只需左右嵌套，见 [palette](/guides/palette-slots/) 与 [inspector](/guides/inspector-slots/)。
 
 ## 整栏中间面板
 
 用 `isSlot("designArea")` 替换默认画布挂载点（`PanelCanvas`）：
 
 ```ts
-import { defineRender, rankWith, isSlot } from "@jfs/core"
+import { defineRender, rankWith, isSlot } from "@jsonforms-studio/core"
 import { markRaw } from "vue"
 import MyCanvas from "./MyCanvas.vue"
 
@@ -56,7 +56,7 @@ type DesignAreaSlotProps = {
 
 ```vue
 <script setup lang="ts">
-import { DesignerShell, defineRender, rankWith, isSlot } from "@jfs/vue-nuxt"
+import { DesignerShell, defineRender, rankWith, isSlot } from "@jsonforms-studio/vue-nuxt"
 import { markRaw } from "vue"
 import MyCanvas from "./MyCanvas.vue"
 

@@ -23,7 +23,7 @@ Panel 是当前步骤的根设计表面。用户可从调色板拖入容器与�
 ## Consequences
 
 - 设计器可以编辑递归布局，并在深度达到 4 时提示设计不够合理。
-- `@jfs/core` 必须实现统一的路径、放置与嵌套校验，供各框架 UI 复用。
+- `@jsonforms-studio/core` 必须实现统一的路径、放置与嵌套校验，供各框架 UI 复用。
 
 ## Alternatives considered
 

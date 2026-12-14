@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue"
-import type { DesignerDocument, PanelNode } from "@jfs/core"
+import type { DesignerDocument, PanelNode } from "@jsonforms-studio/core"
 import { loadPreviewMount } from "./registry"
 import {
   PREVIEW_TARGETS,

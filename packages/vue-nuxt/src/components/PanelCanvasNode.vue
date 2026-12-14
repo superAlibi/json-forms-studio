@@ -9,7 +9,7 @@ import {
   type ControlNode,
   type DropTarget,
   type LayoutElement,
-} from "@jfs/core"
+} from "@jsonforms-studio/core"
 import { panelCanvasKey, type PanelCanvasApi } from "./panel-canvas-context"
 
 defineOptions({ name: "PanelCanvasNode" })

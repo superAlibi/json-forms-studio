@@ -16,7 +16,7 @@ describe("scanPropsToSchemaExports", () => {
     fs.writeFileSync(
       path.join(controls, "fileRefProps.ts"),
       `
-import { propsToSchema } from "@jfs/props-schema"
+import { propsToSchema } from "@jsonforms-studio/props-schema"
 
 export interface FileRefControlProps {
   /**

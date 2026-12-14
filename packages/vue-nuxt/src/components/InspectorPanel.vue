@@ -20,8 +20,8 @@ import {
   type OptionsSlotProps,
   type SelectedUiSchema,
   type SelectionPath,
-} from "@jfs/core"
-import { useTranslation } from "@jfs/vue"
+} from "@jsonforms-studio/core"
+import { useTranslation } from "@jsonforms-studio/vue"
 
 const props = defineProps<{
   doc: DesignerDocument

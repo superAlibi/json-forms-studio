@@ -11,9 +11,9 @@ import {
   type DesignerRendererEntry,
   type JsonSchema,
   type MessageOverrides,
-} from "@jfs/core"
-import { DesignerShell } from "@jfs/react-shadcn"
-import "@jfs/react-shadcn/styles.css"
+} from "@jsonforms-studio/core"
+import { DesignerShell } from "@jsonforms-studio/react-shadcn"
+import "@jsonforms-studio/react-shadcn/styles.css"
 import { cloneSampleSchema, DEMO_SAMPLE_SCHEMA } from "./sampleSchema"
 
 export type ReactDemoHostProps = {
@@ -112,7 +112,7 @@ export default function ReactDemoHost(props: ReactDemoHostProps) {
       <header className="jfs-demo-host__toolbar" data-testid="demo-app-toolbar">
         <div>
           <p className="jfs-demo-host__meta">Demo app shell</p>
-          <p className="jfs-demo-host__title">@jfs/react-shadcn</p>
+          <p className="jfs-demo-host__title">@jsonforms-studio/react-shadcn</p>
         </div>
         <div className="jfs-demo-host__actions">
           <span className="jfs-demo-host__badge">v1</span>

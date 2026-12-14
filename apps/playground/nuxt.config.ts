@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url"
-import { propsSchemaPlugin } from "@jfs/props-schema/vite"
+import { propsSchemaPlugin } from "@jsonforms-studio/props-schema/vite"
 
 const workspaceRoot = fileURLToPath(new URL("../..", import.meta.url))
 const jsonformsSrc = fileURLToPath(
@@ -13,21 +13,21 @@ export default defineNuxtConfig({
   css: ["~/assets/css/main.css"],
   devtools: { enabled: false },
   alias: {
-    "@jfs/core": fileURLToPath(
+    "@jsonforms-studio/core": fileURLToPath(
       new URL("../../packages/core/src/index.ts", import.meta.url),
     ),
-    "@jfs/vue": fileURLToPath(
+    "@jsonforms-studio/vue": fileURLToPath(
       new URL("../../packages/vue/src/index.ts", import.meta.url),
     ),
-    "@jfs/vue-nuxt": fileURLToPath(
+    "@jsonforms-studio/vue-nuxt": fileURLToPath(
       new URL("../../packages/vue-nuxt/src/index.ts", import.meta.url),
     ),
-    "@jfs/jsonforms-nuxt": fileURLToPath(
+    "@jsonforms-studio/jsonforms-nuxt": fileURLToPath(
       new URL("../../packages/jsonforms-nuxt/src/index.ts", import.meta.url),
     ),
   },
   build: {
-    transpile: ["@jfs/core", "@jfs/vue", "@jfs/vue-nuxt", "@jfs/jsonforms-nuxt"],
+    transpile: ["@jsonforms-studio/core", "@jsonforms-studio/vue", "@jsonforms-studio/vue-nuxt", "@jsonforms-studio/jsonforms-nuxt"],
   },
   devServer: {
     host: "127.0.0.1",

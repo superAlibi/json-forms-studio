@@ -36,7 +36,7 @@ import {
   type PaletteSlotProps,
   type PropertySlotProps,
   type SelectionPath,
-} from "@jfs/core"
+} from "@jsonforms-studio/core"
 import { I18nProvider, useTranslation } from "./i18n"
 import { PropertyPalette } from "./PropertyPalette"
 import { PanelCanvas } from "./PanelCanvas"

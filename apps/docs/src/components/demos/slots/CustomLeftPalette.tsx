@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import type { PaletteSlotProps } from "@jfs/core"
+import type { PaletteSlotProps } from "@jsonforms-studio/core"
 
 export function CustomLeftPalette(props: PaletteSlotProps) {
   return (

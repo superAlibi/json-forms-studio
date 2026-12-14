@@ -7,13 +7,13 @@ description: 几乎不自定义的最小可跑 DesignerShell 接入。
 
 挂载默认设计器壳：三栏布局，Sample / Import / Export 放在**宿主**工具栏，不传 `renderers` 覆盖。
 
-## Vue · `@jfs/vue-nuxt`
+## Vue · `@jsonforms-studio/vue-nuxt`
 
 ```vue
 <script setup lang="ts">
 import { ref } from "vue"
-import { createEmptyDocument, type DesignerDocument } from "@jfs/core"
-import { DesignerShell } from "@jfs/vue-nuxt"
+import { createEmptyDocument, type DesignerDocument } from "@jsonforms-studio/core"
+import { DesignerShell } from "@jsonforms-studio/vue-nuxt"
 
 const doc = ref<DesignerDocument>(createEmptyDocument())
 </script>
@@ -26,12 +26,12 @@ const doc = ref<DesignerDocument>(createEmptyDocument())
 
 默认 chrome：左 **palette**、中 **designArea**、右 **inspector**。不传 `renderers` → 各栏使用包内默认实现。
 
-## React · `@jfs/react-shadcn`
+## React · `@jsonforms-studio/react-shadcn`
 
 ```tsx
 import { useState } from "react"
-import { createEmptyDocument, type DesignerDocument } from "@jfs/core"
-import { DesignerShell } from "@jfs/react-shadcn"
+import { createEmptyDocument, type DesignerDocument } from "@jsonforms-studio/core"
+import { DesignerShell } from "@jsonforms-studio/react-shadcn"
 
 export function App() {
   const [doc, setDoc] = useState<DesignerDocument>(createEmptyDocument())

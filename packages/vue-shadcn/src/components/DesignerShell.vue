@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Skeleton shadcn-vue DesignerShell — delegates layout to `@jfs/vue` uiless shell.
+ * Skeleton shadcn-vue DesignerShell — delegates layout to `@jsonforms-studio/vue` uiless shell.
  * Replace pane slots with shadcn-vue primitives in a follow-up; use `cn` for classes.
  */
 import type { Component } from "vue"
@@ -9,7 +9,7 @@ import {
   type DesignerDocument,
   type DesignerRendererEntry,
   type MessageOverrides,
-} from "@jfs/vue"
+} from "@jsonforms-studio/vue"
 import { cn } from "../cn"
 
 const props = withDefaults(

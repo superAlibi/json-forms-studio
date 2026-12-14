@@ -1,4 +1,4 @@
-import { propsToSchema } from "@jfs/props-schema"
+import { propsToSchema } from "@jsonforms-studio/props-schema"
 
 /**
  * Serializable designer options for the unknown / fallback control.

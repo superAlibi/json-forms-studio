@@ -9,7 +9,7 @@
 
 需要打通第一条完整链路：JSON Schema 中 `type: string` 且 `format: file-ref` 的属性，从设计器编辑 ui-schema，到自定义 JSON Forms renderer 按该 ui-schema 渲染。
 
-设计器包仍然只编辑 ui-schema。JSON Forms 运行时不属于 `@jfs/*` 产品包。把 Nuxt UI 与 JSON Forms 放进 Astro island 会碰到兼容问题，因此消费端放在独立 playground。
+设计器包仍然只编辑 ui-schema。JSON Forms 运行时不属于 `@jsonforms-studio/*` 产品包。把 Nuxt UI 与 JSON Forms 放进 Astro island 会碰到兼容问题，因此消费端放在独立 playground。
 
 其他 UI 库与其他框架本阶段不做。
 
@@ -38,4 +38,4 @@
 
 - 2026-12-11：Accepted；落地 file-ref 设计器 options 与 Nuxt UI JSON Forms playground。
 - 2026-12-11：playground 宿主改为 Nuxt，端口仍为 `4340`。
-- 2026-12-14：对齐 [ADR-0016](./0016-control-props-schema-adapter-split.md) — file-ref 控件与 `fileRefProps` 留在 `@jfs/jsonforms-nuxt` 组件库内；options 读 `propsToSchema` 导出。
+- 2026-12-14：对齐 [ADR-0016](./0016-control-props-schema-adapter-split.md) — file-ref 控件与 `fileRefProps` 留在 `@jsonforms-studio/jsonforms-nuxt` 组件库内；options 读 `propsToSchema` 导出。

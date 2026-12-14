@@ -1,9 +1,9 @@
 /**
- * @jfs/vue-shadcn — shadcn-vue chrome skin over `@jfs/vue` (skeleton).
+ * @jsonforms-studio/vue-shadcn — shadcn-vue chrome skin over `@jsonforms-studio/vue` (skeleton).
  *
  * Targets Tailwind CSS and exports `cn`. Pane components are placeholders
- * until shadcn-vue primitives are wired; hosts should use `@jfs/vue`
- * headless slots or `@jfs/vue-nuxt` for a complete chrome today.
+ * until shadcn-vue primitives are wired; hosts should use `@jsonforms-studio/vue`
+ * headless slots or `@jsonforms-studio/vue-nuxt` for a complete chrome today.
  *
  * @see docs/adr/0012-vue-uiless-and-ui-packages.md
  */
@@ -48,7 +48,7 @@ export {
   zh,
   DEFAULT_LOCALE,
   resolveMessages,
-} from "@jfs/vue"
+} from "@jsonforms-studio/vue"
 
 export type {
   UseDesignerShellOptions,
@@ -59,4 +59,4 @@ export type {
   MessageOverrides,
   DesignerDocument,
   DesignerRendererEntry,
-} from "@jfs/vue"
+} from "@jsonforms-studio/vue"

@@ -4,7 +4,7 @@ import {
   type I18nConfig,
   type MessageOverrides,
   type Translation,
-} from "@jfs/core"
+} from "@jsonforms-studio/core"
 import {
   computed,
   type ComputedRef,

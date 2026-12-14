@@ -19,17 +19,17 @@ UI 控件设计器可配置面 **故意不支持** 函数 props 与运行时内�
 
 | 层级 | 是什么 |
 | --- | --- |
-| **主产品** | `@jfs/props-schema`：Vite 插件扫描组件库目录中的 `propsToSchema` |
+| **主产品** | `@jsonforms-studio/props-schema`：Vite 插件扫描组件库目录中的 `propsToSchema` |
 | **消费者 UI 库** | 一组控件（directory），导出 `propsToSchema` markers + components；**不**导出 tester |
-| **可选 companion** | `@jfs/jsonforms-nuxt`：本仓 JSON Forms Nuxt UI 组件库（可另带 tester 注册） |
-| **设计器** | `@jfs/vue` + `@jfs/vue-nuxt` / `@jfs/vue-shadcn`；`@jfs/react-shadcn`（与 jsonforms 库分离） |
+| **可选 companion** | `@jsonforms-studio/jsonforms-nuxt`：本仓 JSON Forms Nuxt UI 组件库（可另带 tester 注册） |
+| **设计器** | `@jsonforms-studio/vue` + `@jsonforms-studio/vue-nuxt` / `@jsonforms-studio/vue-shadcn`；`@jsonforms-studio/react-shadcn`（与 jsonforms 库分离） |
 
 控件包表面：**component + 构建生成的 propsSchema（经 `propsToSchema` marker）**。JSON Forms `tester` / 自定义 render 注册留在**消费方适配层**，以便控件库保持对 JSON Forms 的弱耦合。
 
 ## 用法流
 
 ```text
-1. 安装 @jfs/props-schema
+1. 安装 @jsonforms-studio/props-schema
 2. vite.config：propsSchemaPlugin({ input: "src" })  // 目录；缓存默认 node_modules/.props-schema
 3. 在库内：export const x = propsToSchema<MyProps>()
 4. 导出组件集合 + markers（不要 export from "./generated/propsSchema"）
@@ -42,7 +42,7 @@ UI 控件设计器可配置面 **故意不支持** 函数 props 与运行时内�
 ### Vite（directory-oriented）
 
 ```ts
-import { propsSchemaPlugin } from "@jfs/props-schema/vite"
+import { propsSchemaPlugin } from "@jsonforms-studio/props-schema/vite"
 
 propsSchemaPlugin({
   input: "src", // library source directory — not a single SFC
@@ -55,7 +55,7 @@ propsSchemaPlugin({
 ### Author API
 
 ```ts
-import { propsToSchema } from "@jfs/props-schema"
+import { propsToSchema } from "@jsonforms-studio/props-schema"
 
 export interface FileRefControlProps {
   /** @default 1 @minimum 1 @maximum 20 */
@@ -79,8 +79,8 @@ import {
   rankWith,
   schemaFormatIs,
   uiSchemaIsControl,
-} from "@jfs/core"
-import { fileRefProps } from "@jfs/jsonforms-nuxt"
+} from "@jsonforms-studio/core"
+import { fileRefProps } from "@jsonforms-studio/jsonforms-nuxt"
 
 defineOptionsRender({
   name: "file-ref-options",
@@ -99,10 +99,10 @@ defineOptionsRender({
 
 ## 本仓演示
 
-file-ref 控件与 `fileRefProps` 住在 `@jfs/jsonforms-nuxt`（**无**独立 `control-file-ref-*` 包）。Playground 注册 `fileRefOptionsRenderer`：
+file-ref 控件与 `fileRefProps` 住在 `@jsonforms-studio/jsonforms-nuxt`（**无**独立 `control-file-ref-*` 包）。Playground 注册 `fileRefOptionsRenderer`：
 
 ```bash
-pnpm --filter @jfs/playground dev
+pnpm --filter @jsonforms-studio/playground dev
 ```
 
 Open `http://127.0.0.1:4340`。不要把该 preview 嵌进共享 Starlight chrome。
@@ -111,7 +111,7 @@ Open `http://127.0.0.1:4340`。不要把该 preview 嵌进共享 Starlight chrom
 
 - 不支持经 propsSchema / options 配置函数 props。  
 - 不把 JSON Forms tester 塞进「纯控件包」的必需导出面（companion 库可自带注册表）。  
-- 不恢复一控件一 npm 包或 `@jfs/designer-nuxt-ui`。
+- 不恢复一控件一 npm 包或 `@jsonforms-studio/designer-nuxt-ui`。
 
 ## Changelog
 
