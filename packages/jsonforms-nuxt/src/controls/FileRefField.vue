@@ -8,6 +8,7 @@ import {
   reorderFileRefs,
   serializeFileRefs,
 } from "../fileRef"
+import { resolveEnumOptionLabel } from "../i18n"
 
 type Notice =
   | { kind: "kept"; count: number }
@@ -272,6 +273,10 @@ export default defineComponent({
       return refValue.startsWith("local:") ? refValue.slice("local:".length) : refValue
     }
 
+    const ocrLanguageLabel = computed(() =>
+      resolveEnumOptionLabel(props.ocrLanguage, props.ocrLanguage),
+    )
+
     return {
       cn,
       noticeText,
@@ -283,6 +288,7 @@ export default defineComponent({
       panelClass,
       cardAspectClass,
       draggingOver,
+      ocrLanguageLabel,
       onPick,
       removeAt,
       onDragEnter,
@@ -335,7 +341,7 @@ export default defineComponent({
             data-testid="file-ref-ocr-badge"
           >
             {{ resolvedCopy.ocrBadge }}
-            <span class="font-mono normal-case opacity-80">· {{ ocrLanguage }}</span>
+            <span class="font-mono normal-case opacity-80">· {{ ocrLanguageLabel }}</span>
           </span>
         </div>
         <span data-testid="file-ref-count">
