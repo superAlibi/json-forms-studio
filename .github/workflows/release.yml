@@ -8,6 +8,12 @@
 # Repo note: this Origin-hosted repo currently has no GitHub mirror / no existing CI.
 # The workflow is GHA-shaped so Depot (`.depot/workflows` migrate) or a future mirror
 # can run it. It will not fire until a CI runner is connected.
+#
+# Action pins (Node 24 runners; avoids Actions Node 20 deprecation warnings):
+# - actions/checkout@v7 (latest major; tip v7.0.1)
+# - pnpm/action-setup@v6 (latest major; tip v6.1.1)
+# - actions/setup-node@v7 (latest major; tip v7.2.0)
+# - changesets/action@v2 (latest major for Changesets CLI v3; tip v2.1.2)
 name: Release
 
 on:
@@ -33,16 +39,16 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # Full history helps Changesets compare against baseBranch
           fetch-depth: 0
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           # @changesets/cli@3 requires Node ^22.11 || ^24 || >=26 and calls
           # module.enableCompileCache() (added in Node 22.1). Node 20 throws
