@@ -1,66 +1,48 @@
 # `@jsonforms-studio/jsonforms-nuxt`
 
-Nuxt UI **component library** for [JSON Forms](https://jsonforms.io/) — **one directory per control** under `src/controls/<type>/` (Vue JSON Forms component + business `*Props.ts` + `index` re-export), plus layouts. Separate from designer packages (`@jsonforms-studio/vue*`, `@jsonforms-studio/react-shadcn`).
+**JSON Forms · Nuxt UI 控件库** — controls + testers; not a designer package.
 
-## Authoring props (propsToSchema)
+可选 companion：用 Nuxt UI 渲染 JSON Forms（按控件分目录：`component` + `*Props` + `index`）。与设计器包（`@jsonforms-studio/vue*`、`react-shadcn`）分离；设计器产出 ui-schema 后，可在预览 / 运行时挂上本库的 `nuxtUiRenderers`。
 
-```ts
-import { propsToSchema } from "@jsonforms-studio/props-schema"
+## 安装
 
-export interface FileRefControlProps {
-  /** @default 1 @minimum 1 @maximum 20 */
-  maxUploads?: number
-  /** @default "card" — OCR primary UI */
-  presentation?: "card" | "list"
-  /** @default true */
-  dragEnabled?: boolean
-  /** @default true — surface only; host runs OCR */
-  ocrEnabled?: boolean
-  /** @default "auto" */
-  ocrLanguage?: "auto" | "zh" | "en"
-  /** @default "id-card" */
-  cardAspect?: "auto" | "id-card" | "a4"
-  /** @default "image/*,application/pdf" */
-  accept?: string
-  /** @default true */
-  showPreview?: boolean
-}
-
-export const fileRefProps = propsToSchema<FileRefControlProps>()
+```bash
+pnpm add @jsonforms-studio/jsonforms-nuxt
+# peers
+pnpm add vue @jsonforms/core@3.6.0 @jsonforms/vue@3.6.0 @nuxt/ui
+# 开发控件库时再装扫描插件
+pnpm add -D @jsonforms-studio/props-schema
 ```
 
-Consumers wire `@jsonforms-studio/props-schema`’s Vite plugin on **their** Vite/Nuxt config with directory `input` pointing at this library’s `src` (see playground `nuxt.config.ts`). This package’s own `vite.config.ts` does **not** register the plugin. Do **not** `export { propsSchema } from "./generated/..."`. Scan/cache artifacts default to the consuming project’s `node_modules/.props-schema` (gitignored) — never under package `src/`.
+在**消费方** Vite/Nuxt 配置中挂上 `@jsonforms-studio/props-schema/vite`，`input` 指向本库（或你自己的控件库）`src`。本包自身不在 `vite.config` 里注册插件。
 
-**Founding scope:** serializable props only — no function props / runtime callbacks via designer options (ADR-0016).
-
-## Control folder layout
-
-```text
-src/controls/file-ref/
-  FileRefControl.vue   # JSON Forms renderer + business field
-  fileRefProps.ts      # serializable propsToSchema (not JSON Forms props)
-  index.ts             # re-exports business props + component
-  FileRefField.vue     # business UI (composed by the control)
-```
-
-Each control folder exports **business props + component** only — do not treat JSON Forms `rendererProps` as designer propsSchema.
-
-## Exports
-
-- `nuxtUiRenderers` — testers + renderers
-- Per-control components + `*Props` markers (`fileRefProps`, `stringProps`, …)
-- `cn`, locale helpers, file-ref value helpers
-
-## Usage
+## 最短用法
 
 ```ts
 import { JsonForms } from "@jsonforms/vue"
 import { nuxtUiRenderers, fileRefProps } from "@jsonforms-studio/jsonforms-nuxt"
 
-// Form preview / runtime:
+// 表单预览 / 运行时：
 //   <JsonForms :renderers="nuxtUiRenderers" ... />
 //
-// Designer Advanced options:
-//   schema = fileRefProps (propsSchema), data = uiSchema.options,
-//   renderers = nuxtUiRenderers → write back into options.
+// 设计器高级 options：
+//   schema = fileRefProps（propsSchema），data = uiSchema.options
 ```
+
+控件作者只导出 **业务 props + 组件**；用 `propsToSchema` marker，勿手写静态 `propsSchema`。**仅序列化 props**（ADR-0016）。
+
+## 相关包
+
+| 包 | 关系 |
+| --- | --- |
+| [`@jsonforms-studio/props-schema`](../props-schema) | 扫描 `propsToSchema` 的 Vite 插件 / CLI |
+| [`@jsonforms-studio/vue-nuxt`](../vue-nuxt) | 设计器 chrome（写 `uiSchema.options`） |
+| [`@jsonforms-studio/core`](../core) | 设计器模型 |
+
+## 文档
+
+- 自定义 JSON Forms 渲染：[custom-json-forms-renderers](../../apps/docs/src/content/docs/guides/custom-json-forms-renderers.md)
+- propsSchema 插件：[props-schema-vite-plugin](../../apps/docs/src/content/docs/guides/props-schema-vite-plugin.md)
+- ADR：[0016](../../docs/adr/0016-control-props-schema-adapter-split.md) · [0015 file-ref playground](../../docs/adr/0015-file-ref-nuxt-ui-playground.md)
+- Playground 演示：`pnpm --filter @jsonforms-studio/playground dev` → `http://127.0.0.1:4340`
+- 本地 docs：`pnpm --filter @jsonforms-studio/docs dev` → `http://127.0.0.1:4330`
