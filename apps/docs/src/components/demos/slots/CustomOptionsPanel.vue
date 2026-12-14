@@ -21,24 +21,24 @@ const currentOptions = computed(() => {
 
 <template>
   <div class="jfs-custom-slot" data-testid="custom-options-slot">
-    <h2>Custom <code>options</code> child slot</h2>
+    <h2>自定义 <code>options</code> 子槽</h2>
     <p class="jfs-muted">
-      Receives injected <code>propsSchema</code> from
-      <code>defineOptionsRender</code>. Writes serializable fields to
-      <code>uiSchema.options</code> only — no function props.
+      接收 <code>defineOptionsRender</code> 注入的
+      <code>propsSchema</code>。只把可序列化字段写入
+      <code>uiSchema.options</code> — 不支持函数 props。
     </p>
-    <p v-if="!uiSchema" class="jfs-muted">Select a Control on the canvas.</p>
+    <p v-if="!uiSchema" class="jfs-muted">请在画布选中一个 Control。</p>
     <template v-else>
-      <h3>propsSchema keys</h3>
+      <h3>propsSchema 键</h3>
       <p v-if="!propsSchema" class="jfs-muted">
-        No <code>propsSchema</code> on the matched entry.
+        匹配条目上没有 <code>propsSchema</code>。
       </p>
       <ul v-else>
         <li v-for="key in optionKeys" :key="key"><code>{{ key }}</code></li>
       </ul>
-      <h3>Current <code>uiSchema.options</code></h3>
+      <h3>当前 <code>uiSchema.options</code></h3>
       <pre>{{ JSON.stringify(currentOptions, null, 2) }}</pre>
-      <h3>Resolved jsonSchema</h3>
+      <h3>解析后的 jsonSchema</h3>
       <pre>{{ JSON.stringify(jsonSchema, null, 2) }}</pre>
     </template>
   </div>

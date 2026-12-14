@@ -1,11 +1,11 @@
 ---
-title: Minimal example
-description: Smallest runnable DesignerShell host with the default chrome.
+title: 最简单示例
+description: 几乎不自定义的最小可跑 DesignerShell 接入。
 ---
 
-## Goal
+## 目标
 
-Mount the default designer shell with almost no customization — three panes, sample schema loaders in the **host** toolbar, no `renderers` overrides.
+挂载默认设计器壳：三栏布局，Sample / Import / Export 放在**宿主**工具栏，不传 `renderers` 覆盖。
 
 ## Vue · `@jfs/vue-nuxt`
 
@@ -19,12 +19,12 @@ const doc = ref<DesignerDocument>(createEmptyDocument())
 </script>
 
 <template>
-  <!-- Sample / Import / Export belong in the host app, not DesignerShell -->
+  <!-- Sample / Import / Export 属于宿主应用，不属于 DesignerShell -->
   <DesignerShell v-model:document="doc" />
 </template>
 ```
 
-Default chrome: left **palette**, center **designArea**, right **inspector**. No `renderers` prop → every pane uses the package default.
+默认 chrome：左 **palette**、中 **designArea**、右 **inspector**。不传 `renderers` → 各栏使用包内默认实现。
 
 ## React · `@jfs/react-shadcn`
 
@@ -41,16 +41,16 @@ export function App() {
 }
 ```
 
-## Boundaries
+## 边界
 
-- Packages **only edit ui-schema** (bound to an existing json-schema).
-- **No form preview** inside designer skins. Preview lives in playground / demo islands — not in shared Starlight chrome.
-- Customize panes next: [Left panel](/guides/palette-slots/) → [Middle panel](/guides/design-area-slots/) → [Right panel](/guides/inspector-slots/).
+- 包**只编辑 ui-schema**（绑定到既有 json-schema）。
+- 设计器皮肤内**无表单预览**。预览在 playground / demo island，不进共享 Starlight chrome。
+- 下一步定制：[左边面板](/guides/palette-slots/) → [中间面板](/guides/design-area-slots/) → [右边面板](/guides/inspector-slots/)。
 
-## External examples
+## 外部示例
 
-| Example | Where |
+| 示例 | 位置 |
 | --- | --- |
-| Vue · minimal (full-bleed demo layout) | [`/demos/vue-designer/`](/demos/vue-designer/) |
-| React · minimal | [`/demos/react-designer/`](/demos/react-designer/) |
-| file-ref + propsSchema options (JSON Forms consumer) | Playground `http://127.0.0.1:4340` (see repo root README) |
+| Vue · 最简（独立全屏 demo layout） | [`/demos/vue-designer/`](/demos/vue-designer/) |
+| React · 最简 | [`/demos/react-designer/`](/demos/react-designer/) |
+| file-ref + propsSchema options（JSON Forms 消费方） | Playground `http://127.0.0.1:4340`（见仓库根 README） |

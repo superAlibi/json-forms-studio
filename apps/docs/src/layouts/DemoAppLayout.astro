@@ -30,36 +30,36 @@ const islandLinks =
     ? []
     : framework === "vue"
       ? [
-          { id: "minimal" as const, href: `${islandBase}/`, label: "Minimal" },
+          { id: "minimal" as const, href: `${islandBase}/`, label: "最简" },
           {
             id: "custom-property" as const,
             href: `${islandBase}/custom-property/`,
-            label: "Property child",
+            label: "property 子槽",
           },
           {
             id: "custom-left" as const,
             href: `${islandBase}/custom-left/`,
-            label: "Whole left",
+            label: "整栏左",
           },
           {
             id: "custom-design-area" as const,
             href: `${islandBase}/custom-design-area/`,
-            label: "Design area",
+            label: "designArea",
           },
           {
             id: "custom-options" as const,
             href: `${islandBase}/custom-options/`,
-            label: "Options child",
+            label: "options 子槽",
           },
           {
             id: "custom-right" as const,
             href: `${islandBase}/custom-right/`,
-            label: "Whole right",
+            label: "整栏右",
           },
           {
             id: "preview" as const,
             href: `${islandBase}/preview/`,
-            label: "Preview",
+            label: "预览",
           },
           {
             id: "i18n" as const,
@@ -68,21 +68,21 @@ const islandLinks =
           },
         ]
       : [
-          { id: "minimal" as const, href: `${islandBase}/`, label: "Minimal" },
+          { id: "minimal" as const, href: `${islandBase}/`, label: "最简" },
           {
             id: "custom-left" as const,
             href: `${islandBase}/custom-left/`,
-            label: "Custom left",
+            label: "自定义左栏",
           },
           {
             id: "custom-right" as const,
             href: `${islandBase}/custom-right/`,
-            label: "Custom right",
+            label: "自定义右栏",
           },
           {
             id: "preview" as const,
             href: `${islandBase}/preview/`,
-            label: "Preview",
+            label: "预览",
           },
           {
             id: "i18n" as const,
@@ -93,7 +93,7 @@ const islandLinks =
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -130,7 +130,7 @@ const islandLinks =
           ) : null
         }
       </div>
-      <nav class="jfs-demo-app__nav" aria-label="Demo navigation">
+      <nav class="jfs-demo-app__nav" aria-label="演示导航">
         <a
           href="/demos/vue-designer/"
           aria-current={framework === "vue" ? "page" : undefined}
@@ -141,12 +141,12 @@ const islandLinks =
           aria-current={framework === "react" ? "page" : undefined}
           >React</a
         >
-        <a class="jfs-demo-app__docs" href="/guides/getting-started/">Docs</a>
+        <a class="jfs-demo-app__docs" href="/guides/getting-started/">文档</a>
       </nav>
     </header>
     {
       islandLinks.length > 0 ? (
-        <nav class="jfs-demo-app__island" aria-label="Framework demo variants">
+        <nav class="jfs-demo-app__island" aria-label="框架演示变体">
           {islandLinks.map((link) => (
             <a
               href={link.href}

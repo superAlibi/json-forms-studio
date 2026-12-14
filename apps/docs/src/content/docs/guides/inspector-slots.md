@@ -1,31 +1,31 @@
 ---
-title: Right panel (inspector)
-description: Nested general / options / rule first; whole inspector last; options consume propsSchema.
+title: 右边面板（inspector）
+description: 先 general / options / rule 子槽，再整栏 inspector；options 消费 propsSchema。
 ---
 
-## Reading order
+## 阅读顺序
 
-1. **Child slots** on the default inspector  
-2. **Whole-panel** `inspector` override (disables all children)
+1. 默认检查器上的**子槽**  
+2. 整栏覆盖 `inspector`（停用全部子槽）
 
 ```
 inspector
-├── general   ← basic / scalar fields
-├── options   ← Advanced options (propsSchema → uiSchema.options)
-└── rule      ← side-effect conditions (e.g. HIDE)
+├── general   ← 基础 / 标量字段
+├── options   ← Advanced options（propsSchema → uiSchema.options）
+└── rule      ← 副作用条件（如 HIDE）
 ```
 
-Selection-scoped testers and props always receive **`uiSchema` + resolved `jsonSchema`** (ADR-0013). Explicit `null` when nothing is selected or scope cannot resolve.
+选择作用域的 tester 与 props 始终携带 **`uiSchema` + 解析后的 `jsonSchema`**（ADR-0013）。无选中或无法解析时显式为 `null`。
 
-## Founding scope (options)
+## 立项范围（options）
 
-Configurable control props are **JSON-serializable only**. Function props and other memory-bound values are **intentionally unsupported**. The path is:
+可配置的控件 props **只能 JSON 序列化**。函数 props 与其它内存绑定值**故意不支持**。路径为：
 
-`propsSchema` (from `propsToSchema`) → designer options UI → **`uiSchema.options`**.
+`propsSchema`（来自 `propsToSchema`）→ 设计器 options UI → **`uiSchema.options`**。
 
-See [propsSchema Vite plugin](/guides/props-schema-vite-plugin/) and ADR-0016.
+详见 [propsSchema Vite 插件](/guides/props-schema-vite-plugin/) 与 ADR-0016。
 
-## 1. Child slots
+## 1. 子槽
 
 ### `general`
 
@@ -39,7 +39,7 @@ defineRender({
 
 ### `options` + `propsSchema`
 
-Prefer `defineOptionsRender` so tester + renderer + business schema travel together. After a match, the shell injects `propsSchema` into `OptionsSlotProps`:
+推荐 `defineOptionsRender`，让 tester + renderer + 业务 schema 同行。匹配后 shell 把 `propsSchema` 注入 `OptionsSlotProps`：
 
 ```ts
 import {
@@ -56,7 +56,7 @@ import PropsSchemaOptions from "./PropsSchemaOptions.vue"
 defineOptionsRender({
   name: "file-ref-options",
   renderer: markRaw(PropsSchemaOptions),
-  propsSchema: fileRefProps, // business propsToSchema — not JSON Forms renderer props
+  propsSchema: fileRefProps, // 业务 propsToSchema — 不是 JSON Forms renderer props
   tester: rankWith(
     10,
     isSlot("options"),
@@ -66,7 +66,7 @@ defineOptionsRender({
 })
 ```
 
-Generic options panels bind JSON Forms `data` to the selected Control’s `uiSchema.options` and call `onUpdateControl` on change.
+通用 options 面板把 JSON Forms `data` 绑到选中 Control 的 `uiSchema.options`，变更时调用 `onUpdateControl`。
 
 ### `rule`
 
@@ -78,9 +78,9 @@ defineRender({
 })
 ```
 
-Child overrides apply **only** while the default inspector parent is active.
+子槽覆盖**仅**在默认 inspector 父面板仍生效时组合。
 
-## 2. Whole right panel
+## 2. 整栏右面板
 
 ```ts
 defineRender({
@@ -90,22 +90,22 @@ defineRender({
 })
 ```
 
-You own the entire right column (`InspectorSlotProps`). Nested `general` / `options` / `rule` entries are **not** composed — including any `propsSchema` options registration.
+你拥有整列右栏（`InspectorSlotProps`）。嵌套的 `general` / `options` / `rule`（含任何 `propsSchema` 注册）**不会**再组合。
 
-## External examples
+## 外部示例
 
-| Example | What it shows |
+| 示例 | 展示内容 |
 | --- | --- |
-| [`/demos/vue-designer/custom-options/`](/demos/vue-designer/custom-options/) | Nested `options` slot (illustrative propsSchema panel) |
-| [`/demos/vue-designer/custom-right/`](/demos/vue-designer/custom-right/) | Whole `inspector` override |
-| [`/demos/react-designer/custom-right/`](/demos/react-designer/custom-right/) | Whole `inspector` (React) |
-| Playground file-ref options | `pnpm --filter @jfs/playground dev` → `http://127.0.0.1:4340` — real `fileRefProps` + `PropsSchemaOptions` |
+| [`/demos/vue-designer/custom-options/`](/demos/vue-designer/custom-options/) | 嵌套 `options` 子槽（示意 propsSchema 面板） |
+| [`/demos/vue-designer/custom-right/`](/demos/vue-designer/custom-right/) | 整栏 `inspector` |
+| [`/demos/react-designer/custom-right/`](/demos/react-designer/custom-right/) | 整栏 `inspector`（React） |
+| Playground file-ref options | 根 README 启动 → `http://127.0.0.1:4340` — 真实 `fileRefProps` + `PropsSchemaOptions` |
 
-Preview stays in playground / demo islands — **not** in shared Starlight chrome.
+预览留在 playground / demo island — **不要**塞进共享 Starlight chrome。
 
-## See also
+## 另见
 
-- [Minimal example](/guides/minimal-example/)
-- [Left panel](/guides/palette-slots/) · [Middle panel](/guides/design-area-slots/)
-- [defineRender overview](/guides/define-render/)
-- Spec: `docs/spec/control-props-schema-adapter.md`, `docs/spec/define-render-selection-context.md`
+- [最简单示例](/guides/minimal-example/)
+- [左边面板](/guides/palette-slots/) · [中间面板](/guides/design-area-slots/)
+- [defineRender 总览](/guides/define-render/)
+- Spec：`docs/spec/control-props-schema-adapter.md`、`docs/spec/define-render-selection-context.md`

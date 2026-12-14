@@ -1,48 +1,48 @@
 ---
-title: Getting started
-description: Product boundary, tutorial path, and how docs relate to demos.
+title: 快速开始
+description: 产品边界、教程路径，以及文档与演示的关系。
 ---
 
-## Product boundary
+## 产品边界
 
-**JSON Forms Studio packages only edit ui-schema** (bound to an existing json-schema). They do **not** ship product extras such as:
+**JSON Forms Studio 包只编辑 ui-schema**（绑定到既有 json-schema）。它们**不**提供以下产品能力：
 
-- JSON Forms form preview / runtime renderers inside designer skins
-- Function / memory-bound control props via designer options
+- 设计器皮肤内的 JSON Forms 表单预览 / 运行时渲染器
+- 经设计器 options 配置函数 / 内存绑定的控件 props
 
-**Founding scope:** serializable `propsSchema` → `uiSchema.options` only (ADR-0016).
+**立项范围：** 仅可序列化的 `propsSchema` → `uiSchema.options`（ADR-0016）。
 
-Demos may still **show** JSON Forms consumer preview. Tutorials for those live in docs and the **playground** — not shared Starlight chrome.
+演示仍可**展示** JSON Forms 消费方预览。相关教程在文档站与 **playground** — 不进共享 Starlight chrome。
 
-Local install / `pnpm` scripts live in the **repository root README**, not on this site.
+本地安装 / `pnpm` 脚本见**仓库根 README**，不在本站正文。
 
-## Tutorial path (read in order)
+## 教程路径（按顺序阅读）
 
-1. [Minimal example](/guides/minimal-example/) — default shell, almost no customization  
-2. [Left panel (palette)](/guides/palette-slots/) — child slots → whole panel  
-3. [Middle panel (designArea)](/guides/design-area-slots/) — no children today → whole panel  
-4. [Right panel (inspector)](/guides/inspector-slots/) — `general` / `options` / `rule` → whole; options + propsSchema  
+1. [最简单示例](/guides/minimal-example/) — 默认壳，几乎不自定义  
+2. [左边面板（palette）](/guides/palette-slots/) — 子槽 → 整面板  
+3. [中间面板（designArea）](/guides/design-area-slots/) — 当前无子槽 → 整面板  
+4. [右边面板（inspector）](/guides/inspector-slots/) — `general` / `options` / `rule` → 整面板；options + propsSchema  
 
-## Monorepo layout
+## Monorepo 布局
 
-| Path | Package | Role |
+| 路径 | 包 | 角色 |
 | --- | --- | --- |
-| `packages/props-schema` | `@jfs/props-schema` | **Primary product**: propsToSchema Vite tooling |
-| `packages/core` | `@jfs/core` | Document model + `defineRender` |
-| `packages/vue` | `@jfs/vue` | Headless Vue designer |
-| `packages/vue-nuxt` | `@jfs/vue-nuxt` | Vue + Nuxt UI designer skin |
-| `packages/vue-shadcn` | `@jfs/vue-shadcn` | Vue shadcn designer skin skeleton |
-| `packages/react-shadcn` | `@jfs/react-shadcn` | React designer chrome |
-| `packages/jsonforms-nuxt` | `@jfs/jsonforms-nuxt` | Optional JSON Forms UI library |
-| `apps/docs` | `@jfs/docs` | Astro Starlight docs + demos |
-| `apps/playground` | `@jfs/playground` | Designer + JSON Forms consumer host |
+| `packages/props-schema` | `@jfs/props-schema` | **主产品**：propsToSchema Vite 工具 |
+| `packages/core` | `@jfs/core` | 文档模型 + `defineRender` |
+| `packages/vue` | `@jfs/vue` | Headless Vue 设计器 |
+| `packages/vue-nuxt` | `@jfs/vue-nuxt` | Vue + Nuxt UI 设计器皮肤 |
+| `packages/vue-shadcn` | `@jfs/vue-shadcn` | Vue shadcn 设计器皮肤骨架 |
+| `packages/react-shadcn` | `@jfs/react-shadcn` | React 设计器 chrome |
+| `packages/jsonforms-nuxt` | `@jfs/jsonforms-nuxt` | 可选 JSON Forms UI 库 |
+| `apps/docs` | `@jfs/docs` | Astro Starlight 文档 + 演示 |
+| `apps/playground` | `@jfs/playground` | 设计器 + JSON Forms 消费方宿主 |
 
-## Docs vs demos
+## 文档 vs 演示
 
-- **Guides / reference** use the normal Starlight docs chrome (sidebar + TOC).
-- **Designer demos** use an independent full-bleed app layout under `/demos/*` (no Starlight sidebar).
-- **Preview** is nested inside each framework island or the playground — not the outer docs header.
+- **指南 / 参考**使用普通 Starlight 文档 chrome（侧栏 + TOC）。
+- **设计器演示**使用 `/demos/*` 下的独立全屏 app layout（无 Starlight 侧栏）。
+- **预览**嵌在各框架 island 或 playground 内 — 不在外层文档页头。
 
-## Locale (i18n)
+## 语言（i18n）
 
-Pass `locale` and optional `messages` on `DesignerShell`. Built-ins: `en`, `zh`. Guide: [Designer i18n](/guides/i18n/).
+在 `DesignerShell` 上传入 `locale` 与可选 `messages`。内置：`en`、`zh`。指南：[设计器 i18n](/guides/i18n/)。

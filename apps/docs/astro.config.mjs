@@ -11,22 +11,29 @@ const root = fileURLToPath(new URL("../..", import.meta.url))
 const solidInclude = /[/\\]components[/\\]preview[/\\]solid[/\\].*\.[tj]sx?$/
 
 /**
- * Starlight is the docs + demos host.
- * Future: deepen content collections / i18n without rewriting the app shell.
+ * Starlight docs + demos host.
+ * Monolingual 简体中文（locales.root lang zh-CN）；英文待中文预览稳定后再加。
  * Solid preview islands use vite-plugin-solid (not @astrojs/solid-js) to stay on solid-js v1.
  *
- * Tutorial reading order (sidebar):
- *   1. Minimal example
- *   2. Left panel (palette) — child slots → whole panel
- *   3. Middle panel (designArea) — no children today → whole panel
- *   4. Right panel (inspector) — general/options/rule → whole; options + propsSchema
+ * 教程阅读顺序：
+ *   1. 最简单示例
+ *   2. 左边面板（palette）— 子槽 → 整面板
+ *   3. 中间面板（designArea）— 当前无子槽 → 整面板
+ *   4. 右边面板（inspector）— general/options/rule → 整面板；options + propsSchema
  */
 export default defineConfig({
   site: "https://example.com",
   integrations: [
     starlight({
       title: "JSON Forms Studio",
-      description: "ui-schema designer docs and live demos (@jfs)",
+      description: "ui-schema 设计器文档与可运行演示（@jfs）",
+      defaultLocale: "root",
+      locales: {
+        root: {
+          label: "简体中文",
+          lang: "zh-CN",
+        },
+      },
       customCss: ["./src/styles/global.css"],
       social: [
         {
@@ -37,51 +44,51 @@ export default defineConfig({
       ],
       sidebar: [
         {
-          label: "Tutorial",
+          label: "教程",
           items: [
-            { label: "1. Minimal example", slug: "guides/minimal-example" },
+            { label: "1. 最简单示例", slug: "guides/minimal-example" },
             {
-              label: "2. Left panel (palette)",
+              label: "2. 左边面板（palette）",
               slug: "guides/palette-slots",
             },
             {
-              label: "3. Middle panel (designArea)",
+              label: "3. 中间面板（designArea）",
               slug: "guides/design-area-slots",
             },
             {
-              label: "4. Right panel (inspector)",
+              label: "4. 右边面板（inspector）",
               slug: "guides/inspector-slots",
             },
           ],
         },
         {
-          label: "Guides",
+          label: "指南",
           items: [
-            { label: "Getting started", slug: "guides/getting-started" },
+            { label: "快速开始", slug: "guides/getting-started" },
             {
-              label: "propsSchema Vite plugin",
+              label: "propsSchema Vite 插件",
               slug: "guides/props-schema-vite-plugin",
             },
-            { label: "defineRender overview", slug: "guides/define-render" },
-            { label: "Designer i18n", slug: "guides/i18n" },
+            { label: "defineRender 总览", slug: "guides/define-render" },
+            { label: "设计器 i18n", slug: "guides/i18n" },
             {
-              label: "Custom JSON Forms renderers",
+              label: "自定义 JSON Forms 渲染器",
               slug: "guides/custom-json-forms-renderers",
             },
           ],
         },
         {
-          label: "Demos",
+          label: "演示",
           items: [
-            // Independent full-bleed app layout (src/pages/demos/*), not Starlight doc chrome.
-            // Preview is nested under each framework island — not a top-level chrome link.
-            { label: "Vue · minimal", link: "/demos/vue-designer/" },
+            // 独立全屏 layout（src/pages/demos/*），非 Starlight 文档 chrome。
+            // Preview 挂在各框架 island 内，不是顶层 chrome 链接。
+            { label: "Vue · 最简", link: "/demos/vue-designer/" },
             {
-              label: "Vue · property child",
+              label: "Vue · property 子槽",
               link: "/demos/vue-designer/custom-property/",
             },
             {
-              label: "Vue · whole left",
+              label: "Vue · 整栏左",
               link: "/demos/vue-designer/custom-left/",
             },
             {
@@ -89,36 +96,36 @@ export default defineConfig({
               link: "/demos/vue-designer/custom-design-area/",
             },
             {
-              label: "Vue · options child",
+              label: "Vue · options 子槽",
               link: "/demos/vue-designer/custom-options/",
             },
             {
-              label: "Vue · whole right",
+              label: "Vue · 整栏右",
               link: "/demos/vue-designer/custom-right/",
             },
-            { label: "Vue · preview", link: "/demos/vue-designer/preview/" },
+            { label: "Vue · 预览", link: "/demos/vue-designer/preview/" },
             { label: "Vue · i18n", link: "/demos/vue-designer/i18n/" },
-            { label: "React · minimal", link: "/demos/react-designer/" },
+            { label: "React · 最简", link: "/demos/react-designer/" },
             {
-              label: "React · custom left",
+              label: "React · 自定义左栏",
               link: "/demos/react-designer/custom-left/",
             },
             {
-              label: "React · custom right",
+              label: "React · 自定义右栏",
               link: "/demos/react-designer/custom-right/",
             },
             {
-              label: "React · preview",
+              label: "React · 预览",
               link: "/demos/react-designer/preview/",
             },
             { label: "React · i18n", link: "/demos/react-designer/i18n/" },
           ],
         },
         {
-          label: "Reference",
+          label: "参考",
           items: [
-            { label: "Packages", slug: "reference/packages" },
-            { label: "ADR index", slug: "reference/adr" },
+            { label: "包一览", slug: "reference/packages" },
+            { label: "ADR 索引", slug: "reference/adr" },
           ],
         },
       ],

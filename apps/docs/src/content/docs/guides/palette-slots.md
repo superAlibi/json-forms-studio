@@ -1,26 +1,26 @@
 ---
-title: Left panel (palette)
-description: Customize palette child slots first, then the whole left panel.
+title: 左边面板（palette）
+description: 先定制 palette 子槽，再整栏覆盖左栏。
 ---
 
-## Reading order
+## 阅读顺序
 
-1. **Child slots** while the default parent stays in place  
-2. **Whole-panel** override — this **deactivates** that parent's children  
+1. **子槽**：父面板保持默认  
+2. **整栏覆盖**：会**停用**该父下的子槽  
 
-Critical rule (ADR-0014): overriding `palette` disables `container` and `property`.
+关键规则（ADR-0014）：覆盖 `palette` 后，`container` / `property` 不再组合。
 
 ```
 palette
-├── container   ← child (default palette only)
-└── property    ← child (default palette only)
+├── container   ← 子槽（仅默认 palette）
+└── property    ← 子槽（仅默认 palette）
 ```
 
-## 1. Child slots
+## 1. 子槽
 
-Keep the default left chrome; replace only the containers strip or the property tree.
+保留默认左栏 chrome，只替换容器条或属性树。
 
-### Replace containers strip
+### 替换容器条
 
 ```ts
 import { defineRender, rankWith, isSlot } from "@jfs/core"
@@ -34,9 +34,9 @@ defineRender({
 })
 ```
 
-`ContainerSlotProps`: `containers`, `dnd`.
+`ContainerSlotProps`：`containers`、`dnd`。
 
-### Replace property tree
+### 替换属性树
 
 ```ts
 defineRender({
@@ -46,9 +46,9 @@ defineRender({
 })
 ```
 
-`PropertySlotProps`: `propertyTree`, `hasSchema`, `usedScopeCounts`, `jsonSchema` (document **root**), `dnd`.
+`PropertySlotProps`：`propertyTree`、`hasSchema`、`usedScopeCounts`、`jsonSchema`（文档**根**）、`dnd`。
 
-### Host wiring (Vue)
+### 宿主接线（Vue）
 
 ```vue
 <script setup lang="ts">
@@ -70,9 +70,9 @@ const renderers = [
 </template>
 ```
 
-Child overrides only compose when **no** higher-rank `isSlot("palette")` entry wins.
+仅当**没有**更高 rank 的 `isSlot("palette")` 条目胜出时，子槽才会组合。
 
-## 2. Whole left panel
+## 2. 整栏左面板
 
 ```ts
 defineRender({
@@ -82,14 +82,14 @@ defineRender({
 })
 ```
 
-You receive full `PaletteSlotProps` (`jsonSchema`, `containers`, `dnd`, property tree, …) and must render the entire left column. Nested `container` / `property` entries are **not** composed.
+你会收到完整 `PaletteSlotProps`（`jsonSchema`、`containers`、`dnd`、属性树等），并自行渲染整列左栏。嵌套的 `container` / `property` **不会**再组合。
 
-## External examples
+## 外部示例
 
-| Example | What it shows |
+| 示例 | 展示内容 |
 | --- | --- |
-| [`/demos/vue-designer/custom-property/`](/demos/vue-designer/custom-property/) | Child slot `property` only |
-| [`/demos/vue-designer/custom-left/`](/demos/vue-designer/custom-left/) | Whole `palette` override |
-| [`/demos/react-designer/custom-left/`](/demos/react-designer/custom-left/) | Whole `palette` (React) |
+| [`/demos/vue-designer/custom-property/`](/demos/vue-designer/custom-property/) | 仅子槽 `property` |
+| [`/demos/vue-designer/custom-left/`](/demos/vue-designer/custom-left/) | 整栏 `palette` |
+| [`/demos/react-designer/custom-left/`](/demos/react-designer/custom-left/) | 整栏 `palette`（React） |
 
-Next: [Middle panel (designArea)](/guides/design-area-slots/).
+下一步：[中间面板（designArea）](/guides/design-area-slots/)。

@@ -1,14 +1,14 @@
 ---
-title: defineRender overview
-description: Slot map, nesting rule, and links into the tutorial path.
+title: defineRender 总览
+description: 槽位图、嵌套规则，以及教程路径入口。
 ---
 
-## Naming
+## 命名
 
-[json-schema-editor](https://github.com/superAlibi/json-schema-editor) exposes `defineRendererEntry` in `@jse/ui-schema`.  
-**JSON Forms Studio** uses **`defineRender`** (alias: `defineRendererEntry`). Options helpers: **`defineOptionsRender`** (requires business `propsSchema`).
+[json-schema-editor](https://github.com/superAlibi/json-schema-editor) 在 `@jse/ui-schema` 中暴露 `defineRendererEntry`。  
+**JSON Forms Studio** 使用 **`defineRender`**（别名：`defineRendererEntry`）。options 助手：**`defineOptionsRender`**（要求业务 `propsSchema`）。
 
-## Slot map
+## 槽位图
 
 ```mermaid
 flowchart TB
@@ -28,27 +28,27 @@ flowchart TB
 
 ```
 palette
-├── container   (default palette only)
-└── property    (default palette only)
-designArea      (no children today)
+├── container   （仅默认 palette）
+└── property    （仅默认 palette）
+designArea      （当前无子槽）
 inspector
 ├── general
-├── options     (+ propsSchema → uiSchema.options)
+├── options     （+ propsSchema → uiSchema.options）
 └── rule
 ```
 
-**Critical rule:** overriding the whole parent (`palette` / `inspector`) deactivates that parent's child slots (ADR-0014).
+**关键规则：** 覆盖整个父面板（`palette` / `inspector`）会停用该父下的子槽（ADR-0014）。
 
-## Tutorial (preferred reading order)
+## 教程（推荐阅读顺序）
 
-1. [Minimal example](/guides/minimal-example/)
-2. [Left panel](/guides/palette-slots/) — child → whole  
-3. [Middle panel](/guides/design-area-slots/) — whole (no children)  
-4. [Right panel](/guides/inspector-slots/) — child → whole; options + propsSchema  
+1. [最简单示例](/guides/minimal-example/)
+2. [左边面板](/guides/palette-slots/) — 子槽 → 整栏  
+3. [中间面板](/guides/design-area-slots/) — 整栏（无子槽）  
+4. [右边面板](/guides/inspector-slots/) — 子槽 → 整栏；options + propsSchema  
 
-Selection-scoped slots always include **`uiSchema` + resolved `jsonSchema`** (ADR-0013). Founding scope: **no function props** via options (ADR-0016).
+选择作用域槽位始终包含 **`uiSchema` + 解析后的 `jsonSchema`**（ADR-0013）。立项范围：options **不支持函数 props**（ADR-0016）。
 
-## API sketch
+## API 草图
 
 ```ts
 import {
@@ -69,18 +69,18 @@ const renderers: DesignerRendererEntry[] = [
 ]
 ```
 
-Dispatch: highest tester rank ≥ 0 wins; ties prefer the later entry.
+分发：tester rank ≥ 0 最高者胜出；并列时偏好较后注册的条目。
 
-Also: `createRenderRegistry`, `mergeRendererEntries`, `resolvePanelSlotRenderers`, `NOT_APPLICABLE`.
+另有：`createRenderRegistry`、`mergeRendererEntries`、`resolvePanelSlotRenderers`、`NOT_APPLICABLE`。
 
-## Live demos
+## 可运行演示
 
-Independent full-bleed layout (not this docs chrome):
+独立全屏 layout（非本文档 chrome）：
 
-- [Vue · minimal](/demos/vue-designer/)
-- [Vue · property child](/demos/vue-designer/custom-property/)
-- [Vue · whole left](/demos/vue-designer/custom-left/)
+- [Vue · 最简](/demos/vue-designer/)
+- [Vue · property 子槽](/demos/vue-designer/custom-property/)
+- [Vue · 整栏左](/demos/vue-designer/custom-left/)
 - [Vue · designArea](/demos/vue-designer/custom-design-area/)
-- [Vue · options child](/demos/vue-designer/custom-options/)
-- [Vue · whole right](/demos/vue-designer/custom-right/)
-- Playground (propsSchema options): `http://127.0.0.1:4340`
+- [Vue · options 子槽](/demos/vue-designer/custom-options/)
+- [Vue · 整栏右](/demos/vue-designer/custom-right/)
+- Playground（propsSchema options）：`http://127.0.0.1:4340`

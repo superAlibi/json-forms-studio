@@ -1,19 +1,19 @@
 ---
-title: propsSchema Vite plugin
-description: Scan a UI component library directory for propsToSchema exports.
+title: propsSchema Vite 插件
+description: 扫描 UI 组件库目录中的 propsToSchema 导出。
 ---
 
-## Founding scope（立项初衷）
+## 立项初衷
 
-Designer-facing props are **JSON-serializable only**. Function props and other runtime-memory bindings are **intentionally unsupported**. Config is `propsSchema` → `uiSchema.options` (ADR-0016) — not a temporary gap.
+面向设计器的 props **只能 JSON 序列化**。函数 props 与其它运行时内存绑定**故意不支持**。配置路径是 `propsSchema` → `uiSchema.options`（ADR-0016）— 不是临时缺口。
 
-## What we ship
+## 我们交付什么
 
-`@jfs/props-schema` is the **primary product**: a Vite plugin that scans a **component library directory** for `propsToSchema(...)` exports and replaces them with generated JSON Schema.
+`@jfs/props-schema` 是**主产品**：Vite 插件扫描**组件库目录**中的 `propsToSchema(...)` 导出，并替换为生成的 JSON Schema。
 
-A library is a **set of UI components**, not one component per package. Do **not** `export { propsSchema } from "./generated/propsSchema"`.
+库是**一组 UI 控件**，不是一控件一包。**不要** `export { propsSchema } from "./generated/propsSchema"`。
 
-## Author API
+## 作者 API
 
 ```ts
 import { propsToSchema } from "@jfs/props-schema"
@@ -27,11 +27,11 @@ export interface FileRefControlProps {
   maxUploads?: number
 }
 
-/** After Vite, this value is the propsSchema object. */
+/** Vite 转换后，该值即为 propsSchema 对象。 */
 export const fileRefProps = propsToSchema<FileRefControlProps>()
 ```
 
-## Vite config (directory `input` / `output`)
+## Vite 配置（目录级 `input` / `output`）
 
 ```ts
 import { defineConfig } from "vite"
@@ -40,8 +40,8 @@ import { propsSchemaPlugin } from "@jfs/props-schema/vite"
 export default defineConfig({
   plugins: [
     propsSchemaPlugin({
-      input: "src", // library root directory
-      // cache defaults to node_modules/.props-schema on the consuming project
+      input: "src", // 库根目录
+      // 缓存默认在消费方项目的 node_modules/.props-schema
     }),
   ],
   build: {
@@ -53,17 +53,17 @@ export default defineConfig({
 })
 ```
 
-## Flow
+## 流程
 
-1. Install `@jfs/props-schema` in the consumer monorepo.
-2. Configure the plugin on the UI library package (directory-oriented).
-3. Export components + `propsToSchema` markers.
-4. Optionally mirror `@jfs/jsonforms-nuxt` for JSON Forms testers.
-5. Designer options: feed the marker export into JSON Forms (`@jfs/jsonforms-nuxt` renderers) and write changes into `uiSchema.options`.
+1. 在消费方 monorepo 安装 `@jfs/props-schema`。
+2. 在 UI 库包上配置插件（面向目录）。
+3. 导出组件 + `propsToSchema` marker。
+4. （可选）仿照 `@jfs/jsonforms-nuxt` 注册 JSON Forms tester。
+5. 设计器 options：把 marker 导出喂给 JSON Forms（`@jfs/jsonforms-nuxt` 渲染器），变更写入 `uiSchema.options`。
 
-## Designer options wiring
+## 设计器 options 接线
 
-Register tester + renderer + business schema together:
+tester + renderer + 业务 schema 一起注册：
 
 ```ts
 defineOptionsRender({
@@ -74,14 +74,8 @@ defineOptionsRender({
 })
 ```
 
-Tutorial: [Right panel (inspector)](/guides/inspector-slots/).
+教程：[右边面板（inspector）](/guides/inspector-slots/)。
 
-## In-repo demo
+## 仓内演示
 
-`@jfs/jsonforms-nuxt` hosts the file-ref control + `fileRefProps` (no separate `control-file-ref-*` package). Playground options use a generic JSON Forms consumer of `fileRefProps`:
-
-```bash
-pnpm --filter @jfs/playground dev
-```
-
-Open `http://127.0.0.1:4340`. Docs island: [`/demos/vue-designer/custom-options/`](/demos/vue-designer/custom-options/) (illustrative propsSchema panel).
+`@jfs/jsonforms-nuxt` 托管 file-ref 控件 + `fileRefProps`（无独立 `control-file-ref-*` 包）。Playground options 用通用 JSON Forms 消费 `fileRefProps`（见根 README）。打开 `http://127.0.0.1:4340`。文档 island：[`/demos/vue-designer/custom-options/`](/demos/vue-designer/custom-options/)（示意 propsSchema 面板）。
