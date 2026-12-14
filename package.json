@@ -15,7 +15,8 @@
     "test": "pnpm --filter @jfs/props-schema test && pnpm --filter @jfs/core test && pnpm --filter @jfs/jsonforms-nuxt test",
     "changeset": "changeset",
     "version": "changeset version",
-    "release": "changeset publish"
+    "release": "changeset publish",
+    "ci:publish": "pnpm --filter \"./packages/props-schema\" --filter \"./packages/core\" --filter \"./packages/vue\" --filter \"./packages/vue-nuxt\" --filter \"./packages/jsonforms-nuxt\" --filter \"./packages/react-shadcn\" run build && changeset publish"
   },
   "devDependencies": {
     "@changesets/cli": "^3.2.0",
