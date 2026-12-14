@@ -1,7 +1,9 @@
 <script lang="ts">
 import { defineComponent } from "vue"
 import { rendererProps } from "@jsonforms/vue"
-import type { ControlElement } from "@jsonforms/core"
+import type { ControlElement, JsonSchema } from "@jsonforms/core"
+import { listSchemaEnumOptions } from "../enumOptions"
+import { resolveEnumOptionLabel } from "../i18n"
 import { useControlBinding } from "../useControl"
 
 export default defineComponent({
@@ -14,11 +16,16 @@ export default defineComponent({
   },
   computed: {
     items(): Array<{ label: string; value: string }> {
-      const values = this.control?.schema?.enum
-      if (!Array.isArray(values)) return []
-      return values.map((value) => ({
-        label: String(value),
-        value: String(value),
+      const schema = this.control?.schema as JsonSchema | undefined
+      const enumTitles = (
+        this.control?.uischema?.options as { enumTitles?: unknown } | undefined
+      )?.enumTitles
+      return listSchemaEnumOptions(schema, {
+        enumTitles,
+        translateLabel: resolveEnumOptionLabel,
+      }).map((option) => ({
+        label: option.label,
+        value: String(option.value),
       }))
     },
     selected(): string | undefined {
@@ -32,7 +39,19 @@ export default defineComponent({
         value && typeof value === "object" && "value" in value
           ? String((value as { value: unknown }).value)
           : String(value ?? "")
-      this.handleChange(this.control.path, next)
+      // Restore boolean / number consts when the schema uses non-string enums.
+      const matched = this.items.find((item) => item.value === next)
+      const schema = this.control?.schema as JsonSchema | undefined
+      const options = listSchemaEnumOptions(schema, {
+        enumTitles: (
+          this.control?.uischema?.options as { enumTitles?: unknown } | undefined
+        )?.enumTitles,
+      })
+      const raw = options.find((item) => String(item.value) === matched?.value)
+      this.handleChange(
+        this.control.path,
+        raw ? raw.value : next === "" ? undefined : next,
+      )
     },
   },
 })
@@ -43,6 +62,7 @@ export default defineComponent({
     v-if="control.visible"
     :label="control.label"
     :required="control.required"
+    :description="control.description"
     :error="control.errors || undefined"
     class="w-full"
     data-testid="nuxt-enum-control"

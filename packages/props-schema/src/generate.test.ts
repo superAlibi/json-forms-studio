@@ -49,7 +49,10 @@ export interface DemoProps {
     assert.equal(schema.properties.maxUploads?.default, 1)
     assert.equal(schema.properties.maxUploads?.minimum, 1)
     assert.equal(schema.properties.maxUploads?.maximum, 20)
-    assert.deepEqual(schema.properties.kind?.enum, ["a", "b"])
+    assert.deepEqual(schema.properties.kind?.oneOf, [
+      { const: "a", title: "A", type: "string" },
+      { const: "b", title: "B", type: "string" },
+    ])
     assert.equal(schema.properties.enabled?.type, "boolean")
   })
 

@@ -6,6 +6,7 @@ import {
   isEnumControl,
   isIntegerControl,
   isNumberControl,
+  isOneOfEnumControl,
   isStringControl,
   or,
   rankWith,
@@ -33,7 +34,8 @@ const isFileRefControl = and(
  * JSON Forms renderer registry for this Nuxt UI component library.
  * Owns tester ranking / overrides for the library's controls.
  * The file-ref renderer outranks the plain string control and passes
- * `uiSchema.options` (e.g. maxUploads) into FileRefField.
+ * serializable `uiSchema.options` (maxUploads, presentation, drag, OCR, …)
+ * into FileRefField.
  */
 export const nuxtUiRenderers: JsonFormsRendererRegistryEntry[] = [
   {
@@ -53,7 +55,8 @@ export const nuxtUiRenderers: JsonFormsRendererRegistryEntry[] = [
     renderer: markRaw(FileRefControl),
   },
   {
-    tester: rankWith(3, isEnumControl),
+    // Prefer oneOf { const, title } enums; keep bare `enum` as fallback.
+    tester: rankWith(3, or(isOneOfEnumControl, isEnumControl)),
     renderer: markRaw(EnumControl),
   },
   {

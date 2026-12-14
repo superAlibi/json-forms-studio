@@ -3,7 +3,7 @@ import type { DesignerDocument, JsonSchema } from "@jfs/core"
 /**
  * Sample document for the file-ref chain.
  * `attachment` and `supportingFiles` are string properties with format `file-ref`.
- * The attachment control starts with `options.maxUploads` so the preview has a value to respect.
+ * Attachment starts with OCR card + drag options so the preview respects them.
  */
 export const FILE_REF_SAMPLE_SCHEMA: JsonSchema = {
   type: "object",
@@ -15,7 +15,7 @@ export const FILE_REF_SAMPLE_SCHEMA: JsonSchema = {
       type: "string",
       title: "Attachment",
       format: "file-ref",
-      description: "File reference. Upload is stubbed locally.",
+      description: "OCR document reference (card UI). Upload is stubbed locally.",
     },
     supportingFiles: {
       type: "string",
@@ -56,7 +56,16 @@ export function createFileRefSampleDocument(): DesignerDocument {
               type: "Control",
               scope: "#/properties/attachment",
               label: "Attachment",
-              options: { maxUploads: 2 },
+              options: {
+                maxUploads: 2,
+                presentation: "card",
+                dragEnabled: true,
+                ocrEnabled: true,
+                ocrLanguage: "auto",
+                cardAspect: "id-card",
+                accept: "image/*,application/pdf",
+                showPreview: true,
+              },
             },
             {
               type: "Control",

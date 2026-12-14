@@ -9,4 +9,14 @@ export type FileRefControlCopy = {
   noticeLimitMany: string
   noticeExceededOne: string
   noticeExceededMany: string
+  /** Drop-zone hint when drag is enabled. */
+  dropHint: string
+  /** OCR surface badge / label. */
+  ocrBadge: string
+  /** Empty card placeholder. */
+  emptyCardHint: string
+  /** Reorder affordance when drag is enabled. */
+  reorderHint: string
+  /** Stub preview label inside a card tile. */
+  previewStub: string
 }

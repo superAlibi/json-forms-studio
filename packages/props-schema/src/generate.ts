@@ -220,16 +220,13 @@ function typeToSchema(
         .map((lit) => literalValue(lit.literal))
         .filter((value): value is string | number | boolean => value !== undefined)
       if (values.length === 0) return undefined
-      const first = values[0]
-      const propType =
-        typeof first === "string"
-          ? "string"
-          : typeof first === "boolean"
-            ? "boolean"
-            : Number.isInteger(first)
-              ? "integer"
-              : "number"
-      return { type: propType, enum: values }
+      return {
+        oneOf: values.map((value) => ({
+          const: value,
+          title: titleForConst(value),
+          type: constJsonType(value),
+        })),
+      }
     }
     if (nonNull.length === 1) {
       return typeToSchema(nonNull[0], sourceFile, member)
@@ -252,13 +249,15 @@ function typeToSchema(
 
   if (ts.isLiteralTypeNode(type)) {
     const value = literalValue(type.literal)
-    if (typeof value === "string") return { type: "string", enum: [value] }
-    if (typeof value === "boolean") return { type: "boolean", enum: [value] }
-    if (typeof value === "number") {
-      return {
-        type: Number.isInteger(value) ? "integer" : "number",
-        enum: [value],
-      }
+    if (value === undefined) return undefined
+    return {
+      oneOf: [
+        {
+          const: value,
+          title: titleForConst(value),
+          type: constJsonType(value),
+        },
+      ],
     }
   }
 
@@ -299,6 +298,25 @@ function typeToSchema(
   // Unsupported complex types (generics, imported classes, etc.) are skipped
   // so propsSchema stays JSON-serializable for designer options panels.
   return undefined
+}
+
+function constJsonType(
+  value: string | number | boolean,
+): "string" | "number" | "integer" | "boolean" {
+  if (typeof value === "string") return "string"
+  if (typeof value === "boolean") return "boolean"
+  return Number.isInteger(value) ? "integer" : "number"
+}
+
+/** Designer-facing label for a literal const (not locale-aware). */
+function titleForConst(value: string | number | boolean): string {
+  if (typeof value !== "string") return String(value)
+  if (value.toUpperCase() === value && value.length <= 4) return value
+  return value
+    .split(/[-_]/g)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ")
 }
 
 function literalValue(

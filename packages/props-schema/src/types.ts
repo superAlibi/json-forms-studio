@@ -13,6 +13,14 @@ export type PropsJsonSchema = {
   additionalProperties?: boolean
 }
 
+/** oneOf entry for labeled enums (`const` + `title`), preferred over bare `enum`. */
+export type PropsJsonSchemaOneOf = {
+  const: string | number | boolean
+  title?: string
+  description?: string
+  type?: "string" | "number" | "integer" | "boolean"
+}
+
 export type PropsJsonSchemaProperty = {
   type?: "string" | "number" | "integer" | "boolean" | "array" | "object"
   description?: string
@@ -21,7 +29,9 @@ export type PropsJsonSchemaProperty = {
   maximum?: number
   minLength?: number
   maxLength?: number
+  /** @deprecated Prefer `oneOf` with `const` + `title` for designer labels. */
   enum?: Array<string | number | boolean>
+  oneOf?: PropsJsonSchemaOneOf[]
   items?: PropsJsonSchemaProperty
   properties?: Record<string, PropsJsonSchemaProperty>
   required?: string[]

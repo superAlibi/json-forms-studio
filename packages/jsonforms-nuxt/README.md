@@ -10,6 +10,20 @@ import { propsToSchema } from "@jfs/props-schema"
 export interface FileRefControlProps {
   /** @default 1 @minimum 1 @maximum 20 */
   maxUploads?: number
+  /** @default "card" — OCR primary UI */
+  presentation?: "card" | "list"
+  /** @default true */
+  dragEnabled?: boolean
+  /** @default true — surface only; host runs OCR */
+  ocrEnabled?: boolean
+  /** @default "auto" */
+  ocrLanguage?: "auto" | "zh" | "en"
+  /** @default "id-card" */
+  cardAspect?: "auto" | "id-card" | "a4"
+  /** @default "image/*,application/pdf" */
+  accept?: string
+  /** @default true */
+  showPreview?: boolean
 }
 
 export const fileRefProps = propsToSchema<FileRefControlProps>()

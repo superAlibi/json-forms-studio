@@ -54,6 +54,8 @@ jfs-props-schema scan --input src --output src/.props-schema
 
 ## Runtime helpers (browser-safe)
 
+String literal unions are emitted as JSON Schema `oneOf: [{ const, title }, …]` (not bare `enum`) so designer selects can show titles.
+
 `@jfs/props-schema/options` — helpers (`readOptionValue`, …) for seeding/coercing option values. Designer UIs should prefer JSON Forms over the generated propsSchema (see playground `PropsSchemaOptions`).
 
 See `docs/adr/0016-control-props-schema-adapter-split.md`.

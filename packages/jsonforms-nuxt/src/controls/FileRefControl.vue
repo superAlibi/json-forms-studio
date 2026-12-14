@@ -3,12 +3,13 @@ import { defineComponent } from "vue"
 import { rendererProps } from "@jsonforms/vue"
 import type { ControlElement } from "@jsonforms/core"
 import { jsonFormsNuxtUiMessages } from "../i18n"
-import { readMaxUploads, useControlBinding } from "../useControl"
+import { readFileRefOptions, useControlBinding } from "../useControl"
 import FileRefField from "./FileRefField.vue"
 
 /**
  * JSON Forms renderer for `format: "file-ref"` inside this UI library.
  * Tester ranking lives in `renderers.ts`. UI is `FileRefField`.
+ * Reads serializable `uiSchema.options` from propsSchema (`fileRefProps`).
  */
 export default defineComponent({
   name: "NuxtUiFileRefControl",
@@ -34,10 +35,15 @@ export default defineComponent({
         noticeLimitMany: messages.noticeLimitMany,
         noticeExceededOne: messages.noticeExceededOne,
         noticeExceededMany: messages.noticeExceededMany,
+        dropHint: messages.dropHint,
+        ocrBadge: messages.ocrBadge,
+        emptyCardHint: messages.emptyCardHint,
+        reorderHint: messages.reorderHint,
+        previewStub: messages.previewStub,
       }
     },
-    maxUploads(): number {
-      return readMaxUploads(
+    fileRefOptions() {
+      return readFileRefOptions(
         this.control?.uischema?.options as Record<string, unknown> | undefined,
       )
     },
@@ -68,7 +74,14 @@ export default defineComponent({
     :disabled="!control.enabled"
     :visible="control.visible"
     :path="scopeKey"
-    :max-uploads="maxUploads"
+    :max-uploads="fileRefOptions.maxUploads"
+    :presentation="fileRefOptions.presentation"
+    :drag-enabled="fileRefOptions.dragEnabled"
+    :ocr-enabled="fileRefOptions.ocrEnabled"
+    :ocr-language="fileRefOptions.ocrLanguage"
+    :card-aspect="fileRefOptions.cardAspect"
+    :accept="fileRefOptions.accept"
+    :show-preview="fileRefOptions.showPreview"
     :copy="copy"
     @update:model-value="onUpdate"
   />

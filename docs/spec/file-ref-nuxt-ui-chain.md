@@ -48,13 +48,26 @@ defineRender({
 
 playground 把当前步骤的 panel ui-schema 传给 `@jsonforms/vue`。renderer set 来自 `@jfs/jsonforms-nuxt`。
 
-file-ref renderer 的 tester 要求 string control 且 schema `format === "file-ref"`，rank 高于普通 string control。渲染时读取 `uischema.options.maxUploads`（缺省 `1`），交给库内 `FileRefField`。
+file-ref renderer 的 tester 要求 string control 且 schema `format === "file-ref"`，rank 高于普通 string control。渲染时读取可序列化的 `uischema.options`（来自 `fileRefProps`），交给库内 `FileRefField`。
+
+主要 options（均可经设计器 JSON Forms 编辑）：
+
+| 字段 | 含义 | 默认 |
+| --- | --- | --- |
+| `maxUploads` | 引用数量上限 | `1` |
+| `presentation` | `card`（OCR 主界面）/ `list` | `card` |
+| `dragEnabled` | 拖拽添加与排序 | `true` |
+| `ocrEnabled` | OCR 表面提示（徽标等；宿主负责实际 OCR） | `true` |
+| `ocrLanguage` | `auto` / `zh` / `en` | `auto` |
+| `cardAspect` | `auto` / `id-card` / `a4` | `id-card` |
+| `accept` | 文件选择 accept | `image/*,application/pdf` |
+| `showPreview` | 卡片占位预览 | `true` |
 
 字段显示当前上限，并阻止超过该数量的本地选择。`maxUploads` 变小且已有引用超出时，保留前 N 个引用。
 
 ## Stub
 
-上传不访问服务器。选择文件后写入 `local:<filename>`。`maxUploads === 1` 时数据是单个字符串；否则是 JSON 数组字符串。
+上传不访问服务器。选择文件后写入 `local:<filename>`。`maxUploads === 1` 时数据是单个字符串；否则是 JSON 数组字符串。OCR 本身由宿主执行；控件只暴露可序列化配置与卡片/拖拽表面。
 
 ## 运行
 

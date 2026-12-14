@@ -17,6 +17,16 @@ export type JsonFormsNuxtUiMessages = {
   noticeLimitMany: string
   noticeExceededOne: string
   noticeExceededMany: string
+  dropHint: string
+  ocrBadge: string
+  emptyCardHint: string
+  reorderHint: string
+  previewStub: string
+  /**
+   * Locale labels for known propsSchema / oneOf const values
+   * (designer EnumControl + similar selects).
+   */
+  enumOptionLabels: Record<string, string>
 }
 
 export const jsonFormsNuxtUiEn: JsonFormsNuxtUiMessages = {
@@ -38,6 +48,20 @@ export const jsonFormsNuxtUiEn: JsonFormsNuxtUiMessages = {
     "Added {added}; {rejected} file exceeded maxUploads {max}.",
   noticeExceededMany:
     "Added {added}; {rejected} files exceeded maxUploads {max}.",
+  dropHint: "Drop files here, or choose below.",
+  ocrBadge: "OCR",
+  emptyCardHint: "Add a document for OCR",
+  reorderHint: "Drag to reorder",
+  previewStub: "Preview",
+  enumOptionLabels: {
+    card: "Card",
+    list: "List",
+    auto: "Auto",
+    zh: "Chinese",
+    en: "English",
+    "id-card": "ID card",
+    a4: "A4",
+  },
 }
 
 export const jsonFormsNuxtUiZh: JsonFormsNuxtUiMessages = {
@@ -56,6 +80,20 @@ export const jsonFormsNuxtUiZh: JsonFormsNuxtUiMessages = {
     "已添加 {added} 个；另有 {rejected} 个文件超出 maxUploads {max}。",
   noticeExceededMany:
     "已添加 {added} 个；另有 {rejected} 个文件超出 maxUploads {max}。",
+  dropHint: "拖拽文件到此处，或在下方选择。",
+  ocrBadge: "OCR",
+  emptyCardHint: "添加证件/文档以供 OCR",
+  reorderHint: "拖拽可排序",
+  previewStub: "预览",
+  enumOptionLabels: {
+    card: "卡片",
+    list: "列表",
+    auto: "自动",
+    zh: "中文",
+    en: "英文",
+    "id-card": "证件卡",
+    a4: "A4",
+  },
 }
 
 const catalogs: Record<JsonFormsNuxtUiLocale, JsonFormsNuxtUiMessages> = {
@@ -89,4 +127,16 @@ export function formatMessage(
     text = text.split(`{${name}}`).join(String(value))
   }
   return text
+}
+
+/**
+ * Prefer locale catalog labels for known consts; otherwise keep schema title.
+ */
+export function resolveEnumOptionLabel(
+  value: string | number | boolean,
+  title: string,
+): string {
+  const key = String(value)
+  const mapped = jsonFormsNuxtUiMessages.value.enumOptionLabels[key]
+  return mapped ?? title
 }

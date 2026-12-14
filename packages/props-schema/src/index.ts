@@ -1,6 +1,7 @@
 export type {
   GeneratePropsSchemaOptions,
   PropsJsonSchema,
+  PropsJsonSchemaOneOf,
   PropsJsonSchemaProperty,
   WritePropsSchemaOptions,
 } from "./types.js"

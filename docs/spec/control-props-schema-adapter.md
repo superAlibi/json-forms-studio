@@ -46,6 +46,13 @@ import { propsToSchema } from "@jfs/props-schema"
 export interface FileRefControlProps {
   /** @default 1 @minimum 1 @maximum 20 */
   maxUploads?: number
+  /** @default "card" */
+  presentation?: "card" | "list"
+  /** @default true */
+  dragEnabled?: boolean
+  /** @default true */
+  ocrEnabled?: boolean
+  // … ocrLanguage, cardAspect, accept, showPreview — serializable only
 }
 
 export const fileRefProps = propsToSchema<FileRefControlProps>()

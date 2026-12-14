@@ -7,6 +7,9 @@ export function useControlBinding(props: Record<string, unknown>) {
 
 export {
   parseFileRefs,
+  readFileRefOptions,
   readMaxUploads,
+  reorderFileRefs,
   serializeFileRefs,
+  type FileRefResolvedOptions,
 } from "./fileRef"

@@ -27,10 +27,15 @@ export type { ClassValue } from "./cn"
 
 export {
   useControlBinding,
+  readFileRefOptions,
   readMaxUploads,
   parseFileRefs,
+  reorderFileRefs,
   serializeFileRefs,
+  type FileRefResolvedOptions,
 } from "./useControl"
+
+export { listSchemaEnumOptions, type SchemaEnumOption } from "./enumOptions"
 
 export {
   setJsonFormsNuxtUiLocale,
@@ -39,6 +44,7 @@ export {
   jsonFormsNuxtUiEn,
   jsonFormsNuxtUiZh,
   formatMessage,
+  resolveEnumOptionLabel,
 } from "./i18n"
 export type {
   JsonFormsNuxtUiLocale,
