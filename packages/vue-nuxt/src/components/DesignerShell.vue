@@ -235,6 +235,7 @@ const shellClass = cn(
         :options-renderer="shell.optionsRenderer ?? undefined"
         :rule-renderer="shell.ruleRenderer ?? undefined"
         :selection-slot-props="shell.inspectorSlotProps"
+        :options-slot-props="shell.optionsSlotProps"
         @select-panel="shell.onSelectPanel"
         @update-control="shell.onUpdateControl"
         @update-container="shell.onUpdateContainer"

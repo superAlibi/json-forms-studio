@@ -9,24 +9,37 @@ import {
   type PropsJsonSchema,
 } from "@jfs/props-schema/options"
 
-const props = defineProps<
-  OptionsSlotProps & {
-    /** Generated propsSchema (`propsToSchema` → Vite). */
-    propsSchema: PropsJsonSchema
-  }
->()
+/**
+ * Generic Advanced options panel: consumes `propsSchema` from the matched
+ * defineRender / defineOptionsRender entry (injected on OptionsSlotProps).
+ */
+const props = defineProps<OptionsSlotProps>()
 
 const control = computed(() =>
   props.uiSchema?.type === "Control" ? (props.uiSchema as ControlNode) : null,
 )
 
-const optionKeys = computed(() => Object.keys(props.propsSchema.properties ?? {}))
+const businessSchema = computed((): PropsJsonSchema | null => {
+  const schema = props.propsSchema
+  if (!schema || typeof schema !== "object") return null
+  const properties = (schema as PropsJsonSchema).properties
+  if (!properties || typeof properties !== "object") {
+    return { type: "object", properties: {} }
+  }
+  return schema as PropsJsonSchema
+})
+
+const optionKeys = computed(() =>
+  Object.keys(businessSchema.value?.properties ?? {}),
+)
 
 function seedOptionsData(): Record<string, unknown> {
+  const schema = businessSchema.value
+  if (!schema) return {}
   const options = (control.value?.options ?? {}) as Record<string, unknown>
   const data: Record<string, unknown> = {}
   for (const key of optionKeys.value) {
-    const property = props.propsSchema.properties[key]
+    const property = schema.properties[key]
     if (!property) continue
     data[key] = readOptionValue(options, key, property)
   }
@@ -50,7 +63,7 @@ const formData = ref<Record<string, unknown>>(seedOptionsData())
 let reseeding = false
 
 watch(
-  () => props.selection,
+  () => [props.selection, props.propsSchema] as const,
   async () => {
     reseeding = true
     formData.value = seedOptionsData()
@@ -64,7 +77,9 @@ watch(
  * Feed a copy without `$schema` so compile succeeds.
  */
 const jsonFormsSchema = computed(() => {
-  const { $schema: _meta, ...rest } = props.propsSchema
+  const schema = businessSchema.value
+  if (!schema) return { type: "object", properties: {} } as JsonSchema
+  const { $schema: _meta, ...rest } = schema
   return rest as JsonSchema
 })
 
@@ -73,7 +88,7 @@ const optionsUiSchema = computed(
 )
 
 function onFormChange(event: { data?: Record<string, unknown> }) {
-  if (reseeding) return
+  if (reseeding || !businessSchema.value) return
   const path = props.selection
   if (!path || !control.value) return
 
@@ -99,8 +114,13 @@ function onFormChange(event: { data?: Record<string, unknown> }) {
 </script>
 
 <template>
-  <div class="w-full space-y-3" data-testid="props-schema-options">
+  <div
+    class="w-full space-y-3"
+    data-testid="props-schema-options"
+    :data-has-props-schema="businessSchema ? 'true' : 'false'"
+  >
     <JsonForms
+      v-if="businessSchema"
       :data="formData"
       :schema="jsonFormsSchema"
       :uischema="optionsUiSchema"

@@ -32,6 +32,7 @@ import {
   type DesignAreaSlotProps,
   type InspectorSlotProps,
   type MessageOverrides,
+  type OptionsSlotProps,
   type PaletteSlotProps,
   type PropertySlotProps,
   type SelectionPath,
@@ -175,12 +176,17 @@ function DesignerShellInner(props: {
   const generalRenderer = inspectorTree.children.general?.renderer as
     | ComponentType<InspectorSlotProps>
     | undefined
-  const optionsRenderer = inspectorTree.children.options?.renderer as
-    | ComponentType<InspectorSlotProps>
+  const optionsEntry = inspectorTree.children.options
+  const optionsRenderer = optionsEntry?.renderer as
+    | ComponentType<OptionsSlotProps>
     | undefined
   const ruleRenderer = inspectorTree.children.rule?.renderer as
     | ComponentType<InspectorSlotProps>
     | undefined
+  const optionsSlotProps = {
+    ...inspectorProps,
+    propsSchema: optionsEntry?.propsSchema ?? null,
+  }
 
   const containerSlotProps: ContainerSlotProps = {
     containers: DEFAULT_PALETTE_CONTAINERS,
@@ -254,6 +260,7 @@ function DesignerShellInner(props: {
             generalRenderer={generalRenderer}
             optionsRenderer={optionsRenderer}
             ruleRenderer={ruleRenderer}
+            optionsSlotProps={optionsSlotProps}
           />
         ) : (
           <Inspector {...inspectorProps} />

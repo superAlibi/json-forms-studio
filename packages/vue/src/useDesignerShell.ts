@@ -50,6 +50,7 @@ import {
   type DropTarget,
   type InspectorSlotProps,
   type MessageOverrides,
+  type OptionsSlotProps,
   type PaletteSlotProps,
   type PropertySlotProps,
   type ScopePolicy,
@@ -117,6 +118,11 @@ export type UseDesignerShellResult = {
   propertySlotProps: ComputedRef<PropertySlotProps>
   designAreaSlotProps: ComputedRef<DesignAreaSlotProps>
   inspectorSlotProps: ComputedRef<InspectorSlotProps>
+  /**
+   * Options slot props including `propsSchema` from the matched defineRender
+   * entry (business propsToSchema export).
+   */
+  optionsSlotProps: ComputedRef<OptionsSlotProps>
   onAddStep: () => void
   onRemoveActiveStep: () => void
   onEditActiveStep: () => void
@@ -248,8 +254,11 @@ export function useDesignerShell(
   const generalRenderer = computed(
     () => inspectorTree.value.children.general?.renderer ?? null,
   )
+  const optionsEntry = computed(
+    () => inspectorTree.value.children.options,
+  )
   const optionsRenderer = computed(
-    () => inspectorTree.value.children.options?.renderer ?? null,
+    () => optionsEntry.value?.renderer ?? null,
   )
   const ruleRenderer = computed(
     () => inspectorTree.value.children.rule?.renderer ?? null,
@@ -311,6 +320,12 @@ export function useDesignerShell(
     onUpdateContainer,
     onSetOrientation,
     onRemove: onRemoveNode,
+  }))
+
+  /** Selection props + business propsSchema from the matched options entry. */
+  const optionsSlotProps = computed((): OptionsSlotProps => ({
+    ...inspectorSlotProps.value,
+    propsSchema: optionsEntry.value?.propsSchema ?? null,
   }))
 
   watch(
@@ -527,6 +542,7 @@ export function useDesignerShell(
     propertySlotProps,
     designAreaSlotProps,
     inspectorSlotProps,
+    optionsSlotProps,
     onAddStep,
     onRemoveActiveStep,
     onEditActiveStep,

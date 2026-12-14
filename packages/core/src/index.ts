@@ -211,6 +211,7 @@ export {
   mergeRendererEntries,
   defineRender,
   defineRendererEntry,
+  defineOptionsRender,
   createRenderRegistry,
   PALETTE_DND_MIME,
   DEFAULT_PALETTE_CONTAINERS,

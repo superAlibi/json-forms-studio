@@ -78,11 +78,21 @@ export type RankedTester = (ctx: DesignerRenderContext) => number
 /**
  * Single registration unit — mirrors json-schema-editor `defineRendererEntry`,
  * exposed here as {@link defineRender}.
+ *
+ * For Advanced `options` overrides, carry **tester + renderer + business
+ * `propsSchema`** together so a match tells the studio which serializable
+ * control options schema to show. `propsSchema` comes from the control
+ * package `propsToSchema` export — **not** JSON Forms runtime / renderer props.
  */
 export type DesignerRendererEntry<TComponent = unknown> = {
   name: string
   renderer: TComponent
   tester: RankedTester
+  /**
+   * Business propsSchema (`propsToSchema` → designer options).
+   * Used after the tester matches (typically `options` slot).
+   */
+  propsSchema?: JsonSchema
   title?: string
   description?: string
   defaultOptions?: Record<string, unknown>
@@ -169,8 +179,18 @@ export type InspectorSlotProps = SelectionScopedSlotProps
 /** Nested general / basic settings group (same selection props shape). */
 export type GeneralSlotProps = SelectionScopedSlotProps
 
-/** Nested Advanced options group override (same selection props shape). */
-export type OptionsSlotProps = SelectionScopedSlotProps
+/**
+ * Nested Advanced options group override.
+ * Includes `propsSchema` from the matched {@link DesignerRendererEntry}
+ * so the panel can render JSON Forms over the control's business options.
+ */
+export type OptionsSlotProps = SelectionScopedSlotProps & {
+  /**
+   * Business propsSchema from the matched defineRender entry, or `null`
+   * when the entry did not declare one.
+   */
+  propsSchema: JsonSchema | null
+}
 
 /** Nested Side-effect conditions (`rule`) group override. */
 export type RuleSlotProps = SelectionScopedSlotProps

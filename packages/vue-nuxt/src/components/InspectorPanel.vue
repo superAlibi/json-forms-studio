@@ -17,6 +17,7 @@ import {
   type InspectorPropertyGroup,
   type InspectorSlotProps,
   type JsonSchema,
+  type OptionsSlotProps,
   type SelectedUiSchema,
   type SelectionPath,
 } from "@jfs/core"
@@ -37,6 +38,11 @@ const props = defineProps<{
   ruleRenderer?: Component | null
   /** Props forwarded into general/options/rule overrides. */
   selectionSlotProps?: InspectorSlotProps
+  /**
+   * Options override props including business `propsSchema` from the matched
+   * defineRender entry. Falls back to selectionSlotProps + null schema.
+   */
+  optionsSlotProps?: OptionsSlotProps
 }>()
 
 const emit = defineEmits<{
@@ -333,9 +339,16 @@ const panelTypeItems = computed(() => [
           <component
             :is="optionsRenderer"
             v-else-if="
-              group.id === 'options' && optionsRenderer && selectionSlotProps
+              group.id === 'options' &&
+              optionsRenderer &&
+              (optionsSlotProps || selectionSlotProps)
             "
-            v-bind="selectionSlotProps"
+            v-bind="
+              optionsSlotProps ?? {
+                ...selectionSlotProps!,
+                propsSchema: null,
+              }
+            "
           />
           <component
             :is="ruleRenderer"

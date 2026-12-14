@@ -29,6 +29,7 @@ export {
   isJfsDrag,
   defineRender,
   defineRendererEntry,
+  defineOptionsRender,
   createRenderRegistry,
   dispatchRenderer,
   dispatchChildRenderer,

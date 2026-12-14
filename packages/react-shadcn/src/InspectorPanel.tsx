@@ -12,6 +12,7 @@ import {
   type InspectorGroupId,
   type InspectorPropertyGroup,
   type InspectorSlotProps,
+  type OptionsSlotProps,
 } from "@jfs/core"
 import { useTranslation } from "./i18n"
 
@@ -19,9 +20,14 @@ export type InspectorPanelProps = InspectorSlotProps & {
   /** Nested `general` (basic) slot override from defineRender. */
   generalRenderer?: ComponentType<InspectorSlotProps>
   /** Nested `options` slot override from defineRender. */
-  optionsRenderer?: ComponentType<InspectorSlotProps>
+  optionsRenderer?: ComponentType<OptionsSlotProps>
   /** Nested `rule` slot override from defineRender. */
   ruleRenderer?: ComponentType<InspectorSlotProps>
+  /**
+   * Options override props including business `propsSchema` from the matched
+   * defineRender entry.
+   */
+  optionsSlotProps?: OptionsSlotProps
 }
 
 function FieldEditor(props: {
@@ -93,8 +99,9 @@ function ControlGroups(props: {
   read: (field: InspectorFieldDef) => string | boolean
   onChange: (fieldId: InspectorFieldId, value: unknown) => void
   slotProps: InspectorSlotProps
+  optionsSlotProps?: OptionsSlotProps
   generalRenderer?: ComponentType<InspectorSlotProps>
-  optionsRenderer?: ComponentType<InspectorSlotProps>
+  optionsRenderer?: ComponentType<OptionsSlotProps>
   ruleRenderer?: ComponentType<InspectorSlotProps>
 }) {
   const [open, setOpen] = useState<Partial<Record<InspectorGroupId, boolean>>>(
@@ -176,7 +183,16 @@ function ControlGroups(props: {
             {isOpen ? (
               <div className="jfs-react-inspector-group__fields">
                 {Override ? (
-                  <Override {...props.slotProps} />
+                  group.id === "options" ? (
+                    <Override
+                      {...(props.optionsSlotProps ?? {
+                        ...props.slotProps,
+                        propsSchema: null,
+                      })}
+                    />
+                  ) : (
+                    <Override {...props.slotProps} />
+                  )
                 ) : (
                   group.fields.map((field) => (
                     <FieldEditor
@@ -203,6 +219,7 @@ export function InspectorPanel(props: InspectorPanelProps) {
     generalRenderer,
     optionsRenderer,
     ruleRenderer,
+    optionsSlotProps,
     ...slotProps
   } = props
 
@@ -249,6 +266,7 @@ export function InspectorPanel(props: InspectorPanelProps) {
             }
             onChange={onFieldChange}
             slotProps={slotProps}
+            optionsSlotProps={optionsSlotProps}
             generalRenderer={generalRenderer}
             optionsRenderer={optionsRenderer}
             ruleRenderer={ruleRenderer}

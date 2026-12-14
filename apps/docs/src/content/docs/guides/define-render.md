@@ -79,13 +79,16 @@ defineRender({
     uiSchemaIsControl(),
     schemaFormatIs("file-ref"),
   ),
-  renderer: /* PropsSchemaOptions + fileRefProps via JsonForms / @jfs/jsonforms-nuxt */,
+  renderer: PropsSchemaOptions,
+  propsSchema: fileRefProps, // business propsToSchema from the control package
 })
 ```
 
+Prefer `defineOptionsRender({ …, propsSchema })` so tester + renderer + business schema travel together. After a match, the shell injects `propsSchema` into `OptionsSlotProps` for the generic JSON Forms options panel.
+
 Whole-panel `inspector` override deactivates `general` / `options` / `rule`. Use nested slots when you only need to replace one group.
 
-Playground wires a **generic** JSON Forms options panel (`PropsSchemaOptions`) over the generated `fileRefProps` propsSchema — not hand-written option fields. See [Custom JSON Forms renderers](/guides/custom-json-forms-renderers/).
+See [Custom JSON Forms renderers](/guides/custom-json-forms-renderers/).
 
 ## API shape
 

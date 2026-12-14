@@ -42,6 +42,7 @@ export type {
 export {
   defineRender,
   defineRendererEntry,
+  defineOptionsRender,
   createRenderRegistry,
   dispatchRenderer,
   dispatchChildRenderer,

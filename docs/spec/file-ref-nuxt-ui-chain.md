@@ -26,10 +26,10 @@
 
 ## 设计器
 
-宿主注册 `defineRender` 覆盖 `options` 槽；renderer 是 **通用 JSON Forms 消费者**（playground `PropsSchemaOptions`），以 `fileRefProps` 为 schema、`nuxtUiRenderers` 为 renderers，变更写回 `uiSchema.options`（**不**手写 `FileRefOptions.vue` 一类字段表单）。
+宿主注册 `defineOptionsRender` 覆盖 `options` 槽：一条注册同时携带 **tester + renderer + 业务 `propsSchema`**（`fileRefProps`）。匹配后 shell 注入 `OptionsSlotProps.propsSchema`；renderer 是通用 `PropsSchemaOptions`（JsonForms + `nuxtUiRenderers`），写回 `uiSchema.options`。
 
 ```ts
-defineRender({
+defineOptionsRender({
   name: "file-ref-options",
   tester: rankWith(
     10,
@@ -38,7 +38,8 @@ defineRender({
     schemaTypeIs("string"),
     schemaFormatIs("file-ref"),
   ),
-  renderer: /* PropsSchemaOptions bound to fileRefProps */,
+  renderer: PropsSchemaOptions,
+  propsSchema: fileRefProps,
 })
 ```
 
