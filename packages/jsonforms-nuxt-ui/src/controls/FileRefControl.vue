@@ -2,20 +2,18 @@
 import { defineComponent } from "vue"
 import { rendererProps } from "@jsonforms/vue"
 import type { ControlElement } from "@jsonforms/core"
-import { FileRefControl as BusinessFileRefControl } from "@jfs/control-file-ref-nuxt-ui"
-import { readMaxUploads } from "@jfs/control-file-ref-nuxt-ui/file-ref"
 import { jsonFormsNuxtUiMessages } from "../i18n"
-import { useControlBinding } from "../useControl"
+import { readMaxUploads, useControlBinding } from "../useControl"
+import FileRefField from "./FileRefField.vue"
 
 /**
- * JSON Forms adapter renderer for `format: "file-ref"`.
- * Owns JSON Forms binding; delegates UI to `@jfs/control-file-ref-nuxt-ui`.
- * Tester ranking lives in `renderers.ts` (adapter package), not the control.
+ * JSON Forms renderer for `format: "file-ref"` inside this UI library.
+ * Tester ranking lives in `renderers.ts`. UI is `FileRefField`.
  */
 export default defineComponent({
   name: "NuxtUiFileRefControl",
   components: {
-    BusinessFileRefControl,
+    FileRefField,
   },
   props: {
     ...rendererProps<ControlElement>(),
@@ -60,7 +58,7 @@ export default defineComponent({
 </script>
 
 <template>
-  <BusinessFileRefControl
+  <FileRefField
     v-if="control"
     :model-value="modelValue"
     :label="control.label"

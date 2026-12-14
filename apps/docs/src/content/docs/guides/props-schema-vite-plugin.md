@@ -1,34 +1,37 @@
 ---
 title: propsSchema Vite plugin
-description: Primary toolchain — generate serializable propsSchema; function props are out of scope by design.
+description: Scan a UI component library directory for propsToSchema exports.
 ---
 
 ## Founding scope（立项初衷）
 
-This library’s UI control configuration **intentionally does not support** function props or other values deeply bound to runtime memory (callbacks, `on*` handlers, function slots, closures, live component instances, …).
-
-Designer output is serializable **ui-schema**. Configuration must round-trip through JSON. That is why the config surface is **`propsSchema`** (a JSON Schema of serializable props) written into `uiSchema.options`. Excluding functions / slots / events from generation is the **product use range**, not a temporary gap.
-
-Wire callbacks in the host or in an optional JSON Forms adapter — never through designer options.
-
-See [ADR-0016](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0016-control-props-schema-adapter-split.md).
+Designer-facing props are **JSON-serializable only**. Function props and other runtime-memory bindings are **intentionally unsupported**. Config is `propsSchema` → `uiSchema.options` (ADR-0016) — not a temporary gap.
 
 ## What we ship
 
-`@jfs/props-schema` is the **primary product**: a Vite plugin (and CLI) that turns TypeScript props interfaces into a build-generated `propsSchema`. The studio/designer consumes that schema for options panels.
+`@jfs/props-schema` is the **primary product**: a Vite plugin that scans a **component library directory** for `propsToSchema(...)` exports and replaces them with generated JSON Schema.
 
-Business control packages usually live in **your** monorepo. This repository keeps only a minimal demo control plus optional `@jfs/jsonforms-*` companion adapters.
+A library is a **set of UI components**, not one component per package. Do **not** `export { propsSchema } from "./generated/propsSchema"`.
 
-## Flow
+## Author API
 
-1. Install `@jfs/props-schema` in the consumer monorepo.
-2. Configure `propsSchemaPlugin` in the control package’s Vite config.
-3. Author `component` + **serializable** props interface; build emits `propsSchema`.
-4. Export only `component` + generated `propsSchema` (no tester).
-5. Optionally use or mirror `@jfs/jsonforms-nuxt-ui` for custom JSON Forms renderers.
-6. Designer options panels read `propsSchema` and write `uiSchema.options`.
+```ts
+import { propsToSchema } from "@jfs/props-schema"
 
-## Vite config
+export interface FileRefControlProps {
+  /**
+   * @default 1
+   * @minimum 1
+   * @maximum 20
+   */
+  maxUploads?: number
+}
+
+/** After Vite, this value is the propsSchema object. */
+export const fileRefProps = propsToSchema<FileRefControlProps>()
+```
+
+## Vite config (directory `input` / `output`)
 
 ```ts
 import { defineConfig } from "vite"
@@ -37,20 +40,27 @@ import { propsSchemaPlugin } from "@jfs/props-schema/vite"
 export default defineConfig({
   plugins: [
     propsSchemaPlugin({
-      input: "src/props.ts",
-      interfaceName: "MyControlProps",
-      outFile: "src/generated/propsSchema.ts",
+      input: "src", // library root directory
+      output: "src/.props-schema", // optional *.propsSchema.json artifacts
     }),
   ],
+  build: {
+    lib: {
+      entry: "src/index.ts",
+      formats: ["es"],
+    },
+  },
 })
 ```
 
-Functions, slots, and events are excluded by founding scope. Full contract: `docs/spec/control-props-schema-adapter.md`.
+## Flow
 
-## Demo
+1. Install `@jfs/props-schema` in the consumer monorepo.
+2. Configure the plugin on the UI library package (directory-oriented).
+3. Export components + `propsToSchema` markers.
+4. Optionally mirror `@jfs/jsonforms-nuxt-ui` for JSON Forms testers.
+5. Designer options panels consume the marker exports (`listOptionFields`).
 
-```bash
-pnpm --filter @jfs/playground dev
-```
+## In-repo demo
 
-`http://127.0.0.1:4340` — file-ref options come from the generated schema; the companion adapter owns the runtime tester.
+`@jfs/jsonforms-nuxt-ui` hosts the file-ref control + `fileRefProps` (no separate `control-file-ref-*` package). Playground: `pnpm --filter @jfs/playground dev`.

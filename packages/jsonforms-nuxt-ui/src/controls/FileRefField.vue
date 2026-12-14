@@ -1,8 +1,8 @@
 <script lang="ts">
 import { computed, defineComponent, ref, watch, type PropType } from "vue"
-import { cn } from "./cn"
-import type { FileRefControlCopy } from "./copy"
-import { parseFileRefs, serializeFileRefs } from "./fileRef"
+import { cn } from "../cn"
+import type { FileRefControlCopy } from "./fileRefCopy"
+import { parseFileRefs, serializeFileRefs } from "../fileRef"
 
 type Notice =
   | { kind: "kept"; count: number }
@@ -38,12 +38,11 @@ function formatMessage(
 }
 
 /**
- * Nuxt UI business control for string path / file-ref values.
- * Exports no JSON Forms tester — adapters register renderers that pass
- * `uiSchema.options` into these props.
+ * Nuxt UI field for string path / file-ref values (library component).
+ * JSON Forms tester / binding live in FileRefControl.vue.
  */
 export default defineComponent({
-  name: "JfsFileRefControl",
+  name: "NuxtUiFileRefField",
   props: {
     modelValue: { type: String, default: undefined },
     label: { type: String, default: undefined },

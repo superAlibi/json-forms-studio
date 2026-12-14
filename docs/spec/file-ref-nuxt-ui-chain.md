@@ -18,12 +18,11 @@
 
 | 包 | 职责 |
 | --- | --- |
-| `@jfs/props-schema` | **主产品**：Vite 插件 / CLI；options 辅助。消费者仓用它生成 propsSchema |
-| `@jfs/control-file-ref-nuxt-ui` | 本仓 **demo** 控件：`component` + 生成 `propsSchema`（无 tester） |
-| `@jfs/jsonforms-nuxt-ui` | **可选 companion**：file-ref `tester` + 适配 renderer |
+| `@jfs/props-schema` | **主产品**：目录扫描 `propsToSchema` 的 Vite 插件 |
+| `@jfs/jsonforms-nuxt-ui` | JSON Forms Nuxt UI **组件库**（含 file-ref 控件 + `fileRefProps` + testers） |
 | `apps/playground` | `defineRender` options 槽 + JSON Forms 预览 |
 
-真实业务控件应写在消费者自己的 monorepo，而不是扩展本仓控件库。
+**无**独立 `@jfs/control-file-ref-*` 包。消费者应在自己的 UI 组件库目录中用同一插件模式。
 
 ## 设计器
 
@@ -43,13 +42,13 @@ defineRender({
 })
 ```
 
-`options` 槽的 tester 与 renderer props 包含选中 `uiSchema` 与解析后的 `jsonSchema`。面板从 `@jfs/control-file-ref-nuxt-ui` 的 `propsSchema` 列出字段（当前为 `maxUploads`），把用户输入写到该 Control 的 `options.*`（整数，受 schema `minimum` / `maximum` 约束）。
+`options` 槽的 tester 与 renderer props 包含选中 `uiSchema` 与解析后的 `jsonSchema`。面板从 `@jfs/jsonforms-nuxt-ui` 的 `fileRefProps`（`propsToSchema` → 插件生成）列出字段（当前为 `maxUploads`），把用户输入写到该 Control 的 `options.*`。
 
 ## 消费
 
 playground 把当前步骤的 panel ui-schema 传给 `@jsonforms/vue`。renderer set 来自 `@jfs/jsonforms-nuxt-ui`。
 
-file-ref **适配** renderer 的 tester 要求 string control 且 schema `format === "file-ref"`，rank 高于普通 string control。渲染时读取 `uischema.options.maxUploads`（缺省 `1`），交给 `@jfs/control-file-ref-nuxt-ui` 的 `component`。
+file-ref renderer 的 tester 要求 string control 且 schema `format === "file-ref"`，rank 高于普通 string control。渲染时读取 `uischema.options.maxUploads`（缺省 `1`），交给库内 `FileRefField`。
 
 字段显示当前上限，并阻止超过该数量的本地选择。`maxUploads` 变小且已有引用超出时，保留前 N 个引用。
 

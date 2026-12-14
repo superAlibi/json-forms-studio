@@ -22,7 +22,7 @@
 | 项 | 约定 |
 | --- | --- |
 | 仓库 | **`json-forms-studio`**（**不是** `json-schema-editor`） |
-| npm scope | **`@jfs`** → `core`、`vue`、`vue-nuxt-ui`、`vue-shadcn`、`designer-nuxt-ui`（compat）、`designer-react-css`、`props-schema`、`control-file-ref-nuxt-ui`、`jsonforms-nuxt-ui`、`docs`、`playground` |
+| npm scope | **`@jfs`** → `props-schema`（工具）、`core`、`vue`、`vue-nuxt-ui`、`vue-shadcn`、`designer-nuxt-ui`（compat）、`designer-react-css`、`jsonforms-nuxt-ui`（表单 UI 库）、`docs`、`playground` |
 | 包管理 / 语言 | **pnpm** workspaces + **TypeScript**（ADR-0001，**Accepted**） |
 | v1 chrome | **Vue 3** headless `@jfs/vue` + **Nuxt UI** `@jfs/vue-nuxt-ui`（Tailwind + `cn`）；shadcn 骨架 `@jfs/vue-shadcn`；**React** `@jfs/designer-react-css` |
 | 可运行应用 | **`apps/docs`** Astro Starlight（文档 + demos） |

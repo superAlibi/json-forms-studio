@@ -2,7 +2,7 @@
   "name": "@jfs/props-schema",
   "version": "0.0.0",
   "private": true,
-  "description": "Primary toolchain product: Vite plugin + CLI that turn TypeScript props into build-generated propsSchema for consumer control packages",
+  "description": "Primary toolchain: Vite plugin scans UI component library directories for propsToSchema() and emits propsSchema (serializable props only)",
   "type": "module",
   "bin": {
     "jfs-props-schema": "./bin/jfs-props-schema.mjs"
@@ -29,7 +29,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "pnpm run build && tsx --test dist/*.test.js"
+    "test": "pnpm run build && tsx --test dist/*.test.js dist/**/*.test.js"
   },
   "dependencies": {
     "typescript": "^5.9.3"

@@ -38,4 +38,4 @@
 
 - 2026-12-11：Accepted；落地 file-ref 设计器 options 与 Nuxt UI JSON Forms playground。
 - 2026-12-11：playground 宿主改为 Nuxt，端口仍为 `4340`。
-- 2026-12-14：对齐 [ADR-0016](./0016-control-props-schema-adapter-split.md) — file-ref UI 迁入 `@jfs/control-file-ref-nuxt-ui`；`@jfs/jsonforms-nuxt-ui` 仅作适配层；options 面板改读生成 `propsSchema`。
+- 2026-12-14：对齐 [ADR-0016](./0016-control-props-schema-adapter-split.md) — file-ref 控件与 `fileRefProps` 留在 `@jfs/jsonforms-nuxt-ui` 组件库内；options 读 `propsToSchema` 导出。

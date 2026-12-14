@@ -6,7 +6,7 @@ import {
   listOptionFields,
   readOptionValue,
 } from "@jfs/props-schema/options"
-import { propsSchema } from "@jfs/control-file-ref-nuxt-ui/props-schema"
+import { fileRefProps } from "@jfs/jsonforms-nuxt-ui"
 import { usePlaygroundI18n } from "../../i18n/usePlaygroundI18n"
 
 const props = defineProps<OptionsSlotProps>()
@@ -27,10 +27,10 @@ const schemaType = computed(() => {
 })
 
 /**
- * Designer options fields come from the control package's build-generated
- * propsSchema — not a hand-written form. Values write into uiSchema.options.
+ * Designer options come from the library export `fileRefProps`
+ * (`propsToSchema` → Vite-generated propsSchema). Values write into uiSchema.options.
  */
-const optionFields = computed(() => listOptionFields(propsSchema))
+const optionFields = computed(() => listOptionFields(fileRefProps))
 
 const optionValues = computed(() => {
   const options = (control.value?.options ?? {}) as Record<string, unknown>
@@ -82,7 +82,7 @@ function onOptionInput(key: string, value: string | number | boolean) {
       {{ control?.scope ?? "—" }}
     </p>
     <p class="text-[11px] text-muted font-mono" data-testid="file-ref-props-schema-title">
-      propsSchema: {{ propsSchema.title }}
+      fileRefProps: {{ fileRefProps.title || "propsSchema" }}
     </p>
     <template v-for="field in optionFields" :key="field.key">
       <UFormField

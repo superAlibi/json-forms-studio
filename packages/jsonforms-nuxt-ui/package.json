@@ -2,7 +2,7 @@
   "name": "@jfs/jsonforms-nuxt-ui",
   "version": "0.0.0",
   "private": true,
-  "description": "Optional companion: Nuxt UI JSON Forms adapter (testers + renderers). Independent from @jfs/props-schema tooling; hosts may mirror this pattern with their own UI library.",
+  "description": "Nuxt UI component library for JSON Forms (controls + testers). Uses @jfs/props-schema Vite plugin; separate from designer packages.",
   "type": "module",
   "exports": {
     ".": {
@@ -16,8 +16,9 @@
     "README.md"
   ],
   "scripts": {
-    "build": "vue-tsc -p tsconfig.json --noEmit",
-    "typecheck": "vue-tsc -p tsconfig.json --noEmit",
+    "scan:props-schema": "jfs-props-schema scan --input src --output src/.props-schema",
+    "build": "pnpm run scan:props-schema && vue-tsc -p tsconfig.json --noEmit",
+    "typecheck": "pnpm run scan:props-schema && vue-tsc -p tsconfig.json --noEmit",
     "test": "tsx --test src/*.test.ts"
   },
   "peerDependencies": {
@@ -27,7 +28,7 @@
     "vue": "^3.5.0"
   },
   "dependencies": {
-    "@jfs/control-file-ref-nuxt-ui": "workspace:*",
+    "@jfs/props-schema": "workspace:*",
     "clsx": "^2.1.1",
     "tailwind-merge": "^3.0.0"
   },
@@ -39,6 +40,7 @@
     "tailwindcss": "^4.1.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
+    "vite": "^8.4.2",
     "vue": "^3.5.0",
     "vue-tsc": "^2.2.0"
   }

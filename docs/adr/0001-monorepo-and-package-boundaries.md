@@ -45,4 +45,4 @@
 - 2026-12-10：新增 `@jfs/designer-react`；可运行宿主改为 `apps/docs`（Starlight）；引入 ADR-0008 `defineRender`。
 - 2026-12-10：ADR-0012 — 拆出 `@jfs/vue` / chrome 皮肤；`designer-vue` 变为兼容层；**不**发布 `@jfs/jsonforms-*`。
 - 2026-12-11：`@jfs/designer-vue` 更名为 `@jfs/designer-nuxt-ui`；`@jfs/designer-react` 更名为 `@jfs/designer-react-css`（React chrome 使用原生元素 + 自带 CSS，无组件库）。包仍各自独立，不引入 subpath exports。`@jfs/vue` 仍为 headless 层；`@jfs/jsonforms-nuxt-ui` 保持独立。
-- 2026-12-14：[ADR-0016](./0016-control-props-schema-adapter-split.md) — 新增 `@jfs/props-schema`、`@jfs/control-file-ref-nuxt-ui`；`@jfs/jsonforms-nuxt-ui` 明确为适配层（tester），与设计器包继续分离。
+- 2026-12-14：[ADR-0016](./0016-control-props-schema-adapter-split.md) — 新增 `@jfs/props-schema`（目录扫描 `propsToSchema`）；`@jfs/jsonforms-nuxt-ui` 为 JSON Forms UI 组件库；不设一控件一包。

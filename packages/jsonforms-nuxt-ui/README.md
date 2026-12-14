@@ -1,34 +1,34 @@
-# `@jfs/jsonforms-nuxt-ui` (optional **companion**)
+# `@jfs/jsonforms-nuxt-ui`
 
-JSON Forms **adapter** themed with [Nuxt UI](https://ui.nuxt.com/). This package is an **optional companion** published beside the studio toolchain — **not** part of `@jfs/props-schema`.
+Nuxt UI **component library** for [JSON Forms](https://jsonforms.io/) — a **directory of controls/layouts**, not a one-file package. Separate from designer packages (`@jfs/vue*`, `@jfs/designer-*`).
 
-- **Tooling** (`@jfs/props-schema`): Vite plugin / CLI that generates `propsSchema` for control packages in **consumer** monorepos.
-- **This package**: shows how to own `tester` ranking and wrap a business control (`component` + `uiSchema.options`).
-- Hosts can skip this package and build the same adapter pattern for any UI library.
+## Authoring props (propsToSchema)
 
-Designer packages stay ui-schema-only and do not ship form preview.
+```ts
+import { propsToSchema } from "@jfs/props-schema"
+
+export interface FileRefControlProps {
+  /** @default 1 @minimum 1 @maximum 20 */
+  maxUploads?: number
+}
+
+export const fileRefProps = propsToSchema<FileRefControlProps>()
+```
+
+Wire `@jfs/props-schema`’s Vite plugin with **directory** `input` / optional `output` (see `vite.config.ts`). Do **not** `export { propsSchema } from "./generated/..."`.
+
+**Founding scope:** serializable props only — no function props / runtime callbacks via designer options (ADR-0016).
 
 ## Exports
 
-- `nuxtUiRenderers` — layouts + controls, including `format: "file-ref"` (rank 6) wrapping the in-repo demo `@jfs/control-file-ref-nuxt-ui`.
-- Control / layout components, `cn`, locale helpers.
-- File-ref value helpers re-exported from the demo control’s `/file-ref` subpath.
+- `nuxtUiRenderers` — testers + renderers
+- Control components (`FileRefField`, `FileRefControl`, …)
+- `fileRefProps` — `propsToSchema` marker (schema after Vite)
+- `cn`, locale helpers, file-ref value helpers
 
 ## Usage
 
 ```ts
 import { JsonForms } from "@jsonforms/vue"
-import {
-  nuxtUiRenderers,
-  setJsonFormsNuxtUiLocale,
-} from "@jfs/jsonforms-nuxt-ui"
-
-setJsonFormsNuxtUiLocale("en")
-// <JsonForms ... :renderers="nuxtUiRenderers" />
+import { nuxtUiRenderers, fileRefProps } from "@jfs/jsonforms-nuxt-ui"
 ```
-
-Designer options should still come from each control’s **generated** `propsSchema` (see `@jfs/props-schema`), not from this adapter. That schema is **serializable props only** — function props / runtime callbacks are out of founding scope (ADR-0016); wire them here in the adapter if needed.
-
-Playground: `pnpm --filter @jfs/playground dev` → `http://127.0.0.1:4340`.
-
-Docs: `docs/adr/0016-control-props-schema-adapter-split.md`, `docs/spec/control-props-schema-adapter.md`.

@@ -1,13 +1,22 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import type { ControlElement } from "@jsonforms/core"
+import { generatePropsSchema } from "@jfs/props-schema"
+import { fileURLToPath } from "node:url"
+import path from "node:path"
 import {
   parseFileRefs,
   readMaxUploads,
   serializeFileRefs,
-} from "@jfs/control-file-ref-nuxt-ui/file-ref"
+} from "./fileRef"
 
-describe("file-ref adapter helpers (from control package)", () => {
+const propsFile = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "controls",
+  "fileRefProps.ts",
+)
+
+describe("file-ref helpers + propsToSchema source", () => {
   it("reads options.maxUploads and falls back to 1", () => {
     assert.equal(readMaxUploads(undefined), 1)
     assert.equal(
@@ -44,5 +53,17 @@ describe("file-ref adapter helpers (from control package)", () => {
       serializeFileRefs(["local:a.txt", "local:b.txt", "local:c.txt"], 2),
       JSON.stringify(["local:a.txt", "local:b.txt"]),
     )
+  })
+
+  it("derives propsSchema from FileRefControlProps (propsToSchema source)", () => {
+    const schema = generatePropsSchema({
+      input: propsFile,
+      interfaceName: "FileRefControlProps",
+      title: "FileRefControlProps",
+    })
+    assert.equal(schema.properties.maxUploads?.type, "number")
+    assert.equal(schema.properties.maxUploads?.default, 1)
+    assert.equal(schema.properties.maxUploads?.minimum, 1)
+    assert.equal(schema.properties.maxUploads?.maximum, 20)
   })
 })

@@ -1,130 +1,60 @@
-# Spec：propsSchema 构建工具与可选适配层
+# Spec：propsSchema 构建工具与 JSON Forms UI 组件库
 
 > 状态：**Accepted**（2026-12-14）  
-> 相关：[ADR-0016](../adr/0016-control-props-schema-adapter-split.md)、[ADR-0015](../adr/0015-file-ref-nuxt-ui-playground.md)、[file-ref 链路](./file-ref-nuxt-ui-chain.md)
+> 相关：[ADR-0016](../adr/0016-control-props-schema-adapter-split.md)
 
 ## 立项初衷 / Founding scope（开篇必读）
 
-UI 控件包的设计器可配置面 **故意不支持** 函数 props，以及其它深度绑定到运行时内存的值（回调、事件处理器、函数式 slots、闭包、组件实例等）。
-
-配置必须能写入可序列化的 **`uiSchema.options`**，因此用 **`propsSchema`**（可序列化 props 的 JSON Schema）表达。生成器排除函数 / slots / events **不是遗漏**，而是本产品的使用范围。需要函数式行为时，在宿主或 JSON Forms 适配层接线，不要经设计器 options 传递。
-
-详见 [ADR-0016「立项初衷」](../adr/0016-control-props-schema-adapter-split.md)。
+UI 控件设计器可配置面 **故意不支持** 函数 props 与运行时内存绑定。配置只能是可序列化的 **`propsSchema` → `uiSchema.options`**。排除函数 / slots / events **不是遗漏**。
 
 ## 产品定位
 
-| 层级 | 是什么 | 住在哪 |
-| --- | --- | --- |
-| **主产品** | `@jfs/props-schema`：Vite 插件 / CLI，TS props → `propsSchema` | 本 monorepo 发布 |
-| **消费者控件** | 业务包：只导出 `component` + 生成的 `propsSchema` | **通常是消费者自己的 monorepo** |
-| **可选 companion** | `@jfs/jsonforms-*`：tester + custom renderer 示例 | 本仓独立 npm 包；可不用 |
-| **设计器** | options 面板读 `propsSchema` → 写 `uiSchema.options` | `@jfs/vue*` / playground / 宿主 |
+| 层级 | 是什么 |
+| --- | --- |
+| **主产品** | `@jfs/props-schema`：Vite 插件扫描组件库目录中的 `propsToSchema` |
+| **消费者 UI 库** | 一组控件（directory），导出 `propsToSchema` markers + components |
+| **可选 companion** | `@jfs/jsonforms-nuxt-ui`：本仓 JSON Forms Nuxt UI 组件库 |
+| **设计器** | `@jfs/vue*` / `@jfs/designer-*`（与 jsonforms 库分离） |
 
-本仓 **不**以「实现整套业务 UI 库」为目标。`@jfs/control-file-ref-nuxt-ui` 仅是端到端 **demo**。
-
-## 用法流（文档必述）
+## 用法流
 
 ```text
-1. 在消费者 monorepo 安装 @jfs/props-schema
-2. 在控件包的 vite.config 接入 propsSchemaPlugin
-3. 编写 props 接口 + UI component；build 生成 propsSchema
-4. 导出 { component, propsSchema }（无 tester）
-5. （可选）使用或仿照 @jfs/jsonforms-nuxt-ui 注册 tester / renderer
-6. 设计器 options 消费 propsSchema，写入 uiSchema.options
+1. 安装 @jfs/props-schema
+2. vite.config：propsSchemaPlugin({ input: "src", output: "src/.props-schema" })  // 目录
+3. 在库内：export const x = propsToSchema<MyProps>()
+4. 导出组件集合 + markers（不要 export from "./generated/propsSchema"）
+5. （可选）注册 JSON Forms testers（如 nuxtUiRenderers）
+6. 设计器 options：listOptionFields(x) → 写 uiSchema.options
 ```
 
-### 1. 安装与 Vite 配置
-
-```bash
-pnpm add -D @jfs/props-schema
-```
+### Vite（directory-oriented）
 
 ```ts
-// packages/my-control/vite.config.ts  （消费者仓）
-import { defineConfig } from "vite"
-import vue from "@vitejs/plugin-vue"
 import { propsSchemaPlugin } from "@jfs/props-schema/vite"
 
-export default defineConfig({
-  plugins: [
-    vue(),
-    propsSchemaPlugin({
-      input: "src/props.ts",
-      interfaceName: "MyControlProps",
-      outFile: "src/generated/propsSchema.ts",
-      title: "MyControlProps",
-    }),
-  ],
-  build: {
-    lib: {
-      entry: "src/index.ts",
-      formats: ["es"],
-    },
-  },
+propsSchemaPlugin({
+  input: "src", // library source directory — not a single SFC
+  output: "src/.props-schema", // optional artifacts only
 })
 ```
 
-无 Vite 时可用 CLI：
-
-```bash
-jfs-props-schema generate \
-  --input src/props.ts \
-  --interface MyControlProps \
-  --out src/generated/propsSchema.ts
-```
-
-生成器排除函数 / slots / events（**立项范围**：这些不能进 `uiSchema.options`），并默认跳过 `modelValue`、`class`、`style` 等运行时绑定。
-
-### 2. 消费者控件包导出契约
+### Author API
 
 ```ts
-export { default as component } from "./MyControl.vue"
-export { propsSchema } from "./generated/propsSchema"
-// 禁止：tester / rankWith / 手写 propsSchema
+import { propsToSchema } from "@jfs/props-schema"
+
+export interface FileRefControlProps {
+  /** @default 1 @minimum 1 @maximum 20 */
+  maxUploads?: number
+}
+
+export const fileRefProps = propsToSchema<FileRefControlProps>()
 ```
 
-### 3. （可选）JSON Forms companion
+## 本仓演示
 
-本仓 `@jfs/jsonforms-nuxt-ui` 演示：
-
-- 拥有 `tester` 排名
-- 用 `useJsonFormsControl` 绑定
-- 把 `uischema.options` 传入业务控件 props
-
-宿主可换 Element Plus / 自研 UI，按同样模式自建 `@scope/jsonforms-*`，不必依赖本仓 companion。
-
-### 4. 设计器 options
-
-```ts
-import { propsSchema } from "@scope/my-control/props-schema" // 或包入口
-import {
-  listOptionFields,
-  readOptionValue,
-  coerceOptionInput,
-} from "@jfs/props-schema/options"
-
-// listOptionFields(propsSchema) → 表单字段
-// onUpdateControl(path, { options: { [key]: coerceOptionInput(...) } })
-```
-
-Playground 演示：`apps/playground/app/components/designer/FileRefOptions.vue`。
-
-## 本仓 MVP 演示（非产品库）
-
-| 包 | 角色 |
-| --- | --- |
-| `@jfs/props-schema` | **主产品**工具 |
-| `@jfs/control-file-ref-nuxt-ui` | 最小 file-ref **demo** 控件 |
-| `@jfs/jsonforms-nuxt-ui` | 可选 Nuxt UI JSON Forms **companion** |
-| `apps/playground` | 插件生成 schema → 设计器 options → 适配层预览 |
-
-## 本地验证
+file-ref 控件与 `fileRefProps` 住在 `@jfs/jsonforms-nuxt-ui`（**无**独立 `control-file-ref-*` 包）。
 
 ```bash
-pnpm --filter @jfs/props-schema test
-pnpm --filter @jfs/control-file-ref-nuxt-ui test
-pnpm --filter @jfs/jsonforms-nuxt-ui test
 pnpm --filter @jfs/playground dev
 ```
-
-`http://127.0.0.1:4340`：选中 file-ref → Advanced options 由生成 `propsSchema` 驱动；预览由 companion 的 tester 渲染 demo 控件。

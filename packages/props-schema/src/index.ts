@@ -6,6 +6,13 @@ export type {
 } from "./types.js"
 
 export { generatePropsSchema, writePropsSchemaModule } from "./generate.js"
+export { propsToSchema } from "./propsToSchema.js"
+export {
+  applyPropsSchemaTransforms,
+  scanPropsToSchemaExports,
+  writeScannedPropsSchemas,
+} from "./scan.js"
+export type { ScannedPropsSchema } from "./scan.js"
 export {
   coerceOptionInput,
   listOptionFields,

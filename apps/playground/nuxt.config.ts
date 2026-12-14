@@ -1,6 +1,10 @@
 import { fileURLToPath } from "node:url"
+import { propsSchemaPlugin } from "@jfs/props-schema/vite"
 
 const workspaceRoot = fileURLToPath(new URL("../..", import.meta.url))
+const jsonformsSrc = fileURLToPath(
+  new URL("../../packages/jsonforms-nuxt-ui/src", import.meta.url),
+)
 
 export default defineNuxtConfig({
   compatibilityDate: "2026-12-11",
@@ -30,6 +34,15 @@ export default defineNuxtConfig({
     port: 4340,
   },
   vite: {
+    plugins: [
+      // Scan the JSON Forms UI library directory (not a single SFC).
+      propsSchemaPlugin({
+        input: jsonformsSrc,
+        output: fileURLToPath(
+          new URL("../../packages/jsonforms-nuxt-ui/src/.props-schema", import.meta.url),
+        ),
+      }),
+    ],
     resolve: {
       dedupe: ["vue"],
     },

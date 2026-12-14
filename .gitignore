@@ -8,6 +8,7 @@ dist
 .nuxt-ui
 coverage
 *.tsbuildinfo
+**/.props-schema/
 
 # Nuxt UI / Vite generated type declarations
 auto-imports.d.ts

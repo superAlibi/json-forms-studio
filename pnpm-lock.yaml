@@ -108,9 +108,6 @@ importers:
 
   apps/playground:
     dependencies:
-      '@jfs/control-file-ref-nuxt-ui':
-        specifier: workspace:*
-        version: link:../../packages/control-file-ref-nuxt-ui
       '@jfs/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -150,43 +147,6 @@ importers:
         version: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
       vue-tsc:
         specifier: ^2.2.12
-        version: 2.2.12(typescript@5.9.3)
-
-  packages/control-file-ref-nuxt-ui:
-    dependencies:
-      clsx:
-        specifier: ^2.1.1
-        version: 2.1.1
-      tailwind-merge:
-        specifier: ^3.0.0
-        version: 3.7.3
-    devDependencies:
-      '@jfs/props-schema':
-        specifier: workspace:*
-        version: link:../props-schema
-      '@nuxt/ui':
-        specifier: ^4.3.0
-        version: 4.13.1(24f10e72d4d90bd9e6fbf89d079bf931)
-      '@types/node':
-        specifier: ^26.6.11
-        version: 26.6.11
-      tailwindcss:
-        specifier: ^4.1.0
-        version: 4.3.5
-      tsx:
-        specifier: ^4.23.15
-        version: 4.23.15
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-      vite:
-        specifier: ^8.4.2
-        version: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
-      vue:
-        specifier: ^3.5.0
-        version: 3.5.47(typescript@5.9.3)
-      vue-tsc:
-        specifier: ^2.2.0
         version: 2.2.12(typescript@5.9.3)
 
   packages/core:
@@ -253,9 +213,9 @@ importers:
 
   packages/jsonforms-nuxt-ui:
     dependencies:
-      '@jfs/control-file-ref-nuxt-ui':
+      '@jfs/props-schema':
         specifier: workspace:*
-        version: link:../control-file-ref-nuxt-ui
+        version: link:../props-schema
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -284,6 +244,9 @@ importers:
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
+      vite:
+        specifier: ^8.4.2
+        version: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
       vue:
         specifier: ^3.5.0
         version: 3.5.47(typescript@5.9.3)
