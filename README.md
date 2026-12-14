@@ -62,6 +62,24 @@ pnpm typecheck
 pnpm test
 ```
 
+## Releasing packages
+
+Versioning uses [Changesets](https://github.com/changesets/changesets). Scoped packages publish as **public** under npm org **`@jfs`**.
+
+**Prerequisite:** create / claim the npm organization [`@jfs`](https://www.npmjs.com/org/create) before the first real publish. Configuring Changesets does **not** publish anything by itself. A public search for `scope:jfs` may still be empty until that org exists and packages are published.
+
+**Publishable:** `@jfs/props-schema`, `@jfs/core`, `@jfs/vue`, `@jfs/vue-nuxt`, `@jfs/react-shadcn`, `@jfs/jsonforms-nuxt`.
+
+**Not published:** `@jfs/docs`, `@jfs/playground`, `@jfs/vue-shadcn` (non-official skin; kept private / ignored).
+
+```bash
+pnpm changeset          # describe the change (pick packages + bump type)
+pnpm version            # apply bumps + changelogs from pending changesets
+pnpm release            # npm publish (requires npm login + @jfs org access)
+```
+
+Designer packages (`core` / `vue` / `vue-nuxt` / `react-shadcn`) are **linked** so they share a version line when released together. Internal `workspace:` dependencies bump with **patch** when needed.
+
 ## Docs
 
 - Tutorial path (in the docs site): Minimal → Left panel → Middle panel → Right panel

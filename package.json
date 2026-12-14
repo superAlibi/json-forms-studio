@@ -12,9 +12,13 @@
     "dev:playground": "pnpm --filter @jfs/playground dev",
     "build": "pnpm --filter @jfs/props-schema build && pnpm --filter @jfs/core build && pnpm --filter @jfs/vue build && pnpm --filter @jfs/vue-nuxt build && pnpm --filter @jfs/vue-shadcn build && pnpm --filter @jfs/jsonforms-nuxt build && pnpm --filter @jfs/react-shadcn build && pnpm --filter @jfs/docs build && pnpm --filter @jfs/playground build",
     "typecheck": "pnpm -r --filter @jfs/props-schema --filter @jfs/core --filter @jfs/vue --filter @jfs/vue-nuxt --filter @jfs/vue-shadcn --filter @jfs/jsonforms-nuxt --filter @jfs/react-shadcn --filter @jfs/docs --filter @jfs/playground run typecheck",
-    "test": "pnpm --filter @jfs/props-schema test && pnpm --filter @jfs/core test && pnpm --filter @jfs/jsonforms-nuxt test"
+    "test": "pnpm --filter @jfs/props-schema test && pnpm --filter @jfs/core test && pnpm --filter @jfs/jsonforms-nuxt test",
+    "changeset": "changeset",
+    "version": "changeset version",
+    "release": "changeset publish"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.2.0",
     "typescript": "^5.9.3"
   },
   "pnpm": {
