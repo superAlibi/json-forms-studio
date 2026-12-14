@@ -1,6 +1,6 @@
 ---
 title: 快速开始
-description: 产品边界、教程路径，以及文档与演示的关系。
+description: 产品边界、指南与自定义渲染阅读路径，以及文档与演示的关系。
 ---
 
 ## 产品边界
@@ -12,16 +12,22 @@ description: 产品边界、教程路径，以及文档与演示的关系。
 
 **立项范围：** 仅可序列化的 `propsSchema` → `uiSchema.options`（ADR-0016）。
 
-演示仍可**展示** JSON Forms 消费方预览。相关教程在文档站与 **playground** — 不进共享 Starlight chrome。
+演示仍可**展示** JSON Forms 消费方预览。相关说明在文档站与 **playground** — 不进共享 Starlight chrome。
 
 本地安装 / `pnpm` 脚本见**仓库根 README**，不在本站正文。
 
-## 教程路径（按顺序阅读）
+## 阅读路径
+
+**指南（从最简单案例起）**
 
 1. [最简单示例](/guides/minimal-example/) — 默认壳，几乎不自定义  
-2. [左边面板（palette）](/guides/palette-slots/) — 子槽 → 整面板  
-3. [中间面板（designArea）](/guides/design-area-slots/) — 当前无子槽 → 整面板  
-4. [右边面板（inspector）](/guides/inspector-slots/) — `general` / `options` / `rule` → 整面板；options + propsSchema  
+2. 本页（快速开始）— 边界与包地图  
+
+**自定义渲染（深度定制）**
+
+1. [左边面板（palette）](/guides/palette-slots/) — 子槽 → 整面板  
+2. [中间面板（designArea）](/guides/design-area-slots/) — 当前无子槽 → 整面板  
+3. [右边面板（inspector）](/guides/inspector-slots/) — `general` / `options` / `rule` → 整面板；options + propsSchema  
 
 ## Monorepo 布局
 

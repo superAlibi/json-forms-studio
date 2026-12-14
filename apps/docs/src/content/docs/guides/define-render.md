@@ -1,6 +1,6 @@
 ---
 title: defineRender 总览
-description: 槽位图、嵌套规则，以及教程路径入口。
+description: 槽位图、嵌套规则，以及自定义渲染入口。
 ---
 
 ## 命名
@@ -39,12 +39,13 @@ inspector
 
 **关键规则：** 覆盖整个父面板（`palette` / `inspector`）会停用该父下的子槽（ADR-0014）。
 
-## 教程（推荐阅读顺序）
+## 自定义渲染（推荐阅读顺序）
 
-1. [最简单示例](/guides/minimal-example/)
-2. [左边面板](/guides/palette-slots/) — 子槽 → 整栏  
-3. [中间面板](/guides/design-area-slots/) — 整栏（无子槽）  
-4. [右边面板](/guides/inspector-slots/) — 子槽 → 整栏；options + propsSchema  
+先读指南里的 [最简单示例](/guides/minimal-example/)，再按栏深入：
+
+1. [左边面板](/guides/palette-slots/) — 子槽 → 整栏  
+2. [中间面板](/guides/design-area-slots/) — 整栏（无子槽）  
+3. [右边面板](/guides/inspector-slots/) — 子槽 → 整栏；options + propsSchema  
 
 选择作用域槽位始终包含 **`uiSchema` + 解析后的 `jsonSchema`**（ADR-0013）。立项范围：options **不支持函数 props**（ADR-0016）。
 

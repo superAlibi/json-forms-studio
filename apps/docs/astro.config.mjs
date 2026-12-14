@@ -15,11 +15,7 @@ const solidInclude = /[/\\]components[/\\]preview[/\\]solid[/\\].*\.[tj]sx?$/
  * Monolingual 简体中文（locales.root lang zh-CN）；英文待中文预览稳定后再加。
  * Solid preview islands use vite-plugin-solid (not @astrojs/solid-js) to stay on solid-js v1.
  *
- * 教程阅读顺序：
- *   1. 最简单示例
- *   2. 左边面板（palette）— 子槽 → 整面板
- *   3. 中间面板（designArea）— 当前无子槽 → 整面板
- *   4. 右边面板（inspector）— general/options/rule → 整面板；options + propsSchema
+ * Sidebar：先「指南」（最简单示例起），再「自定义渲染」（palette / designArea / inspector）。
  */
 export default defineConfig({
   site: "https://example.com",
@@ -44,26 +40,9 @@ export default defineConfig({
       ],
       sidebar: [
         {
-          label: "教程",
-          items: [
-            { label: "1. 最简单示例", slug: "guides/minimal-example" },
-            {
-              label: "2. 左边面板（palette）",
-              slug: "guides/palette-slots",
-            },
-            {
-              label: "3. 中间面板（designArea）",
-              slug: "guides/design-area-slots",
-            },
-            {
-              label: "4. 右边面板（inspector）",
-              slug: "guides/inspector-slots",
-            },
-          ],
-        },
-        {
           label: "指南",
           items: [
+            { label: "最简单示例", slug: "guides/minimal-example" },
             { label: "快速开始", slug: "guides/getting-started" },
             {
               label: "propsSchema Vite 插件",
@@ -74,6 +53,23 @@ export default defineConfig({
             {
               label: "自定义 JSON Forms 渲染器",
               slug: "guides/custom-json-forms-renderers",
+            },
+          ],
+        },
+        {
+          label: "自定义渲染",
+          items: [
+            {
+              label: "左边面板（palette）",
+              slug: "guides/palette-slots",
+            },
+            {
+              label: "中间面板（designArea）",
+              slug: "guides/design-area-slots",
+            },
+            {
+              label: "右边面板（inspector）",
+              slug: "guides/inspector-slots",
             },
           ],
         },
