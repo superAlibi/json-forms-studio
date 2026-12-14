@@ -1,14 +1,18 @@
 # `@jsonforms-studio/props-schema`
 
-**Primary product** of the json-forms-studio toolchain: a Vite plugin (and CLI) for **UI component libraries**.
+**propsToSchema Vite 插件 / CLI** — scan UI libraries and emit serializable `propsSchema`.
 
-## Founding scope（立项初衷）
+面向控件库的主工具链：扫描源码目录中的 `propsToSchema()`，生成可写入 `uiSchema.options` 的 JSON Schema。**只支持可 JSON 序列化的 props**（函数 / 内存绑定故意不支持）。
 
-Designer-facing props are **JSON-serializable only**. Function props and other runtime-memory bindings (callbacks, function slots, …) are **intentionally unsupported**. Configuration is `propsSchema` → `uiSchema.options` (ADR-0016).
+## 安装
 
-## Author API (component library)
+```bash
+pnpm add -D @jsonforms-studio/props-schema
+```
 
-Do **not** hand-export generated schema modules. Export a `propsToSchema` marker; the Vite plugin scans the library **directory** and replaces the call with the generated schema:
+## 最短用法
+
+在控件库中导出 marker（不要手写静态 `propsSchema`）：
 
 ```ts
 import { propsToSchema } from "@jsonforms-studio/props-schema"
@@ -18,45 +22,37 @@ export interface FileRefControlProps {
   maxUploads?: number
 }
 
-/** Public export — after Vite, this value is the propsSchema object. */
+/** Vite 转换后即为 propsSchema 对象 */
 export const fileRefProps = propsToSchema<FileRefControlProps>()
 ```
 
-## Vite config (directory-oriented)
-
-Subpath `@jsonforms-studio/props-schema/vite` resolves to built `dist/` (`prepare` / `pnpm --filter @jsonforms-studio/props-schema build`). Exports include `import` / `require` / `default` for Nuxt / jiti.
+在消费方 Vite / Nuxt 配置里挂插件（`input` 指向**库目录**）：
 
 ```ts
 import { defineConfig } from "vite"
 import { propsSchemaPlugin } from "@jsonforms-studio/props-schema/vite"
 
 export default defineConfig({
-  plugins: [
-    propsSchemaPlugin({
-      input: "src", // library source directory (not a single SFC)
-      // output defaults to node_modules/.props-schema (consuming project)
-    }),
-  ],
-  build: {
-    lib: {
-      entry: "src/index.ts",
-      formats: ["es"],
-    },
-  },
+  plugins: [propsSchemaPlugin({ input: "src" })],
 })
 ```
 
-## CLI
+CLI：
 
 ```bash
 jfs-props-schema scan --input src
-# artifacts → node_modules/.props-schema (override with --output)
 ```
 
-## Runtime helpers (browser-safe)
+## 相关包
 
-String literal unions are emitted as JSON Schema `oneOf: [{ const, title }, …]` (not bare `enum`) so designer selects can show titles.
+| 包 | 关系 |
+| --- | --- |
+| [`@jsonforms-studio/jsonforms-nuxt`](../jsonforms-nuxt) | 使用本插件扫描的示例 JSON Forms Nuxt UI 库 |
+| [`@jsonforms-studio/core`](../core) | 设计器模型；options 面板消费 `propsSchema` |
+| [`@jsonforms-studio/vue-nuxt`](../vue-nuxt) | 设计器 Nuxt UI chrome（写入 `uiSchema.options`） |
 
-`@jsonforms-studio/props-schema/options` — helpers (`readOptionValue`, …) for seeding/coercing option values. Designer UIs should prefer JSON Forms over the generated propsSchema (see playground `PropsSchemaOptions`).
+## 文档
 
-See `docs/adr/0016-control-props-schema-adapter-split.md`.
+- 指南：[propsSchema Vite 插件](../../apps/docs/src/content/docs/guides/props-schema-vite-plugin.md)（本地 docs：`pnpm --filter @jsonforms-studio/docs dev` → `http://127.0.0.1:4330`）
+- ADR：[0016 · control / propsSchema 拆分](../../docs/adr/0016-control-props-schema-adapter-split.md)
+- 包一览：[reference/packages](../../apps/docs/src/content/docs/reference/packages.md)
