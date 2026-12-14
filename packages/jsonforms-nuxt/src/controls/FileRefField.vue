@@ -273,6 +273,7 @@ export default defineComponent({
     }
 
     return {
+      cn,
       noticeText,
       resolvedCopy,
       maxUploads,
