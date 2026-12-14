@@ -2,8 +2,8 @@
 import { defineComponent } from "vue"
 import { rendererProps } from "@jsonforms/vue"
 import type { ControlElement } from "@jsonforms/core"
-import { formatMessage, jsonFormsNuxtUiMessages } from "../i18n"
-import { useControlBinding } from "../useControl"
+import { formatMessage, jsonFormsNuxtUiMessages } from "../../i18n"
+import { useControlBinding } from "../../useControl"
 
 export default defineComponent({
   name: "NuxtUiUnknownControl",

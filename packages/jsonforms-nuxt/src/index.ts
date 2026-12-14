@@ -1,26 +1,53 @@
 /**
  * `@jfs/jsonforms-nuxt` — Nuxt UI **component library** for JSON Forms.
  *
- * A set of UI controls + layouts (directory), with `propsToSchema(...)` markers
- * scanned by `@jfs/props-schema`'s Vite plugin. Owns tester ranking via
+ * A set of UI controls + layouts (directory per control), with `propsToSchema(...)`
+ * markers scanned by `@jfs/props-schema`'s Vite plugin. Owns tester ranking via
  * `nuxtUiRenderers`. Separate from designer packages (`@jfs/vue*`,
  * `@jfs/react-shadcn`).
  */
 export { nuxtUiRenderers } from "./renderers"
 export type { JsonFormsRendererRegistryEntry as NuxtUiRendererEntry } from "@jsonforms/core"
 
-export { default as StringControl } from "./controls/StringControl.vue"
-export { default as NumberControl } from "./controls/NumberControl.vue"
-export { default as BooleanControl } from "./controls/BooleanControl.vue"
-export { default as EnumControl } from "./controls/EnumControl.vue"
-export { default as FileRefField } from "./controls/FileRefField.vue"
-export { default as FileRefControl } from "./controls/FileRefControl.vue"
-export { default as ArrayControl } from "./controls/ArrayControl.vue"
-export { default as UnknownControl } from "./controls/UnknownControl.vue"
-export { default as LayoutRenderer } from "./layouts/LayoutRenderer.vue"
+export {
+  StringControl,
+  stringProps,
+  type StringControlProps,
+} from "./controls/string"
+export {
+  NumberControl,
+  numberProps,
+  type NumberControlProps,
+} from "./controls/number"
+export {
+  BooleanControl,
+  booleanProps,
+  type BooleanControlProps,
+} from "./controls/boolean"
+export {
+  EnumControl,
+  enumProps,
+  type EnumControlProps,
+} from "./controls/enum"
+export {
+  ArrayControl,
+  arrayProps,
+  type ArrayControlProps,
+} from "./controls/array"
+export {
+  UnknownControl,
+  unknownProps,
+  type UnknownControlProps,
+} from "./controls/unknown"
+export {
+  FileRefControl,
+  FileRefField,
+  fileRefProps,
+  type FileRefControlProps,
+  type FileRefControlCopy,
+} from "./controls/file-ref"
 
-/** propsToSchema marker — Vite replaces this with the generated propsSchema. */
-export { fileRefProps, type FileRefControlProps } from "./controls/fileRefProps"
+export { default as LayoutRenderer } from "./layouts/LayoutRenderer.vue"
 
 export { cn } from "./cn"
 export type { ClassValue } from "./cn"

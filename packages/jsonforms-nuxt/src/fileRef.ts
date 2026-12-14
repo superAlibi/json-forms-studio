@@ -1,4 +1,4 @@
-import type { FileRefControlProps } from "./controls/fileRefProps"
+import type { FileRefControlProps } from "./controls/file-ref/fileRefProps"
 
 /** Resolved runtime options for the file-ref control (all serializable). */
 export type FileRefResolvedOptions = Required<

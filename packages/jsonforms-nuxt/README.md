@@ -1,6 +1,6 @@
 # `@jfs/jsonforms-nuxt`
 
-Nuxt UI **component library** for [JSON Forms](https://jsonforms.io/) — a **directory of controls/layouts**, not a one-file package. Separate from designer packages (`@jfs/vue*`, `@jfs/react-shadcn`).
+Nuxt UI **component library** for [JSON Forms](https://jsonforms.io/) — **one directory per control** under `src/controls/<type>/` (Vue JSON Forms component + business `*Props.ts` + `index` re-export), plus layouts. Separate from designer packages (`@jfs/vue*`, `@jfs/react-shadcn`).
 
 ## Authoring props (propsToSchema)
 
@@ -33,11 +33,22 @@ Wire `@jfs/props-schema`’s Vite plugin with **directory** `input` / optional `
 
 **Founding scope:** serializable props only — no function props / runtime callbacks via designer options (ADR-0016).
 
+## Control folder layout
+
+```text
+src/controls/file-ref/
+  FileRefControl.vue   # JSON Forms renderer + business field
+  fileRefProps.ts      # serializable propsToSchema (not JSON Forms props)
+  index.ts             # re-exports business props + component
+  FileRefField.vue     # business UI (composed by the control)
+```
+
+Each control folder exports **business props + component** only — do not treat JSON Forms `rendererProps` as designer propsSchema.
+
 ## Exports
 
 - `nuxtUiRenderers` — testers + renderers
-- Control components (`FileRefField`, `FileRefControl`, …)
-- `fileRefProps` — `propsToSchema` marker (schema after Vite)
+- Per-control components + `*Props` markers (`fileRefProps`, `stringProps`, …)
 - `cn`, locale helpers, file-ref value helpers
 
 ## Usage

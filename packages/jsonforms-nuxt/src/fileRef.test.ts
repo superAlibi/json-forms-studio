@@ -15,6 +15,7 @@ import {
 const propsFile = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
   "controls",
+  "file-ref",
   "fileRefProps.ts",
 )
 

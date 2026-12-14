@@ -2,9 +2,9 @@
 import { defineComponent } from "vue"
 import { rendererProps } from "@jsonforms/vue"
 import type { ControlElement, JsonSchema } from "@jsonforms/core"
-import { listSchemaEnumOptions } from "../enumOptions"
-import { resolveEnumOptionLabel } from "../i18n"
-import { useControlBinding } from "../useControl"
+import { listSchemaEnumOptions } from "../../enumOptions"
+import { resolveEnumOptionLabel } from "../../i18n"
+import { useControlBinding } from "../../useControl"
 
 export default defineComponent({
   name: "NuxtUiEnumControl",

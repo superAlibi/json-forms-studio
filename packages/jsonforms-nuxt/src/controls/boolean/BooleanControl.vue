@@ -2,7 +2,7 @@
 import { defineComponent } from "vue"
 import { rendererProps } from "@jsonforms/vue"
 import type { ControlElement } from "@jsonforms/core"
-import { useControlBinding } from "../useControl"
+import { useControlBinding } from "../../useControl"
 
 export default defineComponent({
   name: "NuxtUiBooleanControl",

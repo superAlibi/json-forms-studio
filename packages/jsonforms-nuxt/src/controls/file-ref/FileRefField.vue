@@ -1,14 +1,14 @@
 <script lang="ts">
 import { computed, defineComponent, ref, watch, type PropType } from "vue"
-import { cn } from "../cn"
+import { cn } from "../../cn"
 import type { FileRefControlCopy } from "./fileRefCopy"
-import type { FileRefResolvedOptions } from "../fileRef"
+import type { FileRefResolvedOptions } from "../../fileRef"
 import {
   parseFileRefs,
   reorderFileRefs,
   serializeFileRefs,
-} from "../fileRef"
-import { resolveEnumOptionLabel } from "../i18n"
+} from "../../fileRef"
+import { resolveEnumOptionLabel } from "../../i18n"
 
 type Notice =
   | { kind: "kept"; count: number }

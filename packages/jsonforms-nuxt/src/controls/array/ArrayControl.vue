@@ -2,8 +2,8 @@
 import { defineComponent } from "vue"
 import { rendererProps, DispatchRenderer } from "@jsonforms/vue"
 import type { ControlElement, JsonSchema, UISchemaElement } from "@jsonforms/core"
-import { formatMessage, jsonFormsNuxtUiMessages } from "../i18n"
-import { useControlBinding } from "../useControl"
+import { formatMessage, jsonFormsNuxtUiMessages } from "../../i18n"
+import { useControlBinding } from "../../useControl"
 
 type ItemSchema = JsonSchema & {
   type?: string | string[]

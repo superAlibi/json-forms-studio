@@ -2,8 +2,8 @@
 import { defineComponent } from "vue"
 import { rendererProps } from "@jsonforms/vue"
 import type { ControlElement } from "@jsonforms/core"
-import { jsonFormsNuxtUiMessages } from "../i18n"
-import { readFileRefOptions, useControlBinding } from "../useControl"
+import { jsonFormsNuxtUiMessages } from "../../i18n"
+import { readFileRefOptions, useControlBinding } from "../../useControl"
 import FileRefField from "./FileRefField.vue"
 
 /**

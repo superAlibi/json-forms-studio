@@ -2,10 +2,10 @@
 import { defineComponent } from "vue"
 import { rendererProps } from "@jsonforms/vue"
 import type { ControlElement } from "@jsonforms/core"
-import { useControlBinding } from "../useControl"
+import { useControlBinding } from "../../useControl"
 
 export default defineComponent({
-  name: "NuxtUiNumberControl",
+  name: "NuxtUiStringControl",
   props: {
     ...rendererProps<ControlElement>(),
   },
@@ -13,22 +13,14 @@ export default defineComponent({
     return useControlBinding(props as unknown as Record<string, unknown>)
   },
   computed: {
-    numberValue(): number | undefined {
+    textValue(): string {
       const data = this.control?.data
-      return typeof data === "number" ? data : undefined
+      return data == null ? "" : String(data)
     },
   },
   methods: {
     onInput(value: string | number) {
-      if (value === "" || value == null) {
-        this.handleChange(this.control.path, undefined)
-        return
-      }
-      const parsed = typeof value === "number" ? value : Number(value)
-      this.handleChange(
-        this.control.path,
-        Number.isFinite(parsed) ? parsed : undefined,
-      )
+      this.handleChange(this.control.path, String(value))
     },
   },
 })
@@ -42,12 +34,11 @@ export default defineComponent({
     :description="control.description"
     :error="control.errors || undefined"
     class="w-full"
-    data-testid="nuxt-number-control"
+    data-testid="nuxt-string-control"
   >
     <UInput
       class="w-full"
-      type="number"
-      :model-value="numberValue"
+      :model-value="textValue"
       :disabled="!control.enabled"
       @update:model-value="onInput"
     />

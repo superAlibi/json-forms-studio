@@ -14,13 +14,13 @@ import {
   uiTypeIs,
   type JsonFormsRendererRegistryEntry,
 } from "@jsonforms/core"
-import StringControl from "./controls/StringControl.vue"
-import NumberControl from "./controls/NumberControl.vue"
-import BooleanControl from "./controls/BooleanControl.vue"
-import EnumControl from "./controls/EnumControl.vue"
-import FileRefControl from "./controls/FileRefControl.vue"
-import ArrayControl from "./controls/ArrayControl.vue"
-import UnknownControl from "./controls/UnknownControl.vue"
+import StringControl from "./controls/string/StringControl.vue"
+import NumberControl from "./controls/number/NumberControl.vue"
+import BooleanControl from "./controls/boolean/BooleanControl.vue"
+import EnumControl from "./controls/enum/EnumControl.vue"
+import FileRefControl from "./controls/file-ref/FileRefControl.vue"
+import ArrayControl from "./controls/array/ArrayControl.vue"
+import UnknownControl from "./controls/unknown/UnknownControl.vue"
 import LayoutRenderer from "./layouts/LayoutRenderer.vue"
 
 const isFileRefControl = and(
