@@ -5,7 +5,7 @@
   "description": "JSON Forms UI Schema Designer monorepo (@jsonforms-studio)",
   "packageManager": "pnpm@10.33.4",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.11"
   },
   "scripts": {
     "dev": "pnpm --filter @jsonforms-studio/docs dev",

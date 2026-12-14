@@ -35,7 +35,7 @@ See [ADR-0012](./docs/adr/0012-vue-uiless-and-ui-packages.md) and [ADR-0016](./d
 
 ## Prerequisites
 
-- Node.js ≥ 20
+- Node.js ≥ 22.11（`@changesets/cli@3` / Nuxt playground；推荐 22.21+）
 - [pnpm](https://pnpm.io/) 10.x
 
 ## Quick start (workspace)
@@ -87,7 +87,7 @@ pnpm release            # npm publish (requires npm login + @jsonforms-studio or
 
 **GitHub Environment:** the Release job uses environment **`publisher`** (create it under repo Settings → Environments; put `NPM_TOKEN` there or at repo level as your policy allows).
 
-**Secret to configure:** `NPM_TOKEN` (npm automation token with publish access to the `@jfs` org). `GITHUB_TOKEN` is provided by GitHub Actions for opening the version PR.
+**Secret to configure:** `NPM_TOKEN` (npm automation token with publish access to the `@jsonforms-studio` org). `GITHUB_TOKEN` is provided by GitHub Actions for opening the version PR.
 
 This Origin-hosted repo currently has **no GitHub mirror** and no other CI workflows; connect Depot CI (migrate into `.depot/workflows`) or a GitHub mirror before the Release workflow will actually run.
 

@@ -44,7 +44,11 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # @changesets/cli@3 requires Node ^22.11 || ^24 || >=26 and calls
+          # module.enableCompileCache() (added in Node 22.1). Node 20 throws
+          # TypeError: enableCompileCache is not a function at bin.js.
+          # Nuxt playground also wants ^22.21 || ^24.11 || >=26.
+          node-version: 22
           cache: pnpm
           registry-url: https://registry.npmjs.org
 
