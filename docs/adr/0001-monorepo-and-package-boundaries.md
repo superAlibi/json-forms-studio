@@ -12,13 +12,14 @@
 
 1. 使用 **pnpm workspaces + TypeScript** monorepo（仓库：`json-forms-studio`）。
 2. 包边界与 npm 名：
-   - 目录 `packages/core` → 发布名 **`@jfs/core`**：框架无关的 designer document 模型、步骤/panel 结构、DnD 约束校验、序列化/反序列化、与 JSON Forms ui-schema 的映射。
-   - 目录 `packages/vue` → 发布名 **`@jfs/vue`**：**headless（uiless）Vue 设计器核心**（状态 / 槽位 / DnD / i18n），无 UI 库依赖（ADR-0012）。
-   - 目录 `packages/vue-nuxt-ui` / `packages/vue-shadcn` → **`@jfs/vue-nuxt-ui`** / **`@jfs/vue-shadcn`**：Vue chrome 皮肤；**Tailwind CSS** + 导出 **`cn`**（clsx + tailwind-merge）。
-   - 目录 `packages/designer-nuxt-ui` → 发布名 **`@jfs/designer-nuxt-ui`**：**兼容再导出** → `@jfs/vue-nuxt-ui`（历史 import 路径）。
-   - 目录 `packages/designer-react-css` → 发布名 **`@jfs/designer-react-css`**：**React 设计器组件库**，复用 `@jfs/core` 槽位契约。
-   - 目录 `apps/docs` → **`@jfs/docs`**：**Astro Starlight** 文档站 + 分框架 demos / 表单预览岛（ADR-0007）。
-3. **不**发布 `@jfs/preview-*`、**不**发布 `@jfs/jsonforms-*`；**不**在设计器 / `@jfs/vue` 内置表单预览或 JSON Forms 运行时。JSON Forms 仅 `apps/docs` 教程/demo 本地依赖（ADR-0007 + ADR-0012）。
+   - 目录 `packages/core` → **`@jfs/core`**：框架无关 designer document 模型。
+   - 目录 `packages/vue` → **`@jfs/vue`**：headless Vue 设计器核心（ADR-0012）。
+   - 目录 `packages/vue-nuxt` / `packages/vue-shadcn` → **`@jfs/vue-nuxt`** / **`@jfs/vue-shadcn`**：Vue chrome 皮肤（Tailwind + `cn`）。
+   - 目录 `packages/react-shadcn` → **`@jfs/react-shadcn`**：React 设计器 chrome。
+   - 目录 `packages/jsonforms-nuxt` → **`@jfs/jsonforms-nuxt`**：可选 JSON Forms UI 组件库（ADR-0016）。
+   - 目录 `packages/props-schema` → **`@jfs/props-schema`**：propsToSchema 构建工具（ADR-0016）。
+   - 目录 `apps/docs` → **`@jfs/docs`**：Astro Starlight 文档 + demos。
+3. **不**发布 `@jfs/preview-*`；**不**在设计器包内置表单预览。可选 companion `@jfs/jsonforms-nuxt` 与设计器分离（ADR-0016）。**不**保留 `@jfs/designer-nuxt-ui` 兼容再导出。
 4. 公共配置（eslint/tsconfig/vitest）放在仓库根或 `tooling/`，各包通过 references / extends 复用。
 
 ## Consequences
@@ -44,4 +45,5 @@
 - 2026-12-10：明确 playground 可承载本地预览演示；设计器包仍无预览（ADR-0007 修订）。
 - 2026-12-10：新增 `@jfs/designer-react`；可运行宿主改为 `apps/docs`（Starlight）；引入 ADR-0008 `defineRender`。
 - 2026-12-10：ADR-0012 — 拆出 `@jfs/vue` / chrome 皮肤；`designer-vue` 变为兼容层；**不**发布 `@jfs/jsonforms-*`。
-- 2026-12-11：`@jfs/designer-vue` 更名为 `@jfs/designer-nuxt-ui`；`@jfs/designer-react` 更名为 `@jfs/designer-react-css`（React chrome 使用原生元素 + 自带 CSS，无组件库）。包仍各自独立，不引入 subpath exports。`@jfs/vue` 仍为 headless 层；`@jfs/jsonforms-nuxt-ui` 保持独立。
+- 2026-12-11：`@jfs/designer-vue` 更名为 `@jfs/vue-nuxt`；`@jfs/designer-react` 更名为 `@jfs/react-shadcn`（React chrome 使用原生元素 + 自带 CSS，无组件库）。包仍各自独立，不引入 subpath exports。`@jfs/vue` 仍为 headless 层；`@jfs/jsonforms-nuxt` 保持独立。
+- 2026-12-14：[ADR-0016](./0016-control-props-schema-adapter-split.md) — `@jfs/props-schema` + `@jfs/jsonforms-nuxt`；包改名 `vue-nuxt` / `react-shadcn`；删除 `designer-nuxt-ui`。

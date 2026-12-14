@@ -1,24 +1,26 @@
 import { markRaw, type Component } from "vue"
 import {
-  defineRender,
+  defineOptionsRender,
   isSlot,
   rankWith,
   schemaFormatIs,
   schemaTypeIs,
   uiSchemaIsControl,
   type DesignerRendererEntry,
-} from "@jfs/vue-nuxt-ui"
-import FileRefOptions from "./FileRefOptions.vue"
+} from "@jfs/vue-nuxt"
+import { fileRefProps } from "@jfs/jsonforms-nuxt"
+import PropsSchemaOptions from "./PropsSchemaOptions.vue"
 
 /**
- * Replace Advanced options when the selected Control resolves to a string
- * whose format is `file-ref`. Tester and renderer props both receive the
- * selected uiSchema plus the resolved jsonSchema (ADR-0013).
+ * file-ref Advanced options: tester + renderer + business `fileRefProps`
+ * (propsToSchema) registered together. After the tester matches, the shell
+ * injects `propsSchema` into OptionsSlotProps for the generic JSON Forms panel.
  */
 export const fileRefOptionsRenderer: DesignerRendererEntry<Component> =
-  defineRender({
+  defineOptionsRender({
     name: "file-ref-options",
-    renderer: markRaw(FileRefOptions) as Component,
+    renderer: markRaw(PropsSchemaOptions) as Component,
+    propsSchema: fileRefProps,
     tester: rankWith(
       10,
       isSlot("options"),

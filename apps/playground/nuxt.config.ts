@@ -1,6 +1,10 @@
 import { fileURLToPath } from "node:url"
+import { propsSchemaPlugin } from "@jfs/props-schema/vite"
 
 const workspaceRoot = fileURLToPath(new URL("../..", import.meta.url))
+const jsonformsSrc = fileURLToPath(
+  new URL("../../packages/jsonforms-nuxt/src", import.meta.url),
+)
 
 export default defineNuxtConfig({
   compatibilityDate: "2026-12-11",
@@ -15,21 +19,28 @@ export default defineNuxtConfig({
     "@jfs/vue": fileURLToPath(
       new URL("../../packages/vue/src/index.ts", import.meta.url),
     ),
-    "@jfs/vue-nuxt-ui": fileURLToPath(
-      new URL("../../packages/vue-nuxt-ui/src/index.ts", import.meta.url),
+    "@jfs/vue-nuxt": fileURLToPath(
+      new URL("../../packages/vue-nuxt/src/index.ts", import.meta.url),
     ),
-    "@jfs/jsonforms-nuxt-ui": fileURLToPath(
-      new URL("../../packages/jsonforms-nuxt-ui/src/index.ts", import.meta.url),
+    "@jfs/jsonforms-nuxt": fileURLToPath(
+      new URL("../../packages/jsonforms-nuxt/src/index.ts", import.meta.url),
     ),
   },
   build: {
-    transpile: ["@jfs/core", "@jfs/vue", "@jfs/vue-nuxt-ui", "@jfs/jsonforms-nuxt-ui"],
+    transpile: ["@jfs/core", "@jfs/vue", "@jfs/vue-nuxt", "@jfs/jsonforms-nuxt"],
   },
   devServer: {
     host: "127.0.0.1",
     port: 4340,
   },
   vite: {
+    plugins: [
+      // Scan the JSON Forms UI library directory (not a single SFC).
+      // Cache defaults to this Nuxt app's node_modules/.props-schema.
+      propsSchemaPlugin({
+        input: jsonformsSrc,
+      }),
+    ],
     resolve: {
       dedupe: ["vue"],
     },

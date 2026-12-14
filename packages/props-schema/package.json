@@ -1,0 +1,48 @@
+{
+  "name": "@jfs/props-schema",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Primary toolchain: Vite plugin scans UI component library directories for propsToSchema() and emits propsSchema (serializable props only)",
+  "type": "module",
+  "bin": {
+    "jfs-props-schema": "./bin/jfs-props-schema.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./options": {
+      "types": "./dist/options.d.ts",
+      "import": "./dist/options.js",
+      "require": "./dist/options.js",
+      "default": "./dist/options.js"
+    },
+    "./vite": {
+      "types": "./dist/vite-plugin.d.ts",
+      "import": "./dist/vite-plugin.js",
+      "require": "./dist/vite-plugin.js",
+      "default": "./dist/vite-plugin.js"
+    }
+  },
+  "files": [
+    "dist",
+    "bin",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "pnpm run build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "pnpm run build && tsx --test dist/*.test.js dist/**/*.test.js"
+  },
+  "dependencies": {
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15"
+  }
+}

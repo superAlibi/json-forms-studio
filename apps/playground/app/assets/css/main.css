@@ -1,8 +1,8 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 
-@source "../../../../../packages/vue-nuxt-ui/src/**/*.{vue,ts,js}";
-@source "../../../../../packages/jsonforms-nuxt-ui/src/**/*.{vue,ts,js}";
+@source "../../../../../packages/vue-nuxt/src/**/*.{vue,ts,js}";
+@source "../../../../../packages/jsonforms-nuxt/src/**/*.{vue,ts,js}";
 @source "../../../**/*.{vue,ts}";
 
 html,

@@ -19,6 +19,9 @@ export type RenderRegistry<TComponent = unknown> = {
 /**
  * Identity helper for a renderer registration (json-schema-editor extension pattern).
  * Prefer this name in @jfs docs; {@link defineRendererEntry} is an alias.
+ *
+ * Options-slot entries should set {@link DesignerRendererEntry.propsSchema}
+ * to the control's business `propsToSchema` export (tester + renderer + schema).
  */
 export function defineRender<TComponent = unknown>(
   entry: DesignerRendererEntry<TComponent>,
@@ -28,6 +31,18 @@ export function defineRender<TComponent = unknown>(
 
 /** Alias matching json-schema-editor `@jse/ui-schema` naming. */
 export const defineRendererEntry = defineRender
+
+/**
+ * Convenience for Advanced options: requires business `propsSchema` alongside
+ * tester + renderer so dispatch can feed the options panel.
+ */
+export function defineOptionsRender<TComponent = unknown>(
+  entry: DesignerRendererEntry<TComponent> & {
+    propsSchema: NonNullable<DesignerRendererEntry<TComponent>["propsSchema"]>
+  },
+): DesignerRendererEntry<TComponent> {
+  return defineRender(entry)
+}
 
 export type CreateRenderRegistryOptions<TComponent = unknown> = {
   initial?: DesignerRendererEntry<TComponent>[]

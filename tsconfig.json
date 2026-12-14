@@ -3,9 +3,9 @@
   "references": [
     { "path": "./packages/core" },
     { "path": "./packages/vue" },
-    { "path": "./packages/vue-nuxt-ui" },
+    { "path": "./packages/vue-nuxt" },
     { "path": "./packages/vue-shadcn" },
-    { "path": "./packages/jsonforms-nuxt-ui" },
-    { "path": "./packages/designer-nuxt-ui" }
+    { "path": "./packages/jsonforms-nuxt" },
+    { "path": "./packages/react-shadcn" }
   ]
 }

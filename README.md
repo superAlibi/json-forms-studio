@@ -7,12 +7,12 @@ This product designs and exports **ui-schema** (bound to an existing json-schema
 - **Repository:** `json-forms-studio`
 - **npm scope:** `@jfs`
 - **Vue headless:** `@jfs/vue` (uiless — state / slots / DnD / i18n)
-- **Vue chrome skins:** `@jfs/vue-nuxt-ui` (Tailwind + `cn`), `@jfs/vue-shadcn` (skeleton; Tailwind + `cn`)
-- **Compat:** `@jfs/designer-nuxt-ui` re-exports `@jfs/vue-nuxt-ui`
-- **React designer:** `@jfs/designer-react-css`
+- **Vue chrome skins:** `@jfs/vue-nuxt` (Tailwind + `cn`), `@jfs/vue-shadcn` (skeleton; Tailwind + `cn`)
+- **Compat:** `@jfs/vue-nuxt` re-exports `@jfs/vue-nuxt`
+- **React designer:** `@jfs/react-shadcn`
 - **Docs + demos:** `apps/docs` (Astro Starlight)
-- **JSON Forms Nuxt UI controls:** `@jfs/jsonforms-nuxt-ui` (consumer renderer library; not part of the designer packages)
-- **file-ref playground:** `apps/playground` (standalone Nuxt app; consumes `@jfs/jsonforms-nuxt-ui`)
+- **JSON Forms Nuxt UI controls:** `@jfs/jsonforms-nuxt` (consumer renderer library; not part of the designer packages)
+- **file-ref playground:** `apps/playground` (standalone Nuxt app; consumes `@jfs/jsonforms-nuxt`)
 - **Extension API:** `defineRender` in `@jfs/core` (palette / designArea / inspector)
 
 ## Layout
@@ -21,15 +21,15 @@ This product designs and exports **ui-schema** (bound to an existing json-schema
 | --- | --- | --- |
 | `packages/core` | `@jfs/core` | Document model, commands, `defineRender` |
 | `packages/vue` | `@jfs/vue` | Headless Vue designer core (no UI library) |
-| `packages/vue-nuxt-ui` | `@jfs/vue-nuxt-ui` | Nuxt UI skin (Tailwind, exports `cn`) |
+| `packages/vue-nuxt` | `@jfs/vue-nuxt` | Nuxt UI skin (Tailwind, exports `cn`) |
 | `packages/vue-shadcn` | `@jfs/vue-shadcn` | shadcn-vue skin skeleton (Tailwind, exports `cn`) |
-| `packages/jsonforms-nuxt-ui` | `@jfs/jsonforms-nuxt-ui` | Nuxt UI JSON Forms controls and layouts (Tailwind, exports `cn`) |
-| `packages/designer-nuxt-ui` | `@jfs/designer-nuxt-ui` | Compat re-export → `@jfs/vue-nuxt-ui` |
-| `packages/designer-react-css` | `@jfs/designer-react-css` | React designer styled with plain CSS |
+| `packages/jsonforms-nuxt` | `@jfs/jsonforms-nuxt` | Nuxt UI JSON Forms controls and layouts (Tailwind, exports `cn`) |
+| `packages/vue-nuxt` | `@jfs/vue-nuxt` | Compat re-export → `@jfs/vue-nuxt` |
+| `packages/react-shadcn` | `@jfs/react-shadcn` | React designer styled with plain CSS |
 | `apps/docs` | `@jfs/docs` | Starlight docs + per-framework demos / tutorials |
-| `apps/playground` | `@jfs/playground` | Standalone Nuxt host that consumes `@jfs/jsonforms-nuxt-ui` |
+| `apps/playground` | `@jfs/playground` | Standalone Nuxt host that consumes `@jfs/jsonforms-nuxt` |
 
-See [ADR-0012](./docs/adr/0012-vue-uiless-and-ui-packages.md) for designer package boundaries. JSON Forms Nuxt UI renderers live in `@jfs/jsonforms-nuxt-ui`, outside the designer packages. There is no `@jfs/preview-*` package.
+See [ADR-0012](./docs/adr/0012-vue-uiless-and-ui-packages.md) for designer package boundaries. JSON Forms Nuxt UI renderers live in `@jfs/jsonforms-nuxt`, outside the designer packages. There is no `@jfs/preview-*` package.
 
 ## Prerequisites
 

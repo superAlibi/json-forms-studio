@@ -3,7 +3,7 @@
  *
  * Targets Tailwind CSS and exports `cn`. Pane components are placeholders
  * until shadcn-vue primitives are wired; hosts should use `@jfs/vue`
- * headless slots or `@jfs/vue-nuxt-ui` for a complete chrome today.
+ * headless slots or `@jfs/vue-nuxt` for a complete chrome today.
  *
  * @see docs/adr/0012-vue-uiless-and-ui-packages.md
  */

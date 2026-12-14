@@ -52,6 +52,8 @@
 - `selectionHierarchy` / `selectionType` / `availablePropertiesSchema`
 - `onUpdateControl` / `onUpdateContainer` / `onSetOrientation` / `onRemove` / `onSelectPanel`
 
+`OptionsSlotProps` 在此基础上增加 **`propsSchema`**：来自匹配的 `defineRender` / `defineOptionsRender` 条目的业务 propsSchema（控件 `propsToSchema` 导出），无则 `null`。
+
 ### 3.3 解析规则
 
 | 选中 | `uiSchema` | `jsonSchema` |
@@ -75,7 +77,7 @@ import {
   schemaFormatIs,
 } from "@jfs/core"
 
-defineRender({
+defineOptionsRender({
   name: "file-ref-options",
   tester: rankWith(
     10,
@@ -83,11 +85,12 @@ defineRender({
     uiSchemaIsControl(),
     schemaFormatIs("file-ref"),
   ),
-  renderer: FileRefOptionsPanel, // 编辑 options.maxUploads 等
+  renderer: PropsSchemaOptions, // generic JSON Forms consumer
+  propsSchema: fileRefProps, // business propsToSchema — not JSON Forms runtime props
 })
 ```
 
-当选中 Control 的解析 schema `format === "file-ref"` 时，该条目 outrank 默认 Advanced options 字段。
+当选中 Control 的解析 schema `format === "file-ref"` 时，该条目 outrank 默认 Advanced options 字段。匹配后 shell 把 entry.`propsSchema` 注入 `OptionsSlotProps.propsSchema`，供 options 面板渲染。
 
 ## 5. 非目标
 
@@ -97,4 +100,5 @@ defineRender({
 
 ## Changelog
 
+- 2026-12-14：`DesignerRendererEntry.propsSchema` + `OptionsSlotProps.propsSchema`；`defineOptionsRender`。
 - 2026-12-10：Accepted；与 ADR-0013 同步落地。

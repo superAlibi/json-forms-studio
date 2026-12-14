@@ -11,15 +11,18 @@ description: Install workspace packages and open the Starlight docs/demos app.
 - Custom JSON Forms control renderers as package features
 - A general-purpose form builder beyond ui-schema
 
-Demos may still **show** JSON Forms consumer preview and custom renderer extras. Tutorials for those live in docs (see [Custom JSON Forms renderers](/guides/custom-json-forms-renderers/)) — they are not part of `@jfs/designer-*`.
+Demos may still **show** JSON Forms consumer preview and custom renderer extras. Tutorials for those live in docs (see [Custom JSON Forms renderers](/guides/custom-json-forms-renderers/)) — they are not part of the designer skin packages.
 
 ## Monorepo layout
 
 | Path | Package | Role |
 | --- | --- | --- |
 | `packages/core` | `@jfs/core` | Document model + `defineRender` |
-| `packages/designer-nuxt-ui` | `@jfs/designer-nuxt-ui` | Vue + Nuxt UI designer component library |
-| `packages/designer-react-css` | `@jfs/designer-react-css` | React designer styled with plain CSS |
+| `packages/vue` | `@jfs/vue` | Headless Vue designer |
+| `packages/vue-nuxt` | `@jfs/vue-nuxt` | Vue + Nuxt UI designer skin |
+| `packages/react-shadcn` | `@jfs/react-shadcn` | React designer chrome |
+| `packages/jsonforms-nuxt` | `@jfs/jsonforms-nuxt` | Optional JSON Forms UI library |
+| `packages/props-schema` | `@jfs/props-schema` | propsToSchema Vite tooling |
 | `apps/docs` | `@jfs/docs` | Astro Starlight docs + demos |
 
 ## Develop

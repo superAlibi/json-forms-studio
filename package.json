@@ -10,9 +10,9 @@
   "scripts": {
     "dev": "pnpm --filter @jfs/docs dev",
     "dev:playground": "pnpm --filter @jfs/playground dev",
-    "build": "pnpm --filter @jfs/core build && pnpm --filter @jfs/vue build && pnpm --filter @jfs/vue-nuxt-ui build && pnpm --filter @jfs/vue-shadcn build && pnpm --filter @jfs/jsonforms-nuxt-ui build && pnpm --filter @jfs/designer-nuxt-ui build && pnpm --filter @jfs/designer-react-css build && pnpm --filter @jfs/docs build && pnpm --filter @jfs/playground build",
-    "typecheck": "pnpm -r --filter @jfs/core --filter @jfs/vue --filter @jfs/vue-nuxt-ui --filter @jfs/vue-shadcn --filter @jfs/jsonforms-nuxt-ui --filter @jfs/designer-nuxt-ui --filter @jfs/designer-react-css --filter @jfs/docs --filter @jfs/playground run typecheck",
-    "test": "pnpm --filter @jfs/core test && pnpm --filter @jfs/jsonforms-nuxt-ui test"
+    "build": "pnpm --filter @jfs/props-schema build && pnpm --filter @jfs/core build && pnpm --filter @jfs/vue build && pnpm --filter @jfs/vue-nuxt build && pnpm --filter @jfs/vue-shadcn build && pnpm --filter @jfs/jsonforms-nuxt build && pnpm --filter @jfs/react-shadcn build && pnpm --filter @jfs/docs build && pnpm --filter @jfs/playground build",
+    "typecheck": "pnpm -r --filter @jfs/props-schema --filter @jfs/core --filter @jfs/vue --filter @jfs/vue-nuxt --filter @jfs/vue-shadcn --filter @jfs/jsonforms-nuxt --filter @jfs/react-shadcn --filter @jfs/docs --filter @jfs/playground run typecheck",
+    "test": "pnpm --filter @jfs/props-schema test && pnpm --filter @jfs/core test && pnpm --filter @jfs/jsonforms-nuxt test"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

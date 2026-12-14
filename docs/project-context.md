@@ -7,7 +7,7 @@
 
 ## 一句话目标
 
-为 [JSON Forms](https://jsonforms.io/) 构建可拖拽编辑的 **ui-schema designer**，支持多步骤表单；以 ADR/Spec 为门禁，monorepo（`@jfs/core` + `@jfs/vue` + `@jfs/vue-nuxt-ui` / `@jfs/vue-shadcn` + `@jfs/designer-react-css` + `apps/docs`）。产品包装 **不** 包含 JSON Forms 运行时包；设计器包**不**内置表单预览；文档教程/demos 可本地演示 JSON Forms。
+为 [JSON Forms](https://jsonforms.io/) 构建可拖拽编辑的 **ui-schema designer**，支持多步骤表单；以 ADR/Spec 为门禁，monorepo（`@jfs/core` + `@jfs/vue` + `@jfs/vue-nuxt` / `@jfs/vue-shadcn` + `@jfs/react-shadcn` + `@jfs/props-schema` + 可选 `@jfs/jsonforms-nuxt` + `apps/docs`）。设计器包**不**内置表单预览；JSON Forms companion 与设计器分离。
 
 ## 稳定目标
 
@@ -22,9 +22,9 @@
 | 项 | 约定 |
 | --- | --- |
 | 仓库 | **`json-forms-studio`**（**不是** `json-schema-editor`） |
-| npm scope | **`@jfs`** → `core`、`vue`、`vue-nuxt-ui`、`vue-shadcn`、`designer-nuxt-ui`（compat）、`designer-react-css`、`jsonforms-nuxt-ui`、`docs` |
+| npm scope | **`@jfs`** → `props-schema`（工具）、`core`、`vue`、`vue-nuxt`、`vue-shadcn`、`react-shadcn`、`jsonforms-nuxt`（表单 UI 库）、`docs`、`playground` |
 | 包管理 / 语言 | **pnpm** workspaces + **TypeScript**（ADR-0001，**Accepted**） |
-| v1 chrome | **Vue 3** headless `@jfs/vue` + **Nuxt UI** `@jfs/vue-nuxt-ui`（Tailwind + `cn`）；shadcn 骨架 `@jfs/vue-shadcn`；**React** `@jfs/designer-react-css` |
+| v1 chrome | **Vue 3** headless `@jfs/vue` + **Nuxt UI** `@jfs/vue-nuxt`（Tailwind + `cn`）；shadcn 骨架 `@jfs/vue-shadcn`；**React** `@jfs/react-shadcn`；表单 UI 库 `@jfs/jsonforms-nuxt` |
 | 可运行应用 | **`apps/docs`** Astro Starlight（文档 + demos） |
 | 表单预览 | 设计器包**不提供**；嵌套在 Vue/React demo island（ADR-0007） |
 | 扩展 | **`defineRender`** 嵌套槽（ADR-0008/0013/0014）：palette→container/property；inspector→general/options/rule；父覆盖则子失效 |
@@ -59,6 +59,7 @@
 | [ADR-0013](./adr/0013-define-render-selection-context.md) | defineRender 选中上下文：uiSchema + resolved jsonSchema；options/rule 槽 | **Accepted** |
 | [ADR-0014](./adr/0014-nested-panel-slots.md) | 嵌套面板槽：palette/inspector 子槽；父覆盖则子失效 | **Accepted** |
 | [ADR-0015](./adr/0015-file-ref-nuxt-ui-playground.md) | file-ref 链路：设计器 options → playground Nuxt UI JSON Forms | **Accepted** |
+| [ADR-0016](./adr/0016-control-props-schema-adapter-split.md) | 主产品：`propsSchema` 构建插件；立项范围不含函数 props；控件与 jsonforms-* 为可选配套 / demo | **Accepted** |
 
 ### Changelog（决策）
 
@@ -71,7 +72,7 @@
 
 - 不实现完整 json-schema 可视化编辑器（属性树来自既有 schema）。
 - 不在 v1 交付 React / Angular / Solid **设计器**包。
-- **不在 `@jfs/designer-nuxt-ui` 提供表单预览**；不发布 `@jfs/preview-*`。
+- **不在设计器皮肤包提供表单预览**；不发布 `@jfs/preview-*`。
 - 过深嵌套以警告提示设计不够合理，不作为技术拒绝。
 - 不与 `json-schema-editor` 仓库混用。
 - 不以 Nuxt UI 作为 JSON Forms renderer。

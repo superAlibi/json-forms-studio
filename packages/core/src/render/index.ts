@@ -65,6 +65,7 @@ export {
 export {
   defineRender,
   defineRendererEntry,
+  defineOptionsRender,
   createRenderRegistry,
   type RenderRegistry,
   type CreateRenderRegistryOptions,

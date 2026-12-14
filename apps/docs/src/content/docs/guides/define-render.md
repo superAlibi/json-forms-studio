@@ -79,13 +79,16 @@ defineRender({
     uiSchemaIsControl(),
     schemaFormatIs("file-ref"),
   ),
-  renderer: FileRefOptions, // edit options.maxUploads, etc.
+  renderer: PropsSchemaOptions,
+  propsSchema: fileRefProps, // business propsToSchema from the control package
 })
 ```
 
+Prefer `defineOptionsRender({ …, propsSchema })` so tester + renderer + business schema travel together. After a match, the shell injects `propsSchema` into `OptionsSlotProps` for the generic JSON Forms options panel.
+
 Whole-panel `inspector` override deactivates `general` / `options` / `rule`. Use nested slots when you only need to replace one group.
 
-The file-ref options override is wired in the standalone playground (`apps/playground`, `http://127.0.0.1:4340`), which also hosts the Nuxt UI JSON Forms consumer. See [Custom JSON Forms renderers](/guides/custom-json-forms-renderers/).
+See [Custom JSON Forms renderers](/guides/custom-json-forms-renderers/).
 
 ## API shape
 
@@ -121,7 +124,7 @@ Also available: `createRenderRegistry`, `mergeRendererEntries`, `NOT_APPLICABLE`
 
 ```vue
 <script setup lang="ts">
-import { DesignerShell, defineRender, rankWith, isSlot } from "@jfs/designer-nuxt-ui"
+import { DesignerShell, defineRender, rankWith, isSlot } from "@jfs/vue-nuxt"
 import { markRaw } from "vue"
 import MyPalette from "./MyPalette.vue"
 
@@ -143,7 +146,7 @@ const renderers = [
 ### React
 
 ```tsx
-import { DesignerShell, defineRender, rankWith, isSlot } from "@jfs/designer-react-css"
+import { DesignerShell, defineRender, rankWith, isSlot } from "@jfs/react-shadcn"
 import { MyPalette } from "./MyPalette"
 
 const renderers = [

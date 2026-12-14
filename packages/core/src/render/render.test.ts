@@ -5,6 +5,7 @@ import { createEmptyDocument } from "../document.js"
 import {
   buildSelectionRenderContext,
   createRenderRegistry,
+  defineOptionsRender,
   defineRender,
   dispatchChildRenderer,
   dispatchRenderer,
@@ -20,6 +21,21 @@ import {
 } from "./index.js"
 
 describe("defineRender / registry", () => {
+  it("defineOptionsRender requires propsSchema with tester + renderer", () => {
+    const propsSchema = {
+      type: "object",
+      properties: { dragEnabled: { type: "boolean", default: true } },
+    }
+    const entry = defineOptionsRender({
+      name: "ocr-options",
+      renderer: "PropsSchemaOptions",
+      propsSchema,
+      tester: rankWith(5, isSlot("options")),
+    })
+    assert.equal(entry.propsSchema, propsSchema)
+    assert.equal(entry.renderer, "PropsSchemaOptions")
+  })
+
   it("defineRender returns the entry unchanged", () => {
     const entry = defineRender({
       name: "palette-default",
@@ -114,9 +130,14 @@ describe("defineRender / registry", () => {
     doc = addControl(doc, "#/properties/avatar").doc
     doc = addControl(doc, "#/properties/name").doc
 
+    const fileRefPropsSchema = {
+      type: "object",
+      properties: { maxUploads: { type: "number", default: 1 } },
+    }
     const fileRefOptions = defineRender({
       name: "file-ref-options",
       renderer: "FileRefOptions",
+      propsSchema: fileRefPropsSchema,
       tester: rankWith(
         10,
         isSlot("options"),
@@ -133,7 +154,9 @@ describe("defineRender / registry", () => {
 
     const avatarCtx = buildSelectionRenderContext("options", doc, "root/0")
     assert.equal(avatarCtx.jsonSchema?.format, "file-ref")
-    assert.equal(dispatchRenderer(entries, avatarCtx)?.name, "file-ref-options")
+    const matched = dispatchRenderer(entries, avatarCtx)
+    assert.equal(matched?.name, "file-ref-options")
+    assert.equal(matched?.propsSchema, fileRefPropsSchema)
 
     const nameCtx = buildSelectionRenderContext("options", doc, "root/1")
     assert.equal(nameCtx.jsonSchema?.format, undefined)
