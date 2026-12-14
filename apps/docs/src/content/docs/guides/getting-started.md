@@ -1,54 +1,101 @@
 ---
 title: 快速开始
-description: 产品边界、指南与自定义渲染阅读路径，以及文档与演示的关系。
+description: 按 UI 框架选择最小设计器包并挂上 DesignerShell。
 ---
 
-## 产品边界
+按你的宿主 UI 选一条路径安装**最小可启动集**，再挂 `DesignerShell`。完整可复制示例见 [最简单示例](/guides/minimal-example/)。
 
-**JSON Forms Studio 包只编辑 ui-schema**（绑定到既有 json-schema）。它们**不**提供以下产品能力：
+## 先弄清边界
 
-- 设计器皮肤内的 JSON Forms 表单预览 / 运行时渲染器
-- 经设计器 options 配置函数 / 内存绑定的控件 props
+- 本包**只编辑** JSON Forms 的 **ui-schema**，且依赖你已有的 **json-schema**。
+- 设计器**不含表单预览**。预览请自行安装并接入 [JSON Forms](https://jsonforms.io/)，消费本包产出的 ui-schema。
+- json-schema 可用 [json-schema-editor](https://github.com/superAlibi/json-schema-editor) 编辑，再交给本设计器，形成闭环。
 
-**立项范围：** 仅可序列化的 `propsSchema` → `uiSchema.options`（ADR-0016）。
+`@jfs/core` 是文档模型与 `defineRender` 契约；一般**不必单独安装**——Vue 皮肤依赖 `@jfs/vue` → `@jfs/core`，React 皮肤直接依赖 `@jfs/core`。需要直接调模型 API（如 `createEmptyDocument`）时，再显式依赖 `@jfs/core`。
 
-演示仍可**展示** JSON Forms 消费方预览。相关说明在文档站与 **playground** — 不进共享 Starlight chrome。
+## 选框架
 
-本地安装 / `pnpm` 脚本见**仓库根 README**，不在本站正文。
+### Vue + Nuxt UI（推荐）
 
-## 阅读路径
+最小集：`@jfs/vue-nuxt`（会带上 `@jfs/vue`、`@jfs/core`）+ peer：`vue`、`@nuxt/ui`（及宿主已接好的 Tailwind / Nuxt UI）。
 
-**指南（从最简单案例起）**
+```bash
+pnpm add @jfs/vue-nuxt @jfs/core vue @nuxt/ui
+```
 
-1. [最简单示例](/guides/minimal-example/) — 默认壳，几乎不自定义  
-2. 本页（快速开始）— 边界与包地图  
+```vue
+<script setup lang="ts">
+import { ref } from "vue"
+import { createEmptyDocument, type DesignerDocument } from "@jfs/core"
+import { DesignerShell } from "@jfs/vue-nuxt"
 
-**自定义渲染（深度定制）**
+const doc = ref<DesignerDocument>(createEmptyDocument())
+</script>
 
-1. [左边面板（palette）](/guides/palette-slots/) — 子槽 → 整面板  
-2. [中间面板（designArea）](/guides/design-area-slots/) — 当前无子槽 → 整面板  
-3. [右边面板（inspector）](/guides/inspector-slots/) — `general` / `options` / `rule` → 整面板；options + propsSchema  
+<template>
+  <DesignerShell v-model:document="doc" />
+</template>
+```
 
-## Monorepo 布局
+演示：[Vue · 最简](/demos/vue-designer/) · 文：[最简单示例](/guides/minimal-example/)
 
-| 路径 | 包 | 角色 |
-| --- | --- | --- |
-| `packages/props-schema` | `@jfs/props-schema` | **主产品**：propsToSchema Vite 工具 |
-| `packages/core` | `@jfs/core` | 文档模型 + `defineRender` |
-| `packages/vue` | `@jfs/vue` | Headless Vue 设计器 |
-| `packages/vue-nuxt` | `@jfs/vue-nuxt` | Vue + Nuxt UI 设计器皮肤 |
-| `packages/vue-shadcn` | `@jfs/vue-shadcn` | Vue shadcn 设计器皮肤骨架 |
-| `packages/react-shadcn` | `@jfs/react-shadcn` | React 设计器 chrome |
-| `packages/jsonforms-nuxt` | `@jfs/jsonforms-nuxt` | 可选 JSON Forms UI 库 |
-| `apps/docs` | `@jfs/docs` | Astro Starlight 文档 + 演示 |
-| `apps/playground` | `@jfs/playground` | 设计器 + JSON Forms 消费方宿主 |
+### Vue + shadcn
 
-## 文档 vs 演示
+最小集：`@jfs/vue-shadcn`（依赖 `@jfs/vue`、`@jfs/core`）+ peer：`vue`；皮肤约定 Tailwind，并导出 `cn`。
 
-- **指南 / 参考**使用普通 Starlight 文档 chrome（侧栏 + TOC）。
-- **设计器演示**使用 `/demos/*` 下的独立全屏 app layout（无 Starlight 侧栏）。
-- **预览**嵌在各框架 island 或 playground 内 — 不在外层文档页头。
+```bash
+pnpm add @jfs/vue-shadcn @jfs/core vue
+```
 
-## 语言（i18n）
+```vue
+<script setup lang="ts">
+import { ref } from "vue"
+import { createEmptyDocument, type DesignerDocument } from "@jfs/core"
+import { DesignerShell } from "@jfs/vue-shadcn"
 
-在 `DesignerShell` 上传入 `locale` 与可选 `messages`。内置：`en`、`zh`。指南：[设计器 i18n](/guides/i18n/)。
+const doc = ref<DesignerDocument>(createEmptyDocument())
+</script>
+
+<template>
+  <DesignerShell v-model:document="doc" />
+</template>
+```
+
+> **现状：** `@jfs/vue-shadcn` 仍是骨架；完整默认 chrome 请优先用 `@jfs/vue-nuxt`，或基于 `@jfs/vue` headless 自接面板。
+
+### React + shadcn 风格 chrome
+
+最小集：`@jfs/react-shadcn`（依赖 `@jfs/core`）+ peer：`react`、`react-dom`；记得引入样式。
+
+```bash
+pnpm add @jfs/react-shadcn @jfs/core react react-dom
+```
+
+```tsx
+import { useState } from "react"
+import { createEmptyDocument, type DesignerDocument } from "@jfs/core"
+import { DesignerShell } from "@jfs/react-shadcn"
+import "@jfs/react-shadcn/styles.css"
+
+export function App() {
+  const [doc, setDoc] = useState<DesignerDocument>(createEmptyDocument())
+  return (
+    <DesignerShell document={doc} onDocumentChange={setDoc} />
+  )
+}
+```
+
+演示：[React · 最简](/demos/react-designer/) · 文：[最简单示例](/guides/minimal-example/)
+
+## 下一步
+
+- 定制三栏 chrome → 侧栏 **自定义渲染**（[左边](/guides/palette-slots/) / [中间](/guides/design-area-slots/) / [右边](/guides/inspector-slots/)）
+- 宿主语言 → [设计器 i18n](/guides/i18n/)
+
+## 可选（不在最小启动路径）
+
+以下**不是**跑起设计器的必需项：
+
+- `@jfs/props-schema` — 控件库 `propsToSchema` 构建工具（见 [propsSchema Vite 插件](/guides/props-schema-vite-plugin/)）
+- `@jfs/jsonforms-nuxt` — 可选 JSON Forms Nuxt UI companion
+- `apps/playground` — 仓内消费方演示（见仓库根 README）
