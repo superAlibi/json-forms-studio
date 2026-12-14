@@ -30,9 +30,11 @@ const isFileRefControl = and(
 )
 
 /**
- * Custom JSON Forms renderer set that paints controls with Nuxt UI.
- * The file-ref renderer outranks the plain string control and reads
- * `format: file-ref` plus `options.maxUploads`.
+ * JSON Forms adapter renderer set (Nuxt UI).
+ * Owns tester ranking / overrides. Business controls such as
+ * `@jfs/control-file-ref-nuxt-ui` supply UI + propsSchema only — no tester.
+ * The file-ref renderer outranks the plain string control and passes
+ * `uiSchema.options` (e.g. maxUploads) into the control component.
  */
 export const nuxtUiRenderers: JsonFormsRendererRegistryEntry[] = [
   {

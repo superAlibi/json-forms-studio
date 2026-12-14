@@ -34,6 +34,10 @@ export default defineConfig({
           label: "Guides",
           items: [
             { label: "Getting started", slug: "guides/getting-started" },
+            {
+              label: "propsSchema Vite plugin",
+              slug: "guides/props-schema-vite-plugin",
+            },
             { label: "defineRender", slug: "guides/define-render" },
             { label: "Designer i18n", slug: "guides/i18n" },
             {

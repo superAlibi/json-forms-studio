@@ -52,15 +52,23 @@ export function Form({ schema, uischema, data, onChange }) {
 
 Do not confuse the two. Custom designer slots receive ui-schema editing context (`jsonSchema`, DnD guide, selection hierarchy, …). Custom JSON Forms renderers receive form data + schema at runtime.
 
-## file-ref chain (standalone playground)
+## propsSchema tooling + optional companions
 
-The first full custom-renderer chain lives in `apps/playground`, a Nuxt app outside Astro islands. It edits `options.maxUploads` for string fields with `format: "file-ref"` and renders them with `@jfs/jsonforms-nuxt-ui`, a Nuxt UI JSON Forms renderer library kept separate from the designer packages.
+**Primary product** is `@jfs/props-schema` (Vite plugin / CLI). Install it in **your** monorepo, author control packages there (`component` + generated `propsSchema`), then optionally use or mirror `@jfs/jsonforms-*` companions for JSON Forms testers.
+
+**Founding scope:** control config via `propsSchema` / `uiSchema.options` is **serializable props only**. Function props and other runtime-memory bindings are intentionally unsupported — wire those in the host or adapter. See [propsSchema Vite plugin](/guides/props-schema-vite-plugin/) and ADR-0016.
+
+The in-repo demo chain (`apps/playground`) shows that flow without implying that all business UI lives in this repository:
+
+- Demo control `@jfs/control-file-ref-nuxt-ui` — `component` + generated `propsSchema` (no tester).
+- Optional companion `@jfs/jsonforms-nuxt-ui` — owns the file-ref `tester`, passes `uiSchema.options`.
+- Designer options read `propsSchema` and write `uiSchema.options`.
 
 ```bash
 pnpm --filter @jfs/playground dev
 ```
 
-Open `http://127.0.0.1:4340`. See ADR-0015 and `docs/spec/file-ref-nuxt-ui-chain.md`.
+Open `http://127.0.0.1:4340`. See ADR-0015、ADR-0016，以及 `docs/spec/control-props-schema-adapter.md`。
 
 ## See also
 

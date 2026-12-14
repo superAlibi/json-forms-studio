@@ -1,5 +1,7 @@
 /**
- * @jfs/jsonforms-nuxt-ui — Nuxt UI controls and layouts for JSON Forms.
+ * @jfs/jsonforms-nuxt-ui — JSON Forms adapter (Nuxt UI).
+ * Owns tester ranking and renderer registration. Business controls such as
+ * `@jfs/control-file-ref-nuxt-ui` export only `component` + `propsSchema`.
  * Separate from designer packages. Targets Tailwind CSS and exports `cn`.
  */
 export { nuxtUiRenderers } from "./renderers"

@@ -1,8 +1,8 @@
-import type { ControlElement } from "@jsonforms/core"
-
-/** Read `options.maxUploads` from a control ui-schema. Missing or invalid values mean 1. */
-export function readMaxUploads(uischema: ControlElement | undefined): number {
-  const raw = uischema?.options?.maxUploads
+/** Read `options.maxUploads`. Missing or invalid values mean 1. */
+export function readMaxUploads(
+  options: Record<string, unknown> | undefined | null,
+): number {
+  const raw = options?.maxUploads
   if (typeof raw === "number" && Number.isFinite(raw) && raw >= 1) {
     return Math.floor(raw)
   }

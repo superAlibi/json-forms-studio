@@ -1,0 +1,54 @@
+{
+  "name": "@jfs/control-file-ref-nuxt-ui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "In-repo DEMO Nuxt UI file-ref control (component + generated propsSchema). Real business controls live in consumer monorepos using @jfs/props-schema.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./file-ref": {
+      "types": "./src/fileRef.ts",
+      "import": "./src/fileRef.ts",
+      "default": "./src/fileRef.ts"
+    },
+    "./props-schema": {
+      "types": "./src/generated/propsSchema.ts",
+      "import": "./src/generated/propsSchema.ts",
+      "default": "./src/generated/propsSchema.ts"
+    }
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "generate:props-schema": "jfs-props-schema generate --input src/props.ts --interface FileRefControlProps --out src/generated/propsSchema.ts --title FileRefControlProps",
+    "prebuild": "pnpm run generate:props-schema",
+    "build": "pnpm run generate:props-schema && vue-tsc -p tsconfig.json --noEmit",
+    "typecheck": "pnpm run generate:props-schema && vue-tsc -p tsconfig.json --noEmit",
+    "test": "pnpm run generate:props-schema && tsx --test src/*.test.ts"
+  },
+  "peerDependencies": {
+    "@nuxt/ui": "^4.3.0",
+    "vue": "^3.5.0"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.0.0"
+  },
+  "devDependencies": {
+    "@jfs/props-schema": "workspace:*",
+    "@nuxt/ui": "^4.3.0",
+    "@types/node": "^26.6.11",
+    "tailwindcss": "^4.1.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2",
+    "vue": "^3.5.0",
+    "vue-tsc": "^2.2.0"
+  }
+}

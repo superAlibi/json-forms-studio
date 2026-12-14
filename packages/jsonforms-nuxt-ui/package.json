@@ -2,7 +2,7 @@
   "name": "@jfs/jsonforms-nuxt-ui",
   "version": "0.0.0",
   "private": true,
-  "description": "Nuxt UI JSON Forms renderer set (controls and layouts), separate from designer packages",
+  "description": "Optional companion: Nuxt UI JSON Forms adapter (testers + renderers). Independent from @jfs/props-schema tooling; hosts may mirror this pattern with their own UI library.",
   "type": "module",
   "exports": {
     ".": {
@@ -27,6 +27,7 @@
     "vue": "^3.5.0"
   },
   "dependencies": {
+    "@jfs/control-file-ref-nuxt-ui": "workspace:*",
     "clsx": "^2.1.1",
     "tailwind-merge": "^3.0.0"
   },

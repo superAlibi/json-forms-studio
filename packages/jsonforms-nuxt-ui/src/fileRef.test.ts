@@ -1,21 +1,34 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import type { ControlElement } from "@jsonforms/core"
-import { parseFileRefs, readMaxUploads, serializeFileRefs } from "./fileRef"
+import {
+  parseFileRefs,
+  readMaxUploads,
+  serializeFileRefs,
+} from "@jfs/control-file-ref-nuxt-ui/file-ref"
 
-describe("file-ref options", () => {
+describe("file-ref adapter helpers (from control package)", () => {
   it("reads options.maxUploads and falls back to 1", () => {
     assert.equal(readMaxUploads(undefined), 1)
     assert.equal(
-      readMaxUploads({ type: "Control", scope: "#", options: { maxUploads: 3 } } as ControlElement),
+      readMaxUploads(
+        ({ type: "Control", scope: "#", options: { maxUploads: 3 } } as ControlElement)
+          .options as Record<string, unknown>,
+      ),
       3,
     )
     assert.equal(
-      readMaxUploads({ type: "Control", scope: "#", options: { maxUploads: 2.9 } } as ControlElement),
+      readMaxUploads(
+        ({ type: "Control", scope: "#", options: { maxUploads: 2.9 } } as ControlElement)
+          .options as Record<string, unknown>,
+      ),
       2,
     )
     assert.equal(
-      readMaxUploads({ type: "Control", scope: "#", options: { maxUploads: 0 } } as ControlElement),
+      readMaxUploads(
+        ({ type: "Control", scope: "#", options: { maxUploads: 0 } } as ControlElement)
+          .options as Record<string, unknown>,
+      ),
       1,
     )
   })

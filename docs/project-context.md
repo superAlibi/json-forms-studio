@@ -22,7 +22,7 @@
 | 项 | 约定 |
 | --- | --- |
 | 仓库 | **`json-forms-studio`**（**不是** `json-schema-editor`） |
-| npm scope | **`@jfs`** → `core`、`vue`、`vue-nuxt-ui`、`vue-shadcn`、`designer-nuxt-ui`（compat）、`designer-react-css`、`jsonforms-nuxt-ui`、`docs` |
+| npm scope | **`@jfs`** → `core`、`vue`、`vue-nuxt-ui`、`vue-shadcn`、`designer-nuxt-ui`（compat）、`designer-react-css`、`props-schema`、`control-file-ref-nuxt-ui`、`jsonforms-nuxt-ui`、`docs`、`playground` |
 | 包管理 / 语言 | **pnpm** workspaces + **TypeScript**（ADR-0001，**Accepted**） |
 | v1 chrome | **Vue 3** headless `@jfs/vue` + **Nuxt UI** `@jfs/vue-nuxt-ui`（Tailwind + `cn`）；shadcn 骨架 `@jfs/vue-shadcn`；**React** `@jfs/designer-react-css` |
 | 可运行应用 | **`apps/docs`** Astro Starlight（文档 + demos） |
@@ -59,6 +59,7 @@
 | [ADR-0013](./adr/0013-define-render-selection-context.md) | defineRender 选中上下文：uiSchema + resolved jsonSchema；options/rule 槽 | **Accepted** |
 | [ADR-0014](./adr/0014-nested-panel-slots.md) | 嵌套面板槽：palette/inspector 子槽；父覆盖则子失效 | **Accepted** |
 | [ADR-0015](./adr/0015-file-ref-nuxt-ui-playground.md) | file-ref 链路：设计器 options → playground Nuxt UI JSON Forms | **Accepted** |
+| [ADR-0016](./adr/0016-control-props-schema-adapter-split.md) | 主产品：`propsSchema` 构建插件；立项范围不含函数 props；控件与 jsonforms-* 为可选配套 / demo | **Accepted** |
 
 ### Changelog（决策）
 

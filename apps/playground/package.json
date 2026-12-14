@@ -5,17 +5,19 @@
   "description": "Standalone Nuxt playground: Nuxt UI designer + JSON Forms Nuxt UI consumer (file-ref chain)",
   "type": "module",
   "scripts": {
-    "predev": "pnpm --filter @jfs/core build",
+    "predev": "pnpm --filter @jfs/props-schema build && pnpm --filter @jfs/control-file-ref-nuxt-ui generate:props-schema && pnpm --filter @jfs/core build",
     "dev": "NUXT_TELEMETRY_DISABLED=1 nuxt dev --host 127.0.0.1 --port 4340",
-    "prebuild": "pnpm --filter @jfs/core build",
+    "prebuild": "pnpm --filter @jfs/props-schema build && pnpm --filter @jfs/control-file-ref-nuxt-ui generate:props-schema && pnpm --filter @jfs/core build",
     "build": "nuxt build",
     "preview": "nuxt preview --host 127.0.0.1 --port 4340",
     "postinstall": "nuxt prepare",
     "typecheck": "pnpm run predev && nuxt prepare && nuxt typecheck"
   },
   "dependencies": {
+    "@jfs/control-file-ref-nuxt-ui": "workspace:*",
     "@jfs/core": "workspace:*",
     "@jfs/jsonforms-nuxt-ui": "workspace:*",
+    "@jfs/props-schema": "workspace:*",
     "@jfs/vue-nuxt-ui": "workspace:*",
     "@jsonforms/core": "3.6.0",
     "@jsonforms/vue": "3.6.0",
