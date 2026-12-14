@@ -127,14 +127,18 @@ function ControlGroups(props: {
     <div className="jfs-react-inspector-groups" data-testid="inspector-control">
       {props.groups.map((group) => {
         const isOpen = expanded(group)
-        const Override =
-          group.id === "basic"
-            ? props.generalRenderer
-            : group.id === "options"
-              ? props.optionsRenderer
-              : group.id === "rule"
-                ? props.ruleRenderer
-                : undefined
+        // Keep general / options / rule as separate branches (Vue InspectorPanel
+        // pattern) so OptionsSlotProps.propsSchema is not required on the
+        // InspectorSlotProps overrides.
+        const GeneralOverride =
+          group.id === "basic" ? props.generalRenderer : undefined
+        const OptionsOverride =
+          group.id === "options" ? props.optionsRenderer : undefined
+        const RuleOverride =
+          group.id === "rule" ? props.ruleRenderer : undefined
+        const hasOverride = Boolean(
+          GeneralOverride || OptionsOverride || RuleOverride,
+        )
         return (
           <section
             key={group.id}
@@ -144,7 +148,7 @@ function ControlGroups(props: {
             data-object-key={group.objectKey}
             data-collapsible={group.collapsible ? "true" : undefined}
             data-expanded={isOpen ? "true" : "false"}
-            data-slot-override={Override ? "true" : undefined}
+            data-slot-override={hasOverride ? "true" : undefined}
           >
             {group.collapsible ? (
               <button
@@ -182,17 +186,17 @@ function ControlGroups(props: {
             )}
             {isOpen ? (
               <div className="jfs-react-inspector-group__fields">
-                {Override ? (
-                  group.id === "options" ? (
-                    <Override
-                      {...(props.optionsSlotProps ?? {
-                        ...props.slotProps,
-                        propsSchema: null,
-                      })}
-                    />
-                  ) : (
-                    <Override {...props.slotProps} />
-                  )
+                {GeneralOverride ? (
+                  <GeneralOverride {...props.slotProps} />
+                ) : OptionsOverride ? (
+                  <OptionsOverride
+                    {...(props.optionsSlotProps ?? {
+                      ...props.slotProps,
+                      propsSchema: null,
+                    })}
+                  />
+                ) : RuleOverride ? (
+                  <RuleOverride {...props.slotProps} />
                 ) : (
                   group.fields.map((field) => (
                     <FieldEditor
