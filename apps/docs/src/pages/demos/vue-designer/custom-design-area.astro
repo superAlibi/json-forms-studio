@@ -1,0 +1,14 @@
+---
+import DemoAppLayout from "../../../layouts/DemoAppLayout.astro"
+import VueDesignerDemo from "../../../components/demos/VueDesignerDemo.vue"
+---
+
+<DemoAppLayout
+  title="Vue · designArea"
+  packageName="@jfs/vue-nuxt"
+  description="整栏覆盖 designArea（当前无 designArea 子槽）。"
+  framework="vue"
+  demoId="custom-design-area"
+>
+  <VueDesignerDemo client:only="vue" variant="custom-design-area" />
+</DemoAppLayout>

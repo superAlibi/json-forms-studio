@@ -8,7 +8,15 @@ interface Props {
   /** When set, show nested Minimal / Custom left / Custom right / Preview links. */
   framework?: "vue" | "react"
   /** Active nested demo id for aria-current. */
-  demoId?: "minimal" | "custom-left" | "custom-right" | "preview" | "i18n"
+  demoId?:
+    | "minimal"
+    | "custom-left"
+    | "custom-property"
+    | "custom-design-area"
+    | "custom-options"
+    | "custom-right"
+    | "preview"
+    | "i18n"
 }
 
 const { title, description, packageName, framework, demoId } = Astro.props
@@ -16,36 +24,76 @@ const pageTitle = `${title} · JSON Forms Studio`
 
 const islandBase =
   framework === "react" ? "/demos/react-designer" : "/demos/vue-designer"
+/** Vue island adds nested-slot demos; React keeps whole-panel left/right. */
 const islandLinks =
   framework == null
     ? []
-    : [
-        { id: "minimal" as const, href: `${islandBase}/`, label: "Minimal" },
-        {
-          id: "custom-left" as const,
-          href: `${islandBase}/custom-left/`,
-          label: "Custom left",
-        },
-        {
-          id: "custom-right" as const,
-          href: `${islandBase}/custom-right/`,
-          label: "Custom right",
-        },
-        {
-          id: "preview" as const,
-          href: `${islandBase}/preview/`,
-          label: "Preview",
-        },
-        {
-          id: "i18n" as const,
-          href: `${islandBase}/i18n/`,
-          label: "i18n",
-        },
-      ]
+    : framework === "vue"
+      ? [
+          { id: "minimal" as const, href: `${islandBase}/`, label: "最简" },
+          {
+            id: "custom-property" as const,
+            href: `${islandBase}/custom-property/`,
+            label: "property 子槽",
+          },
+          {
+            id: "custom-left" as const,
+            href: `${islandBase}/custom-left/`,
+            label: "整栏左",
+          },
+          {
+            id: "custom-design-area" as const,
+            href: `${islandBase}/custom-design-area/`,
+            label: "designArea",
+          },
+          {
+            id: "custom-options" as const,
+            href: `${islandBase}/custom-options/`,
+            label: "options 子槽",
+          },
+          {
+            id: "custom-right" as const,
+            href: `${islandBase}/custom-right/`,
+            label: "整栏右",
+          },
+          {
+            id: "preview" as const,
+            href: `${islandBase}/preview/`,
+            label: "预览",
+          },
+          {
+            id: "i18n" as const,
+            href: `${islandBase}/i18n/`,
+            label: "i18n",
+          },
+        ]
+      : [
+          { id: "minimal" as const, href: `${islandBase}/`, label: "最简" },
+          {
+            id: "custom-left" as const,
+            href: `${islandBase}/custom-left/`,
+            label: "自定义左栏",
+          },
+          {
+            id: "custom-right" as const,
+            href: `${islandBase}/custom-right/`,
+            label: "自定义右栏",
+          },
+          {
+            id: "preview" as const,
+            href: `${islandBase}/preview/`,
+            label: "预览",
+          },
+          {
+            id: "i18n" as const,
+            href: `${islandBase}/i18n/`,
+            label: "i18n",
+          },
+        ]
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -82,7 +130,7 @@ const islandLinks =
           ) : null
         }
       </div>
-      <nav class="jfs-demo-app__nav" aria-label="Demo navigation">
+      <nav class="jfs-demo-app__nav" aria-label="演示导航">
         <a
           href="/demos/vue-designer/"
           aria-current={framework === "vue" ? "page" : undefined}
@@ -93,12 +141,12 @@ const islandLinks =
           aria-current={framework === "react" ? "page" : undefined}
           >React</a
         >
-        <a class="jfs-demo-app__docs" href="/guides/getting-started/">Docs</a>
+        <a class="jfs-demo-app__docs" href="/guides/getting-started/">文档</a>
       </nav>
     </header>
     {
       islandLinks.length > 0 ? (
-        <nav class="jfs-demo-app__island" aria-label="Framework demo variants">
+        <nav class="jfs-demo-app__island" aria-label="框架演示变体">
           {islandLinks.map((link) => (
             <a
               href={link.href}

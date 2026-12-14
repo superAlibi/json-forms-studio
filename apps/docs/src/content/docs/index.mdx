@@ -1,14 +1,14 @@
 ---
 title: JSON Forms Studio
-description: ui-schema designer monorepo (@jfs) — docs, ADRs, and live demos.
+description: ui-schema 设计器 monorepo（@jfs）— 文档、ADR 与可运行演示。
 template: splash
 hero:
-  tagline: Packages edit ui-schema only. Customize designer chrome with defineRender. Preview and custom JSON Forms renderers live in demos and docs tutorials.
+  tagline: 包只编辑 ui-schema。用 defineRender 定制设计器 chrome。可序列化 propsSchema → uiSchema.options。预览在 playground 与 demo island。
   actions:
-    - text: Getting started
-      link: /guides/getting-started/
+    - text: 最简单示例
+      link: /guides/minimal-example/
       icon: right-arrow
-    - text: Vue · minimal demo
+    - text: Vue · 最简演示
       link: /demos/vue-designer/
       icon: external
       variant: minimal
@@ -16,19 +16,25 @@ hero:
 
 import { Card, CardGrid } from "@astrojs/starlight/components"
 
-## Packages
+## 从这里开始
+
+指南：[最简单示例](/guides/minimal-example/) · [快速开始](/guides/getting-started/)
+
+自定义渲染：[左边面板](/guides/palette-slots/) → [中间面板](/guides/design-area-slots/) → [右边面板](/guides/inspector-slots/)
+
+## 包
 
 <CardGrid stagger>
+  <Card title="@jfs/props-schema" icon="setting">
+    主产品 — Vite 插件把 `propsToSchema` 变成可序列化的 propsSchema。
+  </Card>
   <Card title="@jfs/core" icon="puzzle">
-    Document model and `defineRender` slot contracts (ui-schema only).
+    文档模型与 `defineRender` 槽位契约（仅 ui-schema）。
   </Card>
   <Card title="@jfs/vue-nuxt" icon="seti:vue">
-    Vue 3 + Nuxt UI designer chrome. No form preview package.
+    Vue 3 + Nuxt UI 设计器 chrome。不含表单预览包。
   </Card>
   <Card title="@jfs/react-shadcn" icon="seti:react">
-    React designer chrome styled with plain CSS, on the same core contracts.
-  </Card>
-  <Card title="Starlight docs" icon="document">
-    Docs + framework islands (minimal / custom left / custom right / nested preview).
+    React 设计器 chrome，同一套 core 契约。
   </Card>
 </CardGrid>

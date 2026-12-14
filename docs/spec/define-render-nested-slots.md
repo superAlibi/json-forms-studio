@@ -57,13 +57,23 @@ palette
 ├── container   (default palette only)
 └── property    (default palette only)
 
-designArea      (no children)
+designArea      (no children today — PANEL_SLOT_CHILDREN.designArea = [])
 
 inspector
 ├── general     (basic settings; default inspector only)
-├── options     (default inspector only)
+├── options     (default inspector only; may carry propsSchema → uiSchema.options)
 └── rule        (default inspector only)
 ```
+
+### 1.3 `designArea` 现状
+
+| 项 | 约定 |
+| --- | --- |
+| 子槽 | **无**（空数组） |
+| 整栏覆盖 | `isSlot("designArea")` 替换默认 `PanelCanvas` 挂载点 |
+| 不在槽内 | 步骤 Tabs；Nuxt 皮肤下步骤标题 / Panel root 行仍由壳层渲染 |
+
+文档与教程不得描述未实现的 `header` / `canvas` 子槽为已落地 API。
 
 ## 2. 分发
 
@@ -100,3 +110,4 @@ defineRender({
 
 - 2026-12-10：Accepted with ADR-0014.
 - 2026-12-10：补充 mermaid UI 插槽层级图与父覆盖失效图。
+- 2026-12-14：对照代码写明 `designArea` 无子槽；`options` 与 propsSchema / founding scope 交叉引用。

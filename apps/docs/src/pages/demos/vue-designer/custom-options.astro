@@ -1,0 +1,14 @@
+---
+import DemoAppLayout from "../../../layouts/DemoAppLayout.astro"
+import VueDesignerDemo from "../../../components/demos/VueDesignerDemo.vue"
+---
+
+<DemoAppLayout
+  title="Vue · options 子槽"
+  packageName="@jfs/vue-nuxt"
+  description="嵌套 inspector options 子槽，示意 propsSchema。"
+  framework="vue"
+  demoId="custom-options"
+>
+  <VueDesignerDemo client:only="vue" variant="custom-options" />
+</DemoAppLayout>

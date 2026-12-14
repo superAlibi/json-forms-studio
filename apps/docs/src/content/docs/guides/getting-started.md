@@ -1,88 +1,101 @@
 ---
-title: Getting started
-description: Install workspace packages and open the Starlight docs/demos app.
+title: 快速开始
+description: 按 UI 框架选择最小设计器包并挂上 DesignerShell。
 ---
 
-## Product boundary
+按你的宿主 UI 选一条路径安装**最小可启动集**，再挂 `DesignerShell`。完整可复制示例见 [最简单示例](/guides/minimal-example/)。
 
-**JSON Forms Studio packages only edit ui-schema** (bound to an existing json-schema). They do **not** ship product extras such as:
+## 先弄清边界
 
-- JSON Forms form preview / runtime renderers
-- Custom JSON Forms control renderers as package features
-- A general-purpose form builder beyond ui-schema
+- 本包**只编辑** JSON Forms 的 **ui-schema**，且依赖你已有的 **json-schema**。
+- 设计器**不含表单预览**。预览请自行安装并接入 [JSON Forms](https://jsonforms.io/)，消费本包产出的 ui-schema。
+- json-schema 可用 [json-schema-editor](https://github.com/superAlibi/json-schema-editor) 编辑，再交给本设计器，形成闭环。
 
-Demos may still **show** JSON Forms consumer preview and custom renderer extras. Tutorials for those live in docs (see [Custom JSON Forms renderers](/guides/custom-json-forms-renderers/)) — they are not part of the designer skin packages.
+`@jfs/core` 是文档模型与 `defineRender` 契约；一般**不必单独安装**——Vue 皮肤依赖 `@jfs/vue` → `@jfs/core`，React 皮肤直接依赖 `@jfs/core`。需要直接调模型 API（如 `createEmptyDocument`）时，再显式依赖 `@jfs/core`。
 
-## Monorepo layout
+## 选框架
 
-| Path | Package | Role |
-| --- | --- | --- |
-| `packages/core` | `@jfs/core` | Document model + `defineRender` |
-| `packages/vue` | `@jfs/vue` | Headless Vue designer |
-| `packages/vue-nuxt` | `@jfs/vue-nuxt` | Vue + Nuxt UI designer skin |
-| `packages/react-shadcn` | `@jfs/react-shadcn` | React designer chrome |
-| `packages/jsonforms-nuxt` | `@jfs/jsonforms-nuxt` | Optional JSON Forms UI library |
-| `packages/props-schema` | `@jfs/props-schema` | propsToSchema Vite tooling |
-| `apps/docs` | `@jfs/docs` | Astro Starlight docs + demos |
+### Vue + Nuxt UI（推荐）
 
-## Develop
+最小集：`@jfs/vue-nuxt`（会带上 `@jfs/vue`、`@jfs/core`）+ peer：`vue`、`@nuxt/ui`（及宿主已接好的 Tailwind / Nuxt UI）。
 
 ```bash
-pnpm install
-pnpm --filter @jfs/core build
-pnpm --filter @jfs/docs dev
+pnpm add @jfs/vue-nuxt @jfs/core vue @nuxt/ui
 ```
-
-Open `http://127.0.0.1:4330` (preferred local docs port).
-
-The file-ref → Nuxt UI JSON Forms chain runs in the standalone playground, not in Astro islands:
-
-```bash
-pnpm --filter @jfs/playground dev
-```
-
-Open `http://127.0.0.1:4340`. Designer packages still only edit ui-schema; this playground hosts the JSON Forms consumer.
-
-## Docs vs demos
-
-- **Guides / reference** use the normal Starlight docs chrome (sidebar + TOC).
-- **Designer demos** use an independent full-bleed app layout under `/demos/*` (no Starlight sidebar).
-- Shared demo chrome links **Vue** and **React** only. **Preview** is nested inside each framework island (not the outer header).
-
-## Demo set
-
-| Route | What it shows |
-| --- | --- |
-| [`/demos/vue-designer/`](/demos/vue-designer/) | Default **minimal** Vue shell |
-| [`/demos/vue-designer/custom-left/`](/demos/vue-designer/custom-left/) | Custom left via `defineRender` / `isSlot("palette")` |
-| [`/demos/vue-designer/custom-right/`](/demos/vue-designer/custom-right/) | Custom right via `defineRender` / `isSlot("inspector")` |
-| [`/demos/vue-designer/preview/`](/demos/vue-designer/preview/) | Preview nested in the Vue island |
-| [`/demos/vue-designer/i18n/`](/demos/vue-designer/i18n/) | Switch `locale` / `messages` on `DesignerShell` |
-| [`/demos/react-designer/`](/demos/react-designer/) | Default **minimal** React shell |
-| [`/demos/react-designer/custom-left/`](/demos/react-designer/custom-left/) | Custom left via `defineRender` / `isSlot("palette")` |
-| [`/demos/react-designer/custom-right/`](/demos/react-designer/custom-right/) | Custom right via `defineRender` / `isSlot("inspector")` |
-| [`/demos/react-designer/preview/`](/demos/react-designer/preview/) | Preview nested in the React island |
-| [`/demos/react-designer/i18n/`](/demos/react-designer/i18n/) | Switch `locale` / `messages` on `DesignerShell` |
-
-## Boundaries
-
-- Designer packages **do not** ship JSON Forms form preview.
-- `DesignerShell` is **palette / canvas / inspector** only — Sample schema / Import / Export live in the **demo app shell** outside the package component.
-- Customize palette / design area / inspector (and granular `options`/`rule`) via `defineRender` (see [defineRender](/guides/define-render/)).
-- Left slot props include original document `jsonSchema`, `containers`, and `dnd` guidance.
-- Right / selection-scoped slots include `uiSchema` + resolved `jsonSchema`, plus `selectionHierarchy` / `selectionType` / `availablePropertiesSchema`.
-- Hosts may pass controlled `document` / `v-model:document` so app chrome can load schemas and export.
-
-## Locale (i18n)
-
-Designer chrome / Inspector labels are localized like json-schema-editor: pass `locale` and optional `messages` on `DesignerShell` (or provide a resolved catalog). Built-ins: `en`, `zh`.
-
-Concrete demo: [Vue · i18n](/demos/vue-designer/i18n/) · [React · i18n](/demos/react-designer/i18n/). Guide: [Designer i18n](/guides/i18n/). Spec / ADR in the repo (`docs/specs/i18n.md`, `docs/adr/0011-designer-i18n.md`).
 
 ```vue
-<DesignerShell locale="zh" :messages="{ inspectorTitle: '属性面板' }" />
+<script setup lang="ts">
+import { ref } from "vue"
+import { createEmptyDocument, type DesignerDocument } from "@jfs/core"
+import { DesignerShell } from "@jfs/vue-nuxt"
+
+const doc = ref<DesignerDocument>(createEmptyDocument())
+</script>
+
+<template>
+  <DesignerShell v-model:document="doc" />
+</template>
+```
+
+演示：[Vue · 最简](/demos/vue-designer/) · 文：[最简单示例](/guides/minimal-example/)
+
+### Vue + shadcn
+
+最小集：`@jfs/vue-shadcn`（依赖 `@jfs/vue`、`@jfs/core`）+ peer：`vue`；皮肤约定 Tailwind，并导出 `cn`。
+
+```bash
+pnpm add @jfs/vue-shadcn @jfs/core vue
+```
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue"
+import { createEmptyDocument, type DesignerDocument } from "@jfs/core"
+import { DesignerShell } from "@jfs/vue-shadcn"
+
+const doc = ref<DesignerDocument>(createEmptyDocument())
+</script>
+
+<template>
+  <DesignerShell v-model:document="doc" />
+</template>
+```
+
+> **现状：** `@jfs/vue-shadcn` 仍是骨架；完整默认 chrome 请优先用 `@jfs/vue-nuxt`，或基于 `@jfs/vue` headless 自接面板。
+
+### React + shadcn 风格 chrome
+
+最小集：`@jfs/react-shadcn`（依赖 `@jfs/core`）+ peer：`react`、`react-dom`；记得引入样式。
+
+```bash
+pnpm add @jfs/react-shadcn @jfs/core react react-dom
 ```
 
 ```tsx
-<DesignerShell locale="zh" messages={{ inspectorTitle: "属性面板" }} />
+import { useState } from "react"
+import { createEmptyDocument, type DesignerDocument } from "@jfs/core"
+import { DesignerShell } from "@jfs/react-shadcn"
+import "@jfs/react-shadcn/styles.css"
+
+export function App() {
+  const [doc, setDoc] = useState<DesignerDocument>(createEmptyDocument())
+  return (
+    <DesignerShell document={doc} onDocumentChange={setDoc} />
+  )
+}
 ```
+
+演示：[React · 最简](/demos/react-designer/) · 文：[最简单示例](/guides/minimal-example/)
+
+## 下一步
+
+- 定制三栏 chrome → 侧栏 **自定义渲染**（[左边](/guides/palette-slots/) / [中间](/guides/design-area-slots/) / [右边](/guides/inspector-slots/)）
+- 宿主语言 → [设计器 i18n](/guides/i18n/)
+
+## 可选（不在最小启动路径）
+
+以下**不是**跑起设计器的必需项：
+
+- `@jfs/props-schema` — 控件库 `propsToSchema` 构建工具（见 [propsSchema Vite 插件](/guides/props-schema-vite-plugin/)）
+- `@jfs/jsonforms-nuxt` — 可选 JSON Forms Nuxt UI companion
+- `apps/playground` — 仓内消费方演示（见仓库根 README）

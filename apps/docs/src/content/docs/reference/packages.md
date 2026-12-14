@@ -1,26 +1,26 @@
 ---
-title: Packages
-description: npm scope @jfs package map.
+title: 包一览
+description: npm scope @jfs 包地图。
 ---
 
-| Package | Path | Notes |
+| 包 | 路径 | 说明 |
 | --- | --- | --- |
-| `@jfs/props-schema` | `packages/props-schema` | **Primary product**: Vite plugin scans library dirs for `propsToSchema`; `/options` helpers |
-| `@jfs/core` | `packages/core` | Model + `defineRender` (ui-schema only) |
-| `@jfs/vue` | `packages/vue` | **Headless** Vue designer (no UI library) |
-| `@jfs/vue-nuxt` | `packages/vue-nuxt` | Nuxt UI designer chrome skin — Tailwind + `cn` |
-| `@jfs/vue-shadcn` | `packages/vue-shadcn` | shadcn-vue designer chrome skeleton |
-| `@jfs/react-shadcn` | `packages/react-shadcn` | React designer chrome |
-| `@jfs/jsonforms-nuxt` | `packages/jsonforms-nuxt` | JSON Forms **UI component library** (directory of controls + testers). Not a designer package. |
-| `@jfs/docs` | `apps/docs` | Starlight docs |
-| `@jfs/playground` | `apps/playground` | Demo host (`http://127.0.0.1:4340`) |
+| `@jfs/props-schema` | `packages/props-schema` | **主产品**：Vite 插件扫描库目录中的 `propsToSchema`；`/options` 助手 |
+| `@jfs/core` | `packages/core` | 模型 + `defineRender`（仅 ui-schema） |
+| `@jfs/vue` | `packages/vue` | **Headless** Vue 设计器（无 UI 库） |
+| `@jfs/vue-nuxt` | `packages/vue-nuxt` | Nuxt UI 设计器 chrome 皮肤 — Tailwind + `cn` |
+| `@jfs/vue-shadcn` | `packages/vue-shadcn` | shadcn-vue 设计器 chrome 骨架 |
+| `@jfs/react-shadcn` | `packages/react-shadcn` | React 设计器 chrome |
+| `@jfs/jsonforms-nuxt` | `packages/jsonforms-nuxt` | JSON Forms **UI 组件库**（控件目录 + tester）。非设计器包。 |
+| `@jfs/docs` | `apps/docs` | Starlight 文档 |
+| `@jfs/playground` | `apps/playground` | 演示宿主（`http://127.0.0.1:4340`） |
 
-### Layering
+### 分层
 
-- **Designer:** `vue` (headless) → `vue-nuxt` / `vue-shadcn` (skins); React → `react-shadcn`.
-- **Form fill-out UI:** `jsonforms-nuxt` (optional companion library).
-- **Tooling:** `props-schema`.
+- **设计器：** `vue`（headless）→ `vue-nuxt` / `vue-shadcn`（皮肤）；React → `react-shadcn`。
+- **填表 UI：** `jsonforms-nuxt`（可选 companion 库）。
+- **工具：** `props-schema`。
 
-Removed packages: `@jfs/designer-nuxt-ui` (compat re-export), `@jfs/control-file-ref-nuxt-ui`. Use `@jfs/vue-nuxt` directly for Vue + Nuxt UI designer chrome.
+已删除：`@jfs/designer-nuxt-ui`（兼容再导出）、`@jfs/control-file-ref-nuxt-ui`。Vue + Nuxt UI 设计器 chrome 请直接用 `@jfs/vue-nuxt`。
 
-See [ADR-0016](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0016-control-props-schema-adapter-split.md) and [propsSchema Vite plugin](/guides/props-schema-vite-plugin/).
+见 [ADR-0016](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0016-control-props-schema-adapter-split.md) 与 [propsSchema Vite 插件](/guides/props-schema-vite-plugin/)。
