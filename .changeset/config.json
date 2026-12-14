@@ -1,0 +1,18 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@4.1.0/schema.json",
+  "changelog": "@changesets/cli/changelog",
+  "commit": false,
+  "fixed": [],
+  "linked": [
+    ["@jfs/core", "@jfs/vue", "@jfs/vue-nuxt", "@jfs/react-shadcn"]
+  ],
+  "access": "public",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "ignore": ["@jfs/docs", "@jfs/playground", "@jfs/vue-shadcn"],
+  "privatePackages": {
+    "version": false,
+    "tag": false
+  },
+  "bumpVersionsWithWorkspaceProtocolOnly": true
+}

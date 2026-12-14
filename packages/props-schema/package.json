@@ -1,7 +1,6 @@
 {
   "name": "@jfs/props-schema",
   "version": "0.0.0",
-  "private": true,
   "description": "Primary toolchain: Vite plugin scans UI component library directories for propsToSchema() and emits propsSchema (serializable props only)",
   "type": "module",
   "bin": {
@@ -32,6 +31,9 @@
     "bin",
     "README.md"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "prepare": "pnpm run build",
