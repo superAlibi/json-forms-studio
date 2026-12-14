@@ -24,6 +24,8 @@ export const fileRefProps = propsToSchema<FileRefControlProps>()
 
 ## Vite config (directory-oriented)
 
+Subpath `@jfs/props-schema/vite` resolves to built `dist/` (`prepare` / `pnpm --filter @jfs/props-schema build`). Exports include `import` / `require` / `default` for Nuxt / jiti.
+
 ```ts
 import { defineConfig } from "vite"
 import { propsSchemaPlugin } from "@jfs/props-schema/vite"
