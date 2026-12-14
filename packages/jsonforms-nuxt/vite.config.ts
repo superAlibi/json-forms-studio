@@ -12,7 +12,7 @@ export default defineConfig({
       entry: "src/index.ts",
       name: "JfsJsonformsNuxtUi",
       formats: ["es"],
-    20|      fileName: "index",
+      fileName: "index",
     },
     rollupOptions: {
       external: [
