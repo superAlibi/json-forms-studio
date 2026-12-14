@@ -85,7 +85,7 @@ const tree = resolvePanelSlotRenderers(renderers, "inspector", {
 defineRender({
   name: "file-ref-options",
   tester: rankWith(10, isSlot("options"), uiSchemaIsControl(), schemaFormatIs("file-ref")),
-  renderer: FileRefOptions,
+  renderer: /* PropsSchemaOptions bound to control propsSchema */,
 })
 
 // Whole right panel — deactivates general/options/rule

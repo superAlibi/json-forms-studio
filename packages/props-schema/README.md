@@ -54,6 +54,6 @@ jfs-props-schema scan --input src --output src/.props-schema
 
 ## Runtime helpers (browser-safe)
 
-`@jfs/props-schema/options` — `listOptionFields` / `readOptionValue` / `coerceOptionInput` for designer options panels.
+`@jfs/props-schema/options` — helpers (`readOptionValue`, …) for seeding/coercing option values. Designer UIs should prefer JSON Forms over the generated propsSchema (see playground `PropsSchemaOptions`).
 
 See `docs/adr/0016-control-props-schema-adapter-split.md`.

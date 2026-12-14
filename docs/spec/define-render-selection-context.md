@@ -83,7 +83,7 @@ defineRender({
     uiSchemaIsControl(),
     schemaFormatIs("file-ref"),
   ),
-  renderer: FileRefOptionsPanel, // 编辑 options.maxUploads 等
+  renderer: /* PropsSchemaOptions + propsSchema → uiSchema.options */,
 })
 ```
 

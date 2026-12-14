@@ -26,7 +26,7 @@
 
 ## 设计器
 
-宿主注册：
+宿主注册 `defineRender` 覆盖 `options` 槽；renderer 是 **通用 JSON Forms 消费者**（playground `PropsSchemaOptions`），以 `fileRefProps` 为 schema、`nuxtUiRenderers` 为 renderers，变更写回 `uiSchema.options`（**不**手写 `FileRefOptions.vue` 一类字段表单）。
 
 ```ts
 defineRender({
@@ -38,11 +38,11 @@ defineRender({
     schemaTypeIs("string"),
     schemaFormatIs("file-ref"),
   ),
-  renderer: FileRefOptions,
+  renderer: /* PropsSchemaOptions bound to fileRefProps */,
 })
 ```
 
-`options` 槽的 tester 与 renderer props 包含选中 `uiSchema` 与解析后的 `jsonSchema`。面板从 `@jfs/jsonforms-nuxt` 的 `fileRefProps`（`propsToSchema` → 插件生成）列出字段（当前为 `maxUploads`），把用户输入写到该 Control 的 `options.*`。
+`options` 槽的 tester 与 renderer props 包含选中 `uiSchema` 与解析后的 `jsonSchema`。
 
 ## 消费
 

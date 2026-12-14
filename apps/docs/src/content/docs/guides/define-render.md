@@ -79,13 +79,13 @@ defineRender({
     uiSchemaIsControl(),
     schemaFormatIs("file-ref"),
   ),
-  renderer: FileRefOptions, // edit options.maxUploads, etc.
+  renderer: /* PropsSchemaOptions + fileRefProps via JsonForms / @jfs/jsonforms-nuxt */,
 })
 ```
 
 Whole-panel `inspector` override deactivates `general` / `options` / `rule`. Use nested slots when you only need to replace one group.
 
-The file-ref options override is wired in the standalone playground (`apps/playground`, `http://127.0.0.1:4340`), which also hosts the Nuxt UI JSON Forms consumer. See [Custom JSON Forms renderers](/guides/custom-json-forms-renderers/).
+Playground wires a **generic** JSON Forms options panel (`PropsSchemaOptions`) over the generated `fileRefProps` propsSchema — not hand-written option fields. See [Custom JSON Forms renderers](/guides/custom-json-forms-renderers/).
 
 ## API shape
 

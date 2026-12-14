@@ -24,7 +24,7 @@ UI 控件设计器可配置面 **故意不支持** 函数 props 与运行时内�
 3. 在库内：export const x = propsToSchema<MyProps>()
 4. 导出组件集合 + markers（不要 export from "./generated/propsSchema"）
 5. （可选）注册 JSON Forms testers（如 nuxtUiRenderers）
-6. 设计器 options：listOptionFields(x) → 写 uiSchema.options
+6. 设计器 options：用 JSON Forms（`@jfs/jsonforms-nuxt`）消费 propsSchema → 写 uiSchema.options
 ```
 
 ### Vite（directory-oriented）

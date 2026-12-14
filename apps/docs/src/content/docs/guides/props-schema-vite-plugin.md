@@ -59,8 +59,8 @@ export default defineConfig({
 2. Configure the plugin on the UI library package (directory-oriented).
 3. Export components + `propsToSchema` markers.
 4. Optionally mirror `@jfs/jsonforms-nuxt` for JSON Forms testers.
-5. Designer options panels consume the marker exports (`listOptionFields`).
+5. Designer options: feed the marker export into JSON Forms (`@jfs/jsonforms-nuxt` renderers) and write changes into `uiSchema.options`.
 
 ## In-repo demo
 
-`@jfs/jsonforms-nuxt` hosts the file-ref control + `fileRefProps` (no separate `control-file-ref-*` package). Playground: `pnpm --filter @jfs/playground dev`.
+`@jfs/jsonforms-nuxt` hosts the file-ref control + `fileRefProps` (no separate `control-file-ref-*` package). Playground options use a generic JSON Forms consumer of `fileRefProps` (`pnpm --filter @jfs/playground dev`).

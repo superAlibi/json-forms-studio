@@ -42,7 +42,7 @@
    - 不与 jsonforms UI 库合并。
 
 4. **用法流**  
-   安装 Vite 插件 → 在消费者组件库目录写控件 + `propsToSchema` →（可选）使用/仿照 `@jfs/jsonforms-nuxt` → 设计器 options 消费 marker 导出的 schema。
+   安装 Vite 插件 → 在消费者组件库目录写控件 + `propsToSchema` →（可选）使用/仿照 `@jfs/jsonforms-nuxt` → 设计器 options 用 JSON Forms 消费 marker 导出的 propsSchema，写入 `uiSchema.options`（非手写字段表单）。
 
 ## Package inventory（本仓）
 

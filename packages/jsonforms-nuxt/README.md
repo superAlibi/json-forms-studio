@@ -31,4 +31,11 @@ Wire `@jfs/props-schema`’s Vite plugin with **directory** `input` / optional `
 ```ts
 import { JsonForms } from "@jsonforms/vue"
 import { nuxtUiRenderers, fileRefProps } from "@jfs/jsonforms-nuxt"
+
+// Form preview / runtime:
+//   <JsonForms :renderers="nuxtUiRenderers" ... />
+//
+// Designer Advanced options:
+//   schema = fileRefProps (propsSchema), data = uiSchema.options,
+//   renderers = nuxtUiRenderers → write back into options.
 ```
