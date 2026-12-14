@@ -1,9 +1,11 @@
-<script lang="ts">
-import { defineComponent } from "vue"
+<script setup lang="ts">
+import { computed } from "vue"
 import { rendererProps, DispatchRenderer } from "@jsonforms/vue"
 import type { ControlElement, JsonSchema, UISchemaElement } from "@jsonforms/core"
 import { formatMessage, jsonFormsNuxtUiMessages } from "../../i18n"
 import { useControlBinding } from "../../useControl"
+
+defineOptions({ name: "NuxtUiArrayControl" })
 
 type ItemSchema = JsonSchema & {
   type?: string | string[]
@@ -15,114 +17,108 @@ const DETAIL_LAYOUT_TYPES = new Set(["VerticalLayout", "HorizontalLayout", "Grou
 
 /**
  * Array renderer for the Nuxt UI preview.
- * - Primitive items (`items.type` string/number/integer/boolean, or enum) render
- *   one editable field per item at `path.index`.
- * - Object items render the control's `options.detail` layout (item-relative
- *   scopes, as the designer writes them) once per item, or a generated layout
- *   when the control has no detail.
- * Items can be added and removed; every edit writes back to the array data.
+ * - Primitive items render one editable field per item at `path.index`.
+ * - Object items render `options.detail` (or a generated layout) per item.
  */
-export default defineComponent({
-  name: "NuxtUiArrayControl",
-  components: { DispatchRenderer },
-  props: {
-    ...rendererProps<ControlElement>(),
-  },
-  setup(props) {
-    return useControlBinding(props as unknown as Record<string, unknown>)
-  },
-  computed: {
-    items(): unknown[] {
-      return Array.isArray(this.control?.data) ? this.control.data : []
-    },
-    itemSchema(): ItemSchema {
-      const items = (this.control?.schema as { items?: unknown } | undefined)?.items
-      if (items && typeof items === "object" && !Array.isArray(items)) {
-        return items as ItemSchema
-      }
-      return { type: "string" }
-    },
-    itemType(): string {
-      const type = this.itemSchema.type
-      if (typeof type === "string") return type
-      if (Array.isArray(type)) return type.find((t) => t !== "null") ?? "string"
-      if (this.itemSchema.properties) return "object"
-      return "string"
-    },
-    itemIsObject(): boolean {
-      return this.itemType === "object"
-    },
-    itemHasEnum(): boolean {
-      return Array.isArray(this.itemSchema.enum)
-    },
-    /** Detail layout for object items: the control's own detail, else generated. */
-    detailUiSchema(): UISchemaElement {
-      const raw = this.control?.uischema?.options?.detail as
-        | { type?: unknown; elements?: unknown }
-        | undefined
-      if (
-        raw &&
-        typeof raw === "object" &&
-        typeof raw.type === "string" &&
-        DETAIL_LAYOUT_TYPES.has(raw.type) &&
-        Array.isArray(raw.elements)
-      ) {
-        return raw as unknown as UISchemaElement
-      }
-      const props = this.itemSchema.properties ?? {}
-      return {
-        type: "VerticalLayout",
-        elements: Object.entries(props).map(([key, child]) => ({
-          type: "Control",
-          scope: `#/properties/${key}`,
-          label: typeof child?.title === "string" ? child.title : key,
-        })),
-      } as unknown as UISchemaElement
-    },
-    /** Per-item control for primitive items; `#` binds the item value itself. */
-    primitiveUiSchema(): UISchemaElement {
-      return { type: "Control", scope: "#", label: false } as unknown as UISchemaElement
-    },
-    addItemLabel(): string {
-      return jsonFormsNuxtUiMessages.value.addItem
-    },
-    removeItemLabel(): string {
-      return jsonFormsNuxtUiMessages.value.removeItem
-    },
-    copy() {
-      return jsonFormsNuxtUiMessages.value
-    },
-  },
-  methods: {
-    itemLabel(index: number): string {
-      return formatMessage(this.copy.itemLabel, { index: index + 1 })
-    },
-    itemPath(index: number): string {
-      return `${this.control.path}.${index}`
-    },
-    defaultItem(): unknown {
-      if (this.itemIsObject) return {}
-      if (this.itemHasEnum) return this.itemSchema.enum?.[0] ?? ""
-      switch (this.itemType) {
-        case "number":
-        case "integer":
-          return 0
-        case "boolean":
-          return false
-        default:
-          return ""
-      }
-    },
-    addItem() {
-      const next = [...this.items, this.defaultItem()]
-      this.handleChange(this.control.path, next)
-    },
-    removeItem(index: number) {
-      const next = this.items.filter((_, i) => i !== index)
-      this.handleChange(this.control.path, next)
-    },
-  },
+const props = defineProps({
+  ...rendererProps<ControlElement>(),
 })
+
+const { control, handleChange } = useControlBinding(
+  props as unknown as Record<string, unknown>,
+)
+
+const items = computed(() =>
+  Array.isArray(control.value?.data) ? control.value.data : [],
+)
+
+const itemSchema = computed((): ItemSchema => {
+  const schemaItems = (control.value?.schema as { items?: unknown } | undefined)
+    ?.items
+  if (schemaItems && typeof schemaItems === "object" && !Array.isArray(schemaItems)) {
+    return schemaItems as ItemSchema
+  }
+  return { type: "string" }
+})
+
+const itemType = computed(() => {
+  const type = itemSchema.value.type
+  if (typeof type === "string") return type
+  if (Array.isArray(type)) return type.find((t) => t !== "null") ?? "string"
+  if (itemSchema.value.properties) return "object"
+  return "string"
+})
+
+const itemIsObject = computed(() => itemType.value === "object")
+const itemHasEnum = computed(() => Array.isArray(itemSchema.value.enum))
+
+/** Detail layout for object items: the control's own detail, else generated. */
+const detailUiSchema = computed((): UISchemaElement => {
+  const raw = control.value?.uischema?.options?.detail as
+    | { type?: unknown; elements?: unknown }
+    | undefined
+  if (
+    raw &&
+    typeof raw === "object" &&
+    typeof raw.type === "string" &&
+    DETAIL_LAYOUT_TYPES.has(raw.type) &&
+    Array.isArray(raw.elements)
+  ) {
+    return raw as unknown as UISchemaElement
+  }
+  const properties = itemSchema.value.properties ?? {}
+  return {
+    type: "VerticalLayout",
+    elements: Object.entries(properties).map(([key, child]) => ({
+      type: "Control",
+      scope: `#/properties/${key}`,
+      label: typeof child?.title === "string" ? child.title : key,
+    })),
+  } as unknown as UISchemaElement
+})
+
+/** Per-item control for primitive items; `#` binds the item value itself. */
+const primitiveUiSchema = computed(
+  () =>
+    ({ type: "Control", scope: "#", label: false }) as unknown as UISchemaElement,
+)
+
+const addItemLabel = computed(() => jsonFormsNuxtUiMessages.value.addItem)
+const removeItemLabel = computed(() => jsonFormsNuxtUiMessages.value.removeItem)
+const copy = computed(() => jsonFormsNuxtUiMessages.value)
+
+function itemLabel(index: number): string {
+  return formatMessage(copy.value.itemLabel, { index: index + 1 })
+}
+
+function itemPath(index: number): string {
+  return `${control.value.path}.${index}`
+}
+
+function defaultItem(): unknown {
+  if (itemIsObject.value) return {}
+  if (itemHasEnum.value) return itemSchema.value.enum?.[0] ?? ""
+  switch (itemType.value) {
+    case "number":
+    case "integer":
+      return 0
+    case "boolean":
+      return false
+    default:
+      return ""
+  }
+}
+
+function addItem() {
+  handleChange(control.value.path, [...items.value, defaultItem()])
+}
+
+function removeItem(index: number) {
+  handleChange(
+    control.value.path,
+    items.value.filter((_, i) => i !== index),
+  )
+}
 </script>
 
 <template>

@@ -1,5 +1,5 @@
-<script lang="ts">
-import { computed, defineComponent, ref, watch, type PropType } from "vue"
+<script setup lang="ts">
+import { computed, ref, watch } from "vue"
 import { cn } from "../../cn"
 import type { FileRefControlCopy } from "./fileRefCopy"
 import type { FileRefResolvedOptions } from "../../fileRef"
@@ -9,6 +9,8 @@ import {
   serializeFileRefs,
 } from "../../fileRef"
 import { resolveEnumOptionLabel } from "../../i18n"
+
+defineOptions({ name: "NuxtUiFileRefField" })
 
 type Notice =
   | { kind: "kept"; count: number }
@@ -53,256 +55,227 @@ function formatMessage(
  * OCR-oriented card UI with optional drag add/reorder.
  * JSON Forms tester / binding live in FileRefControl.vue.
  */
-export default defineComponent({
-  name: "NuxtUiFileRefField",
-  props: {
-    modelValue: { type: String, default: undefined },
-    label: { type: String, default: undefined },
-    description: { type: String, default: undefined },
-    error: { type: String, default: undefined },
-    required: { type: Boolean, default: false },
-    disabled: { type: Boolean, default: false },
-    visible: { type: Boolean, default: true },
-    path: { type: String, default: "file-ref" },
-    maxUploads: { type: Number, default: 1 },
-    presentation: {
-      type: String as PropType<FileRefResolvedOptions["presentation"]>,
-      default: "card",
-    },
-    dragEnabled: { type: Boolean, default: true },
-    ocrEnabled: { type: Boolean, default: true },
-    ocrLanguage: {
-      type: String as PropType<FileRefResolvedOptions["ocrLanguage"]>,
-      default: "auto",
-    },
-    cardAspect: {
-      type: String as PropType<FileRefResolvedOptions["cardAspect"]>,
-      default: "id-card",
-    },
-    accept: { type: String, default: "image/*,application/pdf" },
-    showPreview: { type: Boolean, default: true },
-    copy: {
-      type: Object as PropType<Partial<FileRefControlCopy>>,
-      default: undefined,
-    },
+const props = withDefaults(
+  defineProps<{
+    modelValue?: string
+    label?: string
+    description?: string
+    error?: string
+    required?: boolean
+    disabled?: boolean
+    visible?: boolean
+    path?: string
+    maxUploads?: number
+    presentation?: FileRefResolvedOptions["presentation"]
+    dragEnabled?: boolean
+    ocrEnabled?: boolean
+    ocrLanguage?: FileRefResolvedOptions["ocrLanguage"]
+    cardAspect?: FileRefResolvedOptions["cardAspect"]
+    accept?: string
+    showPreview?: boolean
+    copy?: Partial<FileRefControlCopy>
+  }>(),
+  {
+    required: false,
+    disabled: false,
+    visible: true,
+    path: "file-ref",
+    maxUploads: 1,
+    presentation: "card",
+    dragEnabled: true,
+    ocrEnabled: true,
+    ocrLanguage: "auto",
+    cardAspect: "id-card",
+    accept: "image/*,application/pdf",
+    showPreview: true,
   },
-  emits: {
-    "update:modelValue": (_value: string | undefined) => true,
-  },
-  setup(props, { emit }) {
-    const notice = ref<Notice | null>(null)
-    const draggingOver = ref(false)
-    const dragFromIndex = ref<number | null>(null)
+)
 
-    const resolvedCopy = computed<FileRefControlCopy>(() => ({
-      ...defaultCopy,
-      ...(props.copy ?? {}),
-    }))
+const emit = defineEmits<{
+  "update:modelValue": [value: string | undefined]
+}>()
 
-    const maxUploads = computed(() => {
-      const raw = props.maxUploads
-      if (typeof raw === "number" && Number.isFinite(raw) && raw >= 1) {
-        return Math.floor(raw)
-      }
-      return 1
-    })
+const notice = ref<Notice | null>(null)
+const draggingOver = ref(false)
+const dragFromIndex = ref<number | null>(null)
 
-    const isCard = computed(() => props.presentation !== "list")
-    const refs = computed(() => parseFileRefs(props.modelValue))
-    const atLimit = computed(() => refs.value.length >= maxUploads.value)
+const resolvedCopy = computed<FileRefControlCopy>(() => ({
+  ...defaultCopy,
+  ...(props.copy ?? {}),
+}))
 
-    const panelClass = computed(() =>
-      cn(
-        "space-y-2 rounded-md border border-default bg-elevated/40 p-3",
-        props.dragEnabled && draggingOver.value && "border-primary bg-primary/5",
-      ),
-    )
-
-    const cardAspectClass = computed(() => {
-      switch (props.cardAspect) {
-        case "a4":
-          return "aspect-[210/297]"
-        case "auto":
-          return "aspect-video"
-        case "id-card":
-        default:
-          return "aspect-[85.6/54]"
-      }
-    })
-
-    const noticeText = computed(() => {
-      const current = notice.value
-      if (!current) return ""
-      const copy = resolvedCopy.value
-      if (current.kind === "kept") {
-        return formatMessage(
-          current.count === 1 ? copy.noticeKeptOne : copy.noticeKeptMany,
-          { count: current.count },
-        )
-      }
-      if (current.kind === "limit") {
-        return formatMessage(
-          current.count === 1 ? copy.noticeLimitOne : copy.noticeLimitMany,
-          { count: current.count },
-        )
-      }
-      return formatMessage(
-        current.rejected === 1
-          ? copy.noticeExceededOne
-          : copy.noticeExceededMany,
-        {
-          added: current.added,
-          rejected: current.rejected,
-          max: current.max,
-        },
-      )
-    })
-
-    watch(maxUploads, (next) => {
-      if (refs.value.length > next) {
-        emit(
-          "update:modelValue",
-          serializeFileRefs(refs.value, next) || undefined,
-        )
-        notice.value = { kind: "kept", count: next }
-      }
-    })
-
-    function commitRefs(next: string[], rejected = 0, added = 0) {
-      emit("update:modelValue", serializeFileRefs(next, maxUploads.value) || undefined)
-      notice.value =
-        rejected > 0
-          ? {
-              kind: "exceeded",
-              added,
-              rejected,
-              max: maxUploads.value,
-            }
-          : null
-    }
-
-    function addFiles(files: File[]) {
-      if (files.length === 0) return
-      const room = Math.max(0, maxUploads.value - refs.value.length)
-      if (room === 0) {
-        notice.value = { kind: "limit", count: maxUploads.value }
-        return
-      }
-      const accepted = files.slice(0, room).map((file) => `local:${file.name}`)
-      const rejected = files.length - accepted.length
-      commitRefs([...refs.value, ...accepted], rejected, accepted.length)
-    }
-
-    function onPick(event: Event) {
-      const input = event.target as HTMLInputElement
-      const files = Array.from(input.files ?? [])
-      input.value = ""
-      addFiles(files)
-    }
-
-    function removeAt(index: number) {
-      const next = refs.value.filter((_, i) => i !== index)
-      emit(
-        "update:modelValue",
-        next.length === 0
-          ? undefined
-          : serializeFileRefs(next, maxUploads.value),
-      )
-      notice.value = null
-    }
-
-    function onDragEnter(event: DragEvent) {
-      if (!props.dragEnabled || props.disabled) return
-      event.preventDefault()
-      draggingOver.value = true
-    }
-
-    function onDragOver(event: DragEvent) {
-      if (!props.dragEnabled || props.disabled) return
-      event.preventDefault()
-      if (event.dataTransfer) event.dataTransfer.dropEffect = "copy"
-      draggingOver.value = true
-    }
-
-    function onDragLeave() {
-      draggingOver.value = false
-    }
-
-    function onDrop(event: DragEvent) {
-      if (!props.dragEnabled || props.disabled) return
-      event.preventDefault()
-      draggingOver.value = false
-      const files = Array.from(event.dataTransfer?.files ?? [])
-      addFiles(files)
-    }
-
-    function onItemDragStart(index: number, event: DragEvent) {
-      if (!props.dragEnabled || props.disabled) return
-      dragFromIndex.value = index
-      if (event.dataTransfer) {
-        event.dataTransfer.effectAllowed = "move"
-        event.dataTransfer.setData("text/plain", String(index))
-      }
-    }
-
-    function onItemDragOver(event: DragEvent) {
-      if (!props.dragEnabled || props.disabled || dragFromIndex.value == null) {
-        return
-      }
-      event.preventDefault()
-      if (event.dataTransfer) event.dataTransfer.dropEffect = "move"
-    }
-
-    function onItemDrop(toIndex: number, event: DragEvent) {
-      if (!props.dragEnabled || props.disabled) return
-      event.preventDefault()
-      event.stopPropagation()
-      const from = dragFromIndex.value
-      dragFromIndex.value = null
-      if (from == null || from === toIndex) return
-      const next = reorderFileRefs(refs.value, from, toIndex)
-      commitRefs(next)
-    }
-
-    function onItemDragEnd() {
-      dragFromIndex.value = null
-      draggingOver.value = false
-    }
-
-    function displayName(refValue: string): string {
-      return refValue.startsWith("local:") ? refValue.slice("local:".length) : refValue
-    }
-
-    const ocrLanguageLabel = computed(() =>
-      resolveEnumOptionLabel(props.ocrLanguage, props.ocrLanguage),
-    )
-
-    return {
-      cn,
-      noticeText,
-      resolvedCopy,
-      maxUploads,
-      refs,
-      atLimit,
-      isCard,
-      panelClass,
-      cardAspectClass,
-      draggingOver,
-      ocrLanguageLabel,
-      onPick,
-      removeAt,
-      onDragEnter,
-      onDragOver,
-      onDragLeave,
-      onDrop,
-      onItemDragStart,
-      onItemDragOver,
-      onItemDrop,
-      onItemDragEnd,
-      displayName,
-    }
-  },
+const maxUploads = computed(() => {
+  const raw = props.maxUploads
+  if (typeof raw === "number" && Number.isFinite(raw) && raw >= 1) {
+    return Math.floor(raw)
+  }
+  return 1
 })
+
+const isCard = computed(() => props.presentation !== "list")
+const refs = computed(() => parseFileRefs(props.modelValue))
+const atLimit = computed(() => refs.value.length >= maxUploads.value)
+
+const panelClass = computed(() =>
+  cn(
+    "space-y-2 rounded-md border border-default bg-elevated/40 p-3",
+    props.dragEnabled && draggingOver.value && "border-primary bg-primary/5",
+  ),
+)
+
+const cardAspectClass = computed(() => {
+  switch (props.cardAspect) {
+    case "a4":
+      return "aspect-[210/297]"
+    case "auto":
+      return "aspect-video"
+    case "id-card":
+    default:
+      return "aspect-[85.6/54]"
+  }
+})
+
+const noticeText = computed(() => {
+  const current = notice.value
+  if (!current) return ""
+  const copyText = resolvedCopy.value
+  if (current.kind === "kept") {
+    return formatMessage(
+      current.count === 1 ? copyText.noticeKeptOne : copyText.noticeKeptMany,
+      { count: current.count },
+    )
+  }
+  if (current.kind === "limit") {
+    return formatMessage(
+      current.count === 1 ? copyText.noticeLimitOne : copyText.noticeLimitMany,
+      { count: current.count },
+    )
+  }
+  return formatMessage(
+    current.rejected === 1
+      ? copyText.noticeExceededOne
+      : copyText.noticeExceededMany,
+    {
+      added: current.added,
+      rejected: current.rejected,
+      max: current.max,
+    },
+  )
+})
+
+const ocrLanguageLabel = computed(() =>
+  resolveEnumOptionLabel(props.ocrLanguage, props.ocrLanguage),
+)
+
+watch(maxUploads, (next) => {
+  if (refs.value.length > next) {
+    emit("update:modelValue", serializeFileRefs(refs.value, next) || undefined)
+    notice.value = { kind: "kept", count: next }
+  }
+})
+
+function commitRefs(next: string[], rejected = 0, added = 0) {
+  emit("update:modelValue", serializeFileRefs(next, maxUploads.value) || undefined)
+  notice.value =
+    rejected > 0
+      ? {
+          kind: "exceeded",
+          added,
+          rejected,
+          max: maxUploads.value,
+        }
+      : null
+}
+
+function addFiles(files: File[]) {
+  if (files.length === 0) return
+  const room = Math.max(0, maxUploads.value - refs.value.length)
+  if (room === 0) {
+    notice.value = { kind: "limit", count: maxUploads.value }
+    return
+  }
+  const accepted = files.slice(0, room).map((file) => `local:${file.name}`)
+  const rejected = files.length - accepted.length
+  commitRefs([...refs.value, ...accepted], rejected, accepted.length)
+}
+
+function onPick(event: Event) {
+  const input = event.target as HTMLInputElement
+  const files = Array.from(input.files ?? [])
+  input.value = ""
+  addFiles(files)
+}
+
+function removeAt(index: number) {
+  const next = refs.value.filter((_, i) => i !== index)
+  emit(
+    "update:modelValue",
+    next.length === 0 ? undefined : serializeFileRefs(next, maxUploads.value),
+  )
+  notice.value = null
+}
+
+function onDragEnter(event: DragEvent) {
+  if (!props.dragEnabled || props.disabled) return
+  event.preventDefault()
+  draggingOver.value = true
+}
+
+function onDragOver(event: DragEvent) {
+  if (!props.dragEnabled || props.disabled) return
+  event.preventDefault()
+  if (event.dataTransfer) event.dataTransfer.dropEffect = "copy"
+  draggingOver.value = true
+}
+
+function onDragLeave() {
+  draggingOver.value = false
+}
+
+function onDrop(event: DragEvent) {
+  if (!props.dragEnabled || props.disabled) return
+  event.preventDefault()
+  draggingOver.value = false
+  const files = Array.from(event.dataTransfer?.files ?? [])
+  addFiles(files)
+}
+
+function onItemDragStart(index: number, event: DragEvent) {
+  if (!props.dragEnabled || props.disabled) return
+  dragFromIndex.value = index
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = "move"
+    event.dataTransfer.setData("text/plain", String(index))
+  }
+}
+
+function onItemDragOver(event: DragEvent) {
+  if (!props.dragEnabled || props.disabled || dragFromIndex.value == null) {
+    return
+  }
+  event.preventDefault()
+  if (event.dataTransfer) event.dataTransfer.dropEffect = "move"
+}
+
+function onItemDrop(toIndex: number, event: DragEvent) {
+  if (!props.dragEnabled || props.disabled) return
+  event.preventDefault()
+  event.stopPropagation()
+  const from = dragFromIndex.value
+  dragFromIndex.value = null
+  if (from == null || from === toIndex) return
+  const next = reorderFileRefs(refs.value, from, toIndex)
+  commitRefs(next)
+}
+
+function onItemDragEnd() {
+  dragFromIndex.value = null
+  draggingOver.value = false
+}
+
+function displayName(refValue: string): string {
+  return refValue.startsWith("local:") ? refValue.slice("local:".length) : refValue
+}
 </script>
 
 <template>

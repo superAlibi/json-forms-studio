@@ -1,29 +1,27 @@
-<script lang="ts">
-import { defineComponent } from "vue"
+<script setup lang="ts">
+import { computed } from "vue"
 import { rendererProps } from "@jsonforms/vue"
 import type { ControlElement } from "@jsonforms/core"
 import { useControlBinding } from "../../useControl"
 
-export default defineComponent({
-  name: "NuxtUiStringControl",
-  props: {
-    ...rendererProps<ControlElement>(),
-  },
-  setup(props) {
-    return useControlBinding(props as unknown as Record<string, unknown>)
-  },
-  computed: {
-    textValue(): string {
-      const data = this.control?.data
-      return data == null ? "" : String(data)
-    },
-  },
-  methods: {
-    onInput(value: string | number) {
-      this.handleChange(this.control.path, String(value))
-    },
-  },
+defineOptions({ name: "NuxtUiStringControl" })
+
+const props = defineProps({
+  ...rendererProps<ControlElement>(),
 })
+
+const { control, handleChange } = useControlBinding(
+  props as unknown as Record<string, unknown>,
+)
+
+const textValue = computed(() => {
+  const data = control.value?.data
+  return data == null ? "" : String(data)
+})
+
+function onInput(value: string | number) {
+  handleChange(control.value.path, String(value))
+}
 </script>
 
 <template>

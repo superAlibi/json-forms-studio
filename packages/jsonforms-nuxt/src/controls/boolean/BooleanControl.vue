@@ -1,23 +1,21 @@
-<script lang="ts">
-import { defineComponent } from "vue"
+<script setup lang="ts">
 import { rendererProps } from "@jsonforms/vue"
 import type { ControlElement } from "@jsonforms/core"
 import { useControlBinding } from "../../useControl"
 
-export default defineComponent({
-  name: "NuxtUiBooleanControl",
-  props: {
-    ...rendererProps<ControlElement>(),
-  },
-  setup(props) {
-    return useControlBinding(props as unknown as Record<string, unknown>)
-  },
-  methods: {
-    onToggle(value: boolean | "indeterminate") {
-      this.handleChange(this.control.path, value === true)
-    },
-  },
+defineOptions({ name: "NuxtUiBooleanControl" })
+
+const props = defineProps({
+  ...rendererProps<ControlElement>(),
 })
+
+const { control, handleChange } = useControlBinding(
+  props as unknown as Record<string, unknown>,
+)
+
+function onToggle(value: boolean | "indeterminate") {
+  handleChange(control.value.path, value === true)
+}
 </script>
 
 <template>

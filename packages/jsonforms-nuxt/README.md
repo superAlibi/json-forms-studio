@@ -29,7 +29,7 @@ export interface FileRefControlProps {
 export const fileRefProps = propsToSchema<FileRefControlProps>()
 ```
 
-Wire `@jfs/props-schema`’s Vite plugin with **directory** `input` / optional `output` (see `vite.config.ts`). Do **not** `export { propsSchema } from "./generated/..."`.
+Wire `@jfs/props-schema`’s Vite plugin with **directory** `input` / optional `output` (see `vite.config.ts`). Do **not** `export { propsSchema } from "./generated/..."`. Optional `src/.props-schema/*.json` scan artifacts are gitignored debug output only — not part of the public API.
 
 **Founding scope:** serializable props only — no function props / runtime callbacks via designer options (ADR-0016).
 
