@@ -2,48 +2,57 @@
 
 Monorepo for a [JSON Forms](https://jsonforms.io/) **ui-schema designer**.
 
-This product designs and exports **ui-schema** (bound to an existing json-schema). Designer packages do **not** ship a live form preview or JSON Forms runtime adapters — rendering demos live in the Starlight docs app as **tutorials only**.
+This product designs and exports **ui-schema** (bound to an existing json-schema). Designer packages do **not** ship a live form preview or JSON Forms runtime adapters — rendering demos live in the Starlight docs app and the standalone playground as **tutorials / consumers only**.
+
+**Founding scope:** control options are **JSON-serializable only** (`propsSchema` → `uiSchema.options`). Function / memory-bound props are intentionally unsupported.
 
 - **Repository:** `json-forms-studio`
 - **npm scope:** `@jfs`
-- **Vue headless:** `@jfs/vue` (uiless — state / slots / DnD / i18n)
-- **Vue chrome skins:** `@jfs/vue-nuxt` (Tailwind + `cn`), `@jfs/vue-shadcn` (skeleton; Tailwind + `cn`)
-- **Compat:** `@jfs/vue-nuxt` re-exports `@jfs/vue-nuxt`
+- **Primary tooling:** `@jfs/props-schema` (Vite plugin / `propsToSchema`)
+- **Vue headless:** `@jfs/vue`
+- **Vue chrome skins:** `@jfs/vue-nuxt`, `@jfs/vue-shadcn`
 - **React designer:** `@jfs/react-shadcn`
+- **Optional JSON Forms UI library:** `@jfs/jsonforms-nuxt`
 - **Docs + demos:** `apps/docs` (Astro Starlight)
-- **JSON Forms Nuxt UI controls:** `@jfs/jsonforms-nuxt` (consumer renderer library; not part of the designer packages)
-- **file-ref playground:** `apps/playground` (standalone Nuxt app; consumes `@jfs/jsonforms-nuxt`)
-- **Extension API:** `defineRender` in `@jfs/core` (palette / designArea / inspector)
+- **Playground:** `apps/playground` (standalone Nuxt host)
+- **Extension API:** `defineRender` / `defineOptionsRender` in `@jfs/core`
 
 ## Layout
 
 | Path | Package | Role |
 | --- | --- | --- |
+| `packages/props-schema` | `@jfs/props-schema` | propsToSchema Vite plugin / CLI |
 | `packages/core` | `@jfs/core` | Document model, commands, `defineRender` |
 | `packages/vue` | `@jfs/vue` | Headless Vue designer core (no UI library) |
 | `packages/vue-nuxt` | `@jfs/vue-nuxt` | Nuxt UI skin (Tailwind, exports `cn`) |
 | `packages/vue-shadcn` | `@jfs/vue-shadcn` | shadcn-vue skin skeleton (Tailwind, exports `cn`) |
-| `packages/jsonforms-nuxt` | `@jfs/jsonforms-nuxt` | Nuxt UI JSON Forms controls and layouts (Tailwind, exports `cn`) |
-| `packages/vue-nuxt` | `@jfs/vue-nuxt` | Compat re-export → `@jfs/vue-nuxt` |
 | `packages/react-shadcn` | `@jfs/react-shadcn` | React designer styled with plain CSS |
-| `apps/docs` | `@jfs/docs` | Starlight docs + per-framework demos / tutorials |
-| `apps/playground` | `@jfs/playground` | Standalone Nuxt host that consumes `@jfs/jsonforms-nuxt` |
+| `packages/jsonforms-nuxt` | `@jfs/jsonforms-nuxt` | Optional Nuxt UI JSON Forms controls |
+| `apps/docs` | `@jfs/docs` | Starlight docs + per-framework demos |
+| `apps/playground` | `@jfs/playground` | Designer + JSON Forms consumer host |
 
-See [ADR-0012](./docs/adr/0012-vue-uiless-and-ui-packages.md) for designer package boundaries. JSON Forms Nuxt UI renderers live in `@jfs/jsonforms-nuxt`, outside the designer packages. There is no `@jfs/preview-*` package.
+See [ADR-0012](./docs/adr/0012-vue-uiless-and-ui-packages.md) and [ADR-0016](./docs/adr/0016-control-props-schema-adapter-split.md). There is no `@jfs/preview-*` or `@jfs/designer-nuxt-ui` package.
 
 ## Prerequisites
 
 - Node.js ≥ 20
 - [pnpm](https://pnpm.io/) 10.x
 
-## Quick start
+## Quick start (workspace)
 
 ```bash
 pnpm install
 pnpm --filter @jfs/core build
-pnpm dev              # apps/docs → http://127.0.0.1:4330
-pnpm dev:playground   # apps/playground → http://127.0.0.1:4340
+pnpm --filter @jfs/docs dev   # or: pnpm dev
 ```
+
+Docs prefer **`http://127.0.0.1:4330`**.
+
+```bash
+pnpm --filter @jfs/playground dev   # or: pnpm dev:playground
+```
+
+Playground: **`http://127.0.0.1:4340`** (file-ref + propsSchema options).
 
 Other scripts:
 
@@ -55,6 +64,7 @@ pnpm test
 
 ## Docs
 
+- Tutorial path (in the docs site): Minimal → Left panel → Middle panel → Right panel
 - [`docs/project-context.md`](./docs/project-context.md)
 - [`docs/adr/`](./docs/adr/)
-- [`docs/spec/ui-schema-designer.md`](./docs/spec/ui-schema-designer.md)
+- [`docs/spec/`](./docs/spec/)

@@ -7,16 +7,6 @@ description: Smallest runnable DesignerShell host with the default chrome.
 
 Mount the default designer shell with almost no customization — three panes, sample schema loaders in the **host** toolbar, no `renderers` overrides.
 
-## Install (workspace)
-
-```bash
-pnpm install
-pnpm --filter @jfs/core build
-pnpm --filter @jfs/docs dev
-```
-
-Docs prefer `http://127.0.0.1:4330`.
-
 ## Vue · `@jfs/vue-nuxt`
 
 ```vue
@@ -63,4 +53,4 @@ export function App() {
 | --- | --- |
 | Vue · minimal (full-bleed demo layout) | [`/demos/vue-designer/`](/demos/vue-designer/) |
 | React · minimal | [`/demos/react-designer/`](/demos/react-designer/) |
-| file-ref + propsSchema options (JSON Forms consumer) | Playground `pnpm --filter @jfs/playground dev` → `http://127.0.0.1:4340` |
+| file-ref + propsSchema options (JSON Forms consumer) | Playground `http://127.0.0.1:4340` (see repo root README) |

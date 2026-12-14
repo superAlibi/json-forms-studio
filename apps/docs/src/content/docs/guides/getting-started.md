@@ -1,6 +1,6 @@
 ---
 title: Getting started
-description: Install workspace packages and open the Starlight docs/demos app.
+description: Product boundary, tutorial path, and how docs relate to demos.
 ---
 
 ## Product boundary
@@ -13,6 +13,8 @@ description: Install workspace packages and open the Starlight docs/demos app.
 **Founding scope:** serializable `propsSchema` → `uiSchema.options` only (ADR-0016).
 
 Demos may still **show** JSON Forms consumer preview. Tutorials for those live in docs and the **playground** — not shared Starlight chrome.
+
+Local install / `pnpm` scripts live in the **repository root README**, not on this site.
 
 ## Tutorial path (read in order)
 
@@ -34,22 +36,6 @@ Demos may still **show** JSON Forms consumer preview. Tutorials for those live i
 | `packages/jsonforms-nuxt` | `@jfs/jsonforms-nuxt` | Optional JSON Forms UI library |
 | `apps/docs` | `@jfs/docs` | Astro Starlight docs + demos |
 | `apps/playground` | `@jfs/playground` | Designer + JSON Forms consumer host |
-
-## Develop
-
-```bash
-pnpm install
-pnpm --filter @jfs/core build
-pnpm --filter @jfs/docs dev
-```
-
-Open `http://127.0.0.1:4330` (preferred local docs port).
-
-```bash
-pnpm --filter @jfs/playground dev
-```
-
-Open `http://127.0.0.1:4340` for file-ref + propsSchema options.
 
 ## Docs vs demos
 
