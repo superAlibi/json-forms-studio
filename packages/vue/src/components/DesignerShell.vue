@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Headless (uiless) DesignerShell — layout + slots, no UI library.
- * Skins (`@jfs/vue-nuxt-ui`, `@jfs/vue-shadcn`) supply chrome components.
+ * Skins (`@jfs/vue-nuxt`, `@jfs/vue-shadcn`) supply chrome components.
  * Hosts may fill `#palette` / `#designArea` / `#inspector` / `#stepsBar`
  * or rely on defineRender entries + empty placeholders.
  */

@@ -1,5 +1,5 @@
 {
-  "name": "@jfs/jsonforms-nuxt-ui",
+  "name": "@jfs/jsonforms-nuxt",
   "version": "0.0.0",
   "private": true,
   "description": "Nuxt UI component library for JSON Forms (controls + testers). Uses @jfs/props-schema Vite plugin; separate from designer packages.",

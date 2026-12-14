@@ -1,8 +1,8 @@
 {
-  "name": "@jfs/designer-react-css",
+  "name": "@jfs/react-shadcn",
   "version": "0.0.0",
   "private": true,
-  "description": "React designer chrome styled with plain CSS (no component library)",
+  "description": "React designer chrome (@jfs/react-shadcn); styled with plain CSS pending fuller shadcn alignment",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",

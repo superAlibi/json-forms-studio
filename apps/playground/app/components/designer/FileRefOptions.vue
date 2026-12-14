@@ -6,7 +6,7 @@ import {
   listOptionFields,
   readOptionValue,
 } from "@jfs/props-schema/options"
-import { fileRefProps } from "@jfs/jsonforms-nuxt-ui"
+import { fileRefProps } from "@jfs/jsonforms-nuxt"
 import { usePlaygroundI18n } from "../../i18n/usePlaygroundI18n"
 
 const props = defineProps<OptionsSlotProps>()

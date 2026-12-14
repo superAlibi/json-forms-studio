@@ -54,11 +54,11 @@ Do not confuse the two. Custom designer slots receive ui-schema editing context 
 
 ## propsSchema tooling + optional companions
 
-**Primary product** is `@jfs/props-schema` (Vite plugin). Install it in **your** monorepo, author a **UI component library** (directory of controls) with `propsToSchema(...)` exports, then optionally use or mirror `@jfs/jsonforms-nuxt-ui`.
+**Primary product** is `@jfs/props-schema` (Vite plugin). Install it in **your** monorepo, author a **UI component library** (directory of controls) with `propsToSchema(...)` exports, then optionally use or mirror `@jfs/jsonforms-nuxt`.
 
 **Founding scope:** serializable props only via `propsSchema` / `uiSchema.options`. Function props are intentionally unsupported. See [propsSchema Vite plugin](/guides/props-schema-vite-plugin/) and ADR-0016.
 
-In-repo demo: file-ref lives **inside** `@jfs/jsonforms-nuxt-ui` (no separate `control-file-ref-*` package). Playground options consume `fileRefProps`.
+In-repo demo: file-ref lives **inside** `@jfs/jsonforms-nuxt` (no separate `control-file-ref-*` package). Playground options consume `fileRefProps`.
 
 ```bash
 pnpm --filter @jfs/playground dev

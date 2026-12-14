@@ -6,7 +6,7 @@
 
 ## Context
 
-`@jfs/designer-nuxt-ui` 同时承担了 **Vue 设计器行为（状态 / 槽位 / DnD / i18n）** 与 **Nuxt UI chrome**。这会：
+`@jfs/vue-nuxt` 同时承担了 **Vue 设计器行为（状态 / 槽位 / DnD / i18n）** 与 **Nuxt UI chrome**。这会：
 
 1. 把 `@nuxt/ui` 绑进所有 Vue 宿主路径，阻塞 shadcn-vue 等换皮；
 2. 模糊「产品只编辑 **ui-schema**」与「JSON Forms 运行时渲染」的边界。
@@ -32,7 +32,7 @@ Headless `DesignerShell` 以 **具名插槽 / 默认无样式控件** 组织三�
 
 | 包名 | 目录 | 职责 |
 | --- | --- | --- |
-| **`@jfs/vue-nuxt-ui`** | `packages/vue-nuxt-ui` | Nuxt UI 实现的默认调色板 / 画布 / 检查器 / Steps chrome；peer：`vue`、`@nuxt/ui`；依赖 `@jfs/vue` |
+| **`@jfs/vue-nuxt`** | `packages/vue-nuxt` | Nuxt UI 实现的默认调色板 / 画布 / 检查器 / Steps chrome；peer：`vue`、`@nuxt/ui`；依赖 `@jfs/vue` |
 | **`@jfs/vue-shadcn`** | `packages/vue-shadcn` | shadcn-vue 皮肤（本阶段 **骨架**：导出占位与接线说明，后续填组件） |
 
 **Tailwind + `cn`（所有 chrome 皮肤包强制）：**
@@ -44,15 +44,17 @@ Headless `DesignerShell` 以 **具名插槽 / 默认无样式控件** 组织三�
 3. **`@jfs/vue`（headless）不依赖 Tailwind**，不导出 `cn`——避免把样式工具链绑进无 UI 核心。
 4. 两皮肤包各自实现/依赖同一约定的 `cn`（可复制同一小实现）；不另起 `@jfs/preview-*` 式聚合包。
 
-v1 推荐宿主路径：`@jfs/vue` + `@jfs/vue-nuxt-ui`（与 ADR-0006「chrome 优先 Nuxt UI」一致）。
+v1 推荐宿主路径：`@jfs/vue` + `@jfs/vue-nuxt`（与 ADR-0006「chrome 优先 Nuxt UI」一致）。
 
-### 3. 兼容层：`@jfs/designer-nuxt-ui`
+### 3. 无独立 compat 再导出包
 
-- **薄封装**：依赖并 **再导出** `@jfs/vue-nuxt-ui`（及必要的 `@jfs/vue` / `@jfs/core` 符号）。包名 `@jfs/designer-nuxt-ui` 标明所用 UI 库为 Nuxt UI。
-- 新代码优先直接依赖 `@jfs/vue` + 所选皮肤包。
-- 不在 `@jfs/designer-nuxt-ui` 内再堆 Nuxt UI 实现源码（实现迁到 `vue-nuxt-ui`）。
+宿主直接依赖 `@jfs/vue` + `@jfs/vue-nuxt`（或 `@jfs/vue-shadcn`）。历史上的 `@jfs/designer-nuxt-ui` 兼容再导出 **已删除**（2026-12-14）。
 
-### 4. 不发布 JSON Forms 适配包（产品边界）
+### 4. JSON Forms 适配包边界
+
+> 注：后继 ADR-0016 允许可选 companion `@jfs/jsonforms-nuxt`；设计器产品面仍不内置表单预览。
+
+本仓库设计器产品是 **ui-schema 设计器**：
 
 本仓库产品是 **ui-schema 设计器**，**不**把 JSON Forms 运行时纳入 `@jfs` 产品包装：
 
@@ -69,30 +71,33 @@ v1 推荐宿主路径：`@jfs/vue` + `@jfs/vue-nuxt-ui`（与 ADR-0006「chrome 
        ↑
 @jfs/vue           — Vue headless（uiless）设计器核心
        ↑
-@jfs/vue-nuxt-ui / @jfs/vue-shadcn   — chrome 皮肤（Tailwind + cn）
-       ↑
-@jfs/designer-nuxt-ui  — 兼容再导出（→ vue-nuxt-ui）
+@jfs/vue-nuxt / @jfs/vue-shadcn   — chrome 皮肤（Tailwind + cn）
+@jfs/react-shadcn                 — React 设计器 chrome
 
-apps/docs          — Starlight + demos（可本地演示 JSON Forms；不发包）
+@jfs/jsonforms-nuxt               — 可选 JSON Forms UI 组件库（ADR-0016）
+@jfs/props-schema                 — propsToSchema 构建工具（ADR-0016）
+
+apps/docs          — Starlight + demos
 ```
 
 ## Consequences
 
 - **正向**：换皮可按包发布；`@jfs/vue` 可在无 Nuxt UI 的宿主中使用；产品面保持 **ui-schema only**，不背负 JSON Forms renderer 矩阵。
-- **代价**：包数量增加；需维护 `designer-vue` 兼容层直至文档/demos 切到新名；shadcn 初期为骨架。
-- **明确不做**：不把 UI 库类型泄漏进 `@jfs/core`；不把 JSON Forms / Tailwind / `cn` 绑进 `@jfs/vue`；**不**发布 `@jfs/jsonforms-*`；不合并本骨架 PR（除非用户明确要求）。
+- **代价**：包数量增加；shadcn / react-shadcn 初期可为骨架。
+- **明确不做**：不把 UI 库类型泄漏进 `@jfs/core`；不把 JSON Forms / Tailwind / `cn` 绑进 `@jfs/vue`；不恢复 `designer-nuxt-ui` 兼容层。
 
 ## Alternatives considered
 
 | 方案 | 结论 |
 | --- | --- |
 | 仅在 `designer-vue` 内用条件编译换皮 | 否 — 无法独立 npm 版本化与 peer 依赖 |
-| 命名 `@jfs/designer-nuxt-ui-core` | 否 — 用户偏好 `@jfs/vue`（headless） |
-| 发布 `@jfs/jsonforms-*` 运行时适配包 | **否决** — 产品不涵盖 JSON Forms；demos/tutorials 本地即可 |
+| 命名 `@jfs/vue-nuxt-core` | 否 — 用户偏好 `@jfs/vue`（headless） |
+| 发布 `@jfs/jsonforms-*` 运行时适配包 | 设计器产品面否决内置预览；后继 ADR-0016 允许可选 companion `@jfs/jsonforms-nuxt` |
 | `@jfs/preview-*` | **否决**（ADR-0007） |
 
 ## Changelog
 
-- 2026-12-10：Accepted；落地 `@jfs/vue` / `@jfs/vue-nuxt-ui` / `@jfs/vue-shadcn` 与 `designer-vue` 兼容再导出。
+- 2026-12-10：Accepted；落地 `@jfs/vue` / `@jfs/vue-nuxt` / `@jfs/vue-shadcn` 与 `designer-vue` 兼容再导出。
 - 2026-12-10：Chrome 皮肤包约定 Tailwind CSS，并导出 `cn`（clsx + tailwind-merge）。
-- 2026-12-10：用户确认 **不** 把 JSON Forms 纳入产品包装；撤回 `@jfs/jsonforms-*`；demos 仅教程展示。
+- 2026-12-10：用户确认设计器产品面 **不** 内置 JSON Forms 预览；demos 可教程展示。  
+- 2026-12-14：删除 `@jfs/designer-nuxt-ui` compat；皮肤包名 `@jfs/vue-nuxt`；可选 companion `@jfs/jsonforms-nuxt`（ADR-0016）。

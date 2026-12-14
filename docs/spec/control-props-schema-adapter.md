@@ -13,8 +13,8 @@ UI 控件设计器可配置面 **故意不支持** 函数 props 与运行时内�
 | --- | --- |
 | **主产品** | `@jfs/props-schema`：Vite 插件扫描组件库目录中的 `propsToSchema` |
 | **消费者 UI 库** | 一组控件（directory），导出 `propsToSchema` markers + components |
-| **可选 companion** | `@jfs/jsonforms-nuxt-ui`：本仓 JSON Forms Nuxt UI 组件库 |
-| **设计器** | `@jfs/vue*` / `@jfs/designer-*`（与 jsonforms 库分离） |
+| **可选 companion** | `@jfs/jsonforms-nuxt`：本仓 JSON Forms Nuxt UI 组件库 |
+| **设计器** | `@jfs/vue*` / `@jfs/react-shadcn`（与 jsonforms 库分离） |
 
 ## 用法流
 
@@ -53,7 +53,7 @@ export const fileRefProps = propsToSchema<FileRefControlProps>()
 
 ## 本仓演示
 
-file-ref 控件与 `fileRefProps` 住在 `@jfs/jsonforms-nuxt-ui`（**无**独立 `control-file-ref-*` 包）。
+file-ref 控件与 `fileRefProps` 住在 `@jfs/jsonforms-nuxt`（**无**独立 `control-file-ref-*` 包）。
 
 ```bash
 pnpm --filter @jfs/playground dev

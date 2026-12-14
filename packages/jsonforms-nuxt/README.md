@@ -1,6 +1,6 @@
-# `@jfs/jsonforms-nuxt-ui`
+# `@jfs/jsonforms-nuxt`
 
-Nuxt UI **component library** for [JSON Forms](https://jsonforms.io/) — a **directory of controls/layouts**, not a one-file package. Separate from designer packages (`@jfs/vue*`, `@jfs/designer-*`).
+Nuxt UI **component library** for [JSON Forms](https://jsonforms.io/) — a **directory of controls/layouts**, not a one-file package. Separate from designer packages (`@jfs/vue*`, `@jfs/react-shadcn`).
 
 ## Authoring props (propsToSchema)
 
@@ -30,5 +30,5 @@ Wire `@jfs/props-schema`’s Vite plugin with **directory** `input` / optional `
 
 ```ts
 import { JsonForms } from "@jsonforms/vue"
-import { nuxtUiRenderers, fileRefProps } from "@jfs/jsonforms-nuxt-ui"
+import { nuxtUiRenderers, fileRefProps } from "@jfs/jsonforms-nuxt"
 ```

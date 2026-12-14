@@ -15,9 +15,9 @@
   },
   "dependencies": {
     "@jfs/core": "workspace:*",
-    "@jfs/jsonforms-nuxt-ui": "workspace:*",
+    "@jfs/jsonforms-nuxt": "workspace:*",
     "@jfs/props-schema": "workspace:*",
-    "@jfs/vue-nuxt-ui": "workspace:*",
+    "@jfs/vue-nuxt": "workspace:*",
     "@jsonforms/core": "3.6.0",
     "@jsonforms/vue": "3.6.0",
     "@nuxt/ui": "^4.3.0",

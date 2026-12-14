@@ -35,12 +35,12 @@ importers:
       '@jfs/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@jfs/designer-nuxt-ui':
+      '@jfs/react-shadcn':
         specifier: workspace:*
-        version: link:../../packages/designer-nuxt-ui
-      '@jfs/designer-react-css':
+        version: link:../../packages/react-shadcn
+      '@jfs/vue-nuxt':
         specifier: workspace:*
-        version: link:../../packages/designer-react-css
+        version: link:../../packages/vue-nuxt
       '@jsonforms/core':
         specifier: 3.6.0
         version: 3.6.0
@@ -111,15 +111,15 @@ importers:
       '@jfs/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@jfs/jsonforms-nuxt-ui':
+      '@jfs/jsonforms-nuxt':
         specifier: workspace:*
-        version: link:../../packages/jsonforms-nuxt-ui
+        version: link:../../packages/jsonforms-nuxt
       '@jfs/props-schema':
         specifier: workspace:*
         version: link:../../packages/props-schema
-      '@jfs/vue-nuxt-ui':
+      '@jfs/vue-nuxt':
         specifier: workspace:*
-        version: link:../../packages/vue-nuxt-ui
+        version: link:../../packages/vue-nuxt
       '@jsonforms/core':
         specifier: 3.6.0
         version: 3.6.0
@@ -158,60 +158,7 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
-  packages/designer-nuxt-ui:
-    dependencies:
-      '@jfs/core':
-        specifier: workspace:*
-        version: link:../core
-      '@jfs/vue':
-        specifier: workspace:*
-        version: link:../vue
-      '@jfs/vue-nuxt-ui':
-        specifier: workspace:*
-        version: link:../vue-nuxt-ui
-    devDependencies:
-      '@nuxt/ui':
-        specifier: ^4.3.0
-        version: 4.13.1(24f10e72d4d90bd9e6fbf89d079bf931)
-      '@types/node':
-        specifier: ^26.6.11
-        version: 26.6.11
-      tailwindcss:
-        specifier: ^4.1.0
-        version: 4.3.5
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-      vue:
-        specifier: ^3.5.0
-        version: 3.5.47(typescript@5.9.3)
-      vue-tsc:
-        specifier: ^2.2.0
-        version: 2.2.12(typescript@5.9.3)
-
-  packages/designer-react-css:
-    dependencies:
-      '@jfs/core':
-        specifier: workspace:*
-        version: link:../core
-    devDependencies:
-      '@types/react':
-        specifier: ^18.3.18
-        version: 18.3.32
-      '@types/react-dom':
-        specifier: ^18.3.5
-        version: 18.3.7(@types/react@18.3.32)
-      react:
-        specifier: ^18.3.1
-        version: 18.3.1
-      react-dom:
-        specifier: ^18.3.1
-        version: 18.3.1(react@18.3.1)
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-
-  packages/jsonforms-nuxt-ui:
+  packages/jsonforms-nuxt:
     dependencies:
       '@jfs/props-schema':
         specifier: workspace:*
@@ -267,6 +214,28 @@ importers:
         specifier: ^4.23.15
         version: 4.23.15
 
+  packages/react-shadcn:
+    dependencies:
+      '@jfs/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      '@types/react':
+        specifier: ^18.3.18
+        version: 18.3.32
+      '@types/react-dom':
+        specifier: ^18.3.5
+        version: 18.3.7(@types/react@18.3.32)
+      react:
+        specifier: ^18.3.1
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.3.1
+        version: 18.3.1(react@18.3.1)
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
   packages/vue:
     dependencies:
       '@jfs/core':
@@ -286,7 +255,7 @@ importers:
         specifier: ^2.2.0
         version: 2.2.12(typescript@5.9.3)
 
-  packages/vue-nuxt-ui:
+  packages/vue-nuxt:
     dependencies:
       '@jfs/core':
         specifier: workspace:*

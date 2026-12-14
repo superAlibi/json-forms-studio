@@ -1,7 +1,7 @@
 /**
  * @jfs/vue — headless (uiless) Vue designer core.
  * Behavior, slots, state, DnD, i18n — no Nuxt UI / shadcn / JSON Forms renderer deps.
- * Pair with `@jfs/vue-nuxt-ui` or `@jfs/vue-shadcn` for chrome skins.
+ * Pair with `@jfs/vue-nuxt` or `@jfs/vue-shadcn` for chrome skins.
  */
 export { default as DesignerShell } from "./components/DesignerShell.vue"
 

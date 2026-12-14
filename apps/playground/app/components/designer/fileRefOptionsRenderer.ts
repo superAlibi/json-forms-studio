@@ -7,7 +7,7 @@ import {
   schemaTypeIs,
   uiSchemaIsControl,
   type DesignerRendererEntry,
-} from "@jfs/vue-nuxt-ui"
+} from "@jfs/vue-nuxt"
 import FileRefOptions from "./FileRefOptions.vue"
 
 /**

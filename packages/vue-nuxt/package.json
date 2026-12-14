@@ -1,8 +1,8 @@
 {
-  "name": "@jfs/vue-nuxt-ui",
+  "name": "@jfs/vue-nuxt",
   "version": "0.0.0",
   "private": true,
-  "description": "Nuxt UI chrome skin for @jfs/vue headless designer",
+  "description": "Nuxt UI chrome skin for @jfs/vue headless designer (@jfs/vue-nuxt)",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"

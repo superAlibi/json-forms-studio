@@ -19,7 +19,7 @@
 
 主交付是 **构建 / 编译期工具** `@jfs/props-schema`：消费者在自己的 monorepo 里维护 **UI 组件库**（一组控件，而不是一文件一包），用 Vite 插件扫描 `propsToSchema(...)` 导出并生成 propsSchema。
 
-本仓 `@jfs/jsonforms-nuxt-ui` 是可选的 JSON Forms **UI 组件库**（目录级控件集合 + tester 注册），不是「每个控件一个 npm 包」。设计器 chrome 仍在 `@jfs/vue*` / `@jfs/designer-*`。
+本仓 `@jfs/jsonforms-nuxt` 是可选的 JSON Forms **UI 组件库**（目录级控件集合 + tester 注册），不是「每个控件一个 npm 包」。设计器 chrome 在 `@jfs/vue` + `@jfs/vue-nuxt` / `@jfs/vue-shadcn`，以及 `@jfs/react-shadcn`。
 
 ## Decision
 
@@ -32,16 +32,17 @@
    - CLI：`jfs-props-schema scan --input <dir>`。
 
 2. **JSON Forms UI 库是组件集合**  
-   - 例：`@jfs/jsonforms-nuxt-ui` 内含多个 controls + `fileRefProps` 等 marker。  
-   - **不**单独维护 `@jfs/control-file-ref-nuxt-ui` 这类一控件一包。  
+   - 例：`@jfs/jsonforms-nuxt` 内含多个 controls + `fileRefProps` 等 marker。  
+   - **不**单独维护一控件一包。  
    - 库可同时拥有 tester 注册（`nuxtUiRenderers`）。
 
 3. **设计器包独立**  
-   - `@jfs/vue`（headless）+ `@jfs/vue-nuxt-ui` / `@jfs/vue-shadcn`（皮肤）+ `@jfs/designer-nuxt-ui`（compat 再导出）。  
+   - `@jfs/vue`（headless）+ `@jfs/vue-nuxt` / `@jfs/vue-shadcn`（皮肤）+ `@jfs/react-shadcn`（React）。  
+   - **不**再保留 `@jfs/designer-nuxt-ui` 兼容再导出；宿主直接依赖皮肤包。  
    - 不与 jsonforms UI 库合并。
 
 4. **用法流**  
-   安装 Vite 插件 → 在消费者组件库目录写控件 + `propsToSchema` →（可选）使用/仿照 `@jfs/jsonforms-*` → 设计器 options 消费 marker 导出的 schema。
+   安装 Vite 插件 → 在消费者组件库目录写控件 + `propsToSchema` →（可选）使用/仿照 `@jfs/jsonforms-nuxt` → 设计器 options 消费 marker 导出的 schema。
 
 ## Package inventory（本仓）
 
@@ -50,12 +51,12 @@
 | `@jfs/props-schema` | 主产品：Vite 插件 / CLI | 是 |
 | `@jfs/core` | 设计器文档模型 | 是 |
 | `@jfs/vue` | Headless 设计器 | 是 |
-| `@jfs/vue-nuxt-ui` | Nuxt UI 设计器皮肤 | 是 |
+| `@jfs/vue-nuxt` | Nuxt UI 设计器皮肤 | 是 |
 | `@jfs/vue-shadcn` | shadcn 设计器皮肤骨架 | 是 |
-| `@jfs/designer-nuxt-ui` | **兼容再导出** → vue-nuxt-ui（有意保留，非重复实现） | 是 |
-| `@jfs/designer-react-css` | React 设计器 | 是 |
-| `@jfs/jsonforms-nuxt-ui` | JSON Forms Nuxt UI **组件库** | 是 |
-| ~~`@jfs/control-file-ref-nuxt-ui`~~ | 一控件一包 demo | **已删除**，并入 jsonforms-nuxt-ui |
+| `@jfs/react-shadcn` | React 设计器 | 是 |
+| `@jfs/jsonforms-nuxt` | JSON Forms Nuxt UI **组件库** | 是 |
+| ~~`@jfs/designer-nuxt-ui`~~ | 曾为 vue-nuxt 兼容再导出 | **已删除** |
+| ~~`@jfs/control-file-ref-nuxt-ui`~~ | 一控件一包 demo | **已删除**，并入 jsonforms-nuxt |
 
 ## Consequences
 
@@ -65,4 +66,5 @@
 
 ## Changelog
 
-- 2026-12-14：Accepted；propsToSchema + 目录扫描；删除 control-file-ref 包；立项初衷写明。
+- 2026-12-14：Accepted；propsToSchema + 目录扫描；删除 control-file-ref 包；立项初衷写明。  
+- 2026-12-14：包改名 — 删除 `designer-nuxt-ui`；`vue-nuxt-ui`→`vue-nuxt`；`jsonforms-nuxt-ui`→`jsonforms-nuxt`；`designer-react-css`→`react-shadcn`。

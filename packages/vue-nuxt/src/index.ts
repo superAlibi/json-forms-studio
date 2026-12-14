@@ -1,5 +1,5 @@
 /**
- * @jfs/vue-nuxt-ui — Nuxt UI chrome skin over `@jfs/vue` headless core.
+ * @jfs/vue-nuxt — Nuxt UI chrome skin over `@jfs/vue` headless core.
  * Targets Tailwind CSS; exports `cn` (clsx + tailwind-merge).
  */
 export { default as DesignerShell } from "./components/DesignerShell.vue"

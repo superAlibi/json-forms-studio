@@ -121,7 +121,7 @@ Also available: `createRenderRegistry`, `mergeRendererEntries`, `NOT_APPLICABLE`
 
 ```vue
 <script setup lang="ts">
-import { DesignerShell, defineRender, rankWith, isSlot } from "@jfs/designer-nuxt-ui"
+import { DesignerShell, defineRender, rankWith, isSlot } from "@jfs/vue-nuxt"
 import { markRaw } from "vue"
 import MyPalette from "./MyPalette.vue"
 
@@ -143,7 +143,7 @@ const renderers = [
 ### React
 
 ```tsx
-import { DesignerShell, defineRender, rankWith, isSlot } from "@jfs/designer-react-css"
+import { DesignerShell, defineRender, rankWith, isSlot } from "@jfs/react-shadcn"
 import { MyPalette } from "./MyPalette"
 
 const renderers = [

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { JsonForms } from "@jsonforms/vue"
 import type { JsonSchema, UISchemaElement } from "@jsonforms/core"
-import { nuxtUiRenderers } from "@jfs/jsonforms-nuxt-ui"
+import { nuxtUiRenderers } from "@jfs/jsonforms-nuxt"
 
 defineProps<{
   schema: Record<string, unknown>

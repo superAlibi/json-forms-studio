@@ -19,7 +19,7 @@
 | 包 | 职责 |
 | --- | --- |
 | `@jfs/props-schema` | **主产品**：目录扫描 `propsToSchema` 的 Vite 插件 |
-| `@jfs/jsonforms-nuxt-ui` | JSON Forms Nuxt UI **组件库**（含 file-ref 控件 + `fileRefProps` + testers） |
+| `@jfs/jsonforms-nuxt` | JSON Forms Nuxt UI **组件库**（含 file-ref 控件 + `fileRefProps` + testers） |
 | `apps/playground` | `defineRender` options 槽 + JSON Forms 预览 |
 
 **无**独立 `@jfs/control-file-ref-*` 包。消费者应在自己的 UI 组件库目录中用同一插件模式。
@@ -42,11 +42,11 @@ defineRender({
 })
 ```
 
-`options` 槽的 tester 与 renderer props 包含选中 `uiSchema` 与解析后的 `jsonSchema`。面板从 `@jfs/jsonforms-nuxt-ui` 的 `fileRefProps`（`propsToSchema` → 插件生成）列出字段（当前为 `maxUploads`），把用户输入写到该 Control 的 `options.*`。
+`options` 槽的 tester 与 renderer props 包含选中 `uiSchema` 与解析后的 `jsonSchema`。面板从 `@jfs/jsonforms-nuxt` 的 `fileRefProps`（`propsToSchema` → 插件生成）列出字段（当前为 `maxUploads`），把用户输入写到该 Control 的 `options.*`。
 
 ## 消费
 
-playground 把当前步骤的 panel ui-schema 传给 `@jsonforms/vue`。renderer set 来自 `@jfs/jsonforms-nuxt-ui`。
+playground 把当前步骤的 panel ui-schema 传给 `@jsonforms/vue`。renderer set 来自 `@jfs/jsonforms-nuxt`。
 
 file-ref renderer 的 tester 要求 string control 且 schema `format === "file-ref"`，rank 高于普通 string control。渲染时读取 `uischema.options.maxUploads`（缺省 `1`），交给库内 `FileRefField`。
 

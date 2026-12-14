@@ -1,10 +1,10 @@
 /**
- * `@jfs/jsonforms-nuxt-ui` — Nuxt UI **component library** for JSON Forms.
+ * `@jfs/jsonforms-nuxt` — Nuxt UI **component library** for JSON Forms.
  *
  * A set of UI controls + layouts (directory), with `propsToSchema(...)` markers
  * scanned by `@jfs/props-schema`'s Vite plugin. Owns tester ranking via
  * `nuxtUiRenderers`. Separate from designer packages (`@jfs/vue*`,
- * `@jfs/designer-*`).
+ * `@jfs/react-shadcn`).
  */
 export { nuxtUiRenderers } from "./renderers"
 export type { JsonFormsRendererRegistryEntry as NuxtUiRendererEntry } from "@jsonforms/core"
