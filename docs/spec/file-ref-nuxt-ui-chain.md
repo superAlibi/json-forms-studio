@@ -18,11 +18,11 @@
 
 | 包 | 职责 |
 | --- | --- |
-| `@jfs/props-schema` | **主产品**：目录扫描 `propsToSchema` 的 Vite 插件 |
-| `@jfs/jsonforms-nuxt` | JSON Forms Nuxt UI **组件库**（含 file-ref 控件 + `fileRefProps` + testers） |
+| `@jsonforms-studio/props-schema` | **主产品**：目录扫描 `propsToSchema` 的 Vite 插件 |
+| `@jsonforms-studio/jsonforms-nuxt` | JSON Forms Nuxt UI **组件库**（含 file-ref 控件 + `fileRefProps` + testers） |
 | `apps/playground` | `defineRender` options 槽 + JSON Forms 预览 |
 
-**无**独立 `@jfs/control-file-ref-*` 包。消费者应在自己的 UI 组件库目录中用同一插件模式。
+**无**独立 `@jsonforms-studio/control-file-ref-*` 包。消费者应在自己的 UI 组件库目录中用同一插件模式。
 
 ## 设计器
 
@@ -47,7 +47,7 @@ defineOptionsRender({
 
 ## 消费
 
-playground 把当前步骤的 panel ui-schema 传给 `@jsonforms/vue`。renderer set 来自 `@jfs/jsonforms-nuxt`。
+playground 把当前步骤的 panel ui-schema 传给 `@jsonforms/vue`。renderer set 来自 `@jsonforms-studio/jsonforms-nuxt`。
 
 file-ref renderer 的 tester 要求 string control 且 schema `format === "file-ref"`，rank 高于普通 string control。渲染时读取可序列化的 `uischema.options`（来自 `fileRefProps`），交给库内 `FileRefField`。
 
@@ -73,7 +73,7 @@ file-ref renderer 的 tester 要求 string control 且 schema `format === "file-
 ## 运行
 
 ```bash
-pnpm --filter @jfs/playground dev
+pnpm --filter @jsonforms-studio/playground dev
 ```
 
 地址：`http://127.0.0.1:4340`

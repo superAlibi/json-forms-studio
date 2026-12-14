@@ -53,7 +53,7 @@ flowchart TB
 
 覆盖父槽（`palette` / `inspector`）时，对应子边不参与组合。
 
-### API（`@jfs/core`）
+### API（`@jsonforms-studio/core`）
 
 - `dispatchChildRenderer(entries, childSlot, ctx, { parentIsDefault })` — 仅当父为默认时分发  
 - `resolvePanelSlotRenderers(entries, "palette"|"inspector", ctx)` — 一次解析父 + 子  
@@ -62,7 +62,7 @@ flowchart TB
 
 ### 宿主消费
 
-- `@jfs/vue` / `@jfs/vue-nuxt` / `@jfs/react-shadcn`：仅在默认父面板上挂载子 renderer。  
+- `@jsonforms-studio/vue` / `@jsonforms-studio/vue-nuxt` / `@jsonforms-studio/react-shadcn`：仅在默认父面板上挂载子 renderer。  
 - 整栏 `palette` / `inspector` 命中自定义 renderer 时，子槽不传入默认实现。
 
 ## Consequences

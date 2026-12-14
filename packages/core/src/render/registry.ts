@@ -18,7 +18,7 @@ export type RenderRegistry<TComponent = unknown> = {
 
 /**
  * Identity helper for a renderer registration (json-schema-editor extension pattern).
- * Prefer this name in @jfs docs; {@link defineRendererEntry} is an alias.
+ * Prefer this name in @jsonforms-studio docs; {@link defineRendererEntry} is an alias.
  *
  * Options-slot entries should set {@link DesignerRendererEntry.propsSchema}
  * to the control's business `propsToSchema` export (tester + renderer + schema).

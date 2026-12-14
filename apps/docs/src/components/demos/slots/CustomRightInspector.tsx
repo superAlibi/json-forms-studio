@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import type { InspectorSlotProps } from "@jfs/core"
+import type { InspectorSlotProps } from "@jsonforms-studio/core"
 
 export function CustomRightInspector(props: InspectorSlotProps) {
   return (

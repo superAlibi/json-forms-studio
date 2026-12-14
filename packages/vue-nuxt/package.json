@@ -1,7 +1,7 @@
 {
-  "name": "@jfs/vue-nuxt",
+  "name": "@jsonforms-studio/vue-nuxt",
   "version": "0.0.0",
-  "description": "Nuxt UI chrome skin for @jfs/vue headless designer (@jfs/vue-nuxt)",
+  "description": "Nuxt UI chrome skin for @jsonforms-studio/vue headless designer (@jsonforms-studio/vue-nuxt)",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
@@ -21,8 +21,8 @@
     "vue": "^3.5.0"
   },
   "dependencies": {
-    "@jfs/core": "workspace:*",
-    "@jfs/vue": "workspace:*",
+    "@jsonforms-studio/core": "workspace:*",
+    "@jsonforms-studio/vue": "workspace:*",
     "clsx": "^2.1.1",
     "tailwind-merge": "^3.0.0"
   },

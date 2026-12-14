@@ -1,8 +1,8 @@
 /**
- * @jfs/react-shadcn — ui-schema designer chrome styled with plain CSS.
+ * @jsonforms-studio/react-shadcn — ui-schema designer chrome styled with plain CSS.
  * DesignerShell is palette / canvas / inspector only — app toolbars
  * (sample / import / export) belong in the host demo shell.
- * Consumes `@jfs/core` `defineRender` via `renderers`; optional controlled `document`.
+ * Consumes `@jsonforms-studio/core` `defineRender` via `renderers`; optional controlled `document`.
  * Pass `locale` / `messages` (or wrap with `I18nProvider`) for i18n.
  */
 export { DesignerShell } from "./DesignerShell"
@@ -48,11 +48,11 @@ export {
   registerLocale,
   createTranslator,
   translate,
-} from "@jfs/core"
+} from "@jsonforms-studio/core"
 export type {
   Translation,
   I18nConfig,
   MessageOverrides,
   MessageKey,
   LocaleCode,
-} from "@jfs/core"
+} from "@jsonforms-studio/core"

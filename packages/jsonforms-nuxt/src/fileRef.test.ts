@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import type { ControlElement } from "@jsonforms/core"
-import { generatePropsSchema } from "@jfs/props-schema"
+import { generatePropsSchema } from "@jsonforms-studio/props-schema"
 import { fileURLToPath } from "node:url"
 import path from "node:path"
 import {

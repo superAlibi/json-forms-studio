@@ -10,7 +10,7 @@
 
 ## Decision
 
-1. **`@jfs/core` 拥有文案目录与解析**（与 jse 同形）：
+1. **`@jsonforms-studio/core` 拥有文案目录与解析**（与 jse 同形）：
    - `Translation`、`MessageKey`、`MessageOverrides`、`I18nConfig`、`DEFAULT_LOCALE = "en"`
    - 内置 `"en"` / `"zh"`
    - `registerLocale` / `resolveMessages` / `createTranslator` / `translate` / `listRegisteredLocales`

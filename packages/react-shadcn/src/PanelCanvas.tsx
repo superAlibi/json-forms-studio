@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import type { DesignAreaSlotProps, LayoutElement } from "@jfs/core"
+import type { DesignAreaSlotProps, LayoutElement } from "@jsonforms-studio/core"
 import {
   getControlDetail,
   isContainerNode,
@@ -7,7 +7,7 @@ import {
   NESTING_WARN_DEPTH,
   panelHasDeepNesting,
   type ControlNode,
-} from "@jfs/core"
+} from "@jsonforms-studio/core"
 
 function controlCaption(node: ControlNode) {
   return typeof node.label === "string"

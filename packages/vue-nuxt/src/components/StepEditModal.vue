@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue"
-import type { Step, StepPatch } from "@jfs/core"
-import { useTranslation } from "@jfs/vue"
+import type { Step, StepPatch } from "@jsonforms-studio/core"
+import { useTranslation } from "@jsonforms-studio/vue"
 
 const open = defineModel<boolean>("open", { default: false })
 

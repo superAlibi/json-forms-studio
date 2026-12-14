@@ -48,8 +48,8 @@ import {
   rankWith,
   schemaFormatIs,
   uiSchemaIsControl,
-} from "@jfs/core"
-import { fileRefProps } from "@jfs/jsonforms-nuxt"
+} from "@jsonforms-studio/core"
+import { fileRefProps } from "@jsonforms-studio/jsonforms-nuxt"
 import { markRaw } from "vue"
 import PropsSchemaOptions from "./PropsSchemaOptions.vue"
 

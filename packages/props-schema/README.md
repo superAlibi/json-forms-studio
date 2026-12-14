@@ -1,4 +1,4 @@
-# `@jfs/props-schema`
+# `@jsonforms-studio/props-schema`
 
 **Primary product** of the json-forms-studio toolchain: a Vite plugin (and CLI) for **UI component libraries**.
 
@@ -11,7 +11,7 @@ Designer-facing props are **JSON-serializable only**. Function props and other r
 Do **not** hand-export generated schema modules. Export a `propsToSchema` marker; the Vite plugin scans the library **directory** and replaces the call with the generated schema:
 
 ```ts
-import { propsToSchema } from "@jfs/props-schema"
+import { propsToSchema } from "@jsonforms-studio/props-schema"
 
 export interface FileRefControlProps {
   /** @default 1 @minimum 1 @maximum 20 */
@@ -24,11 +24,11 @@ export const fileRefProps = propsToSchema<FileRefControlProps>()
 
 ## Vite config (directory-oriented)
 
-Subpath `@jfs/props-schema/vite` resolves to built `dist/` (`prepare` / `pnpm --filter @jfs/props-schema build`). Exports include `import` / `require` / `default` for Nuxt / jiti.
+Subpath `@jsonforms-studio/props-schema/vite` resolves to built `dist/` (`prepare` / `pnpm --filter @jsonforms-studio/props-schema build`). Exports include `import` / `require` / `default` for Nuxt / jiti.
 
 ```ts
 import { defineConfig } from "vite"
-import { propsSchemaPlugin } from "@jfs/props-schema/vite"
+import { propsSchemaPlugin } from "@jsonforms-studio/props-schema/vite"
 
 export default defineConfig({
   plugins: [
@@ -57,6 +57,6 @@ jfs-props-schema scan --input src
 
 String literal unions are emitted as JSON Schema `oneOf: [{ const, title }, …]` (not bare `enum`) so designer selects can show titles.
 
-`@jfs/props-schema/options` — helpers (`readOptionValue`, …) for seeding/coercing option values. Designer UIs should prefer JSON Forms over the generated propsSchema (see playground `PropsSchemaOptions`).
+`@jsonforms-studio/props-schema/options` — helpers (`readOptionValue`, …) for seeding/coercing option values. Designer UIs should prefer JSON Forms over the generated propsSchema (see playground `PropsSchemaOptions`).
 
 See `docs/adr/0016-control-props-schema-adapter-split.md`.

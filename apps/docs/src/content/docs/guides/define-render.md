@@ -59,7 +59,7 @@ import {
   isSlot,
   dispatchRenderer,
   type DesignerRendererEntry,
-} from "@jfs/core"
+} from "@jsonforms-studio/core"
 
 const renderers: DesignerRendererEntry[] = [
   defineRender({

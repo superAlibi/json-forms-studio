@@ -1,6 +1,6 @@
-import type { JsonSchema } from "@jfs/core"
+import type { JsonSchema } from "@jsonforms-studio/core"
 
-/** Demo-only Person schema — not part of @jfs/designer-* packages. */
+/** Demo-only Person schema — not part of @jsonforms-studio/designer-* packages. */
 export const DEMO_SAMPLE_SCHEMA: JsonSchema = {
   type: "object",
   title: "Person",

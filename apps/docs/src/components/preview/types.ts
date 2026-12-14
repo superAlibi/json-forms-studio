@@ -1,4 +1,4 @@
-import type { DesignerDocument, PanelNode } from "@jfs/core"
+import type { DesignerDocument, PanelNode } from "@jsonforms-studio/core"
 
 export type PreviewFramework = "vue" | "react" | "solid"
 export type PreviewUiLibrary = "vanilla" | "vuetify" | "material"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { InspectorSlotProps } from "@jfs/core"
+import type { InspectorSlotProps } from "@jsonforms-studio/core"
 
 defineProps<InspectorSlotProps>()
 </script>

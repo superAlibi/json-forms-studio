@@ -4,7 +4,7 @@ import type {
   ContainerSlotProps,
   PaletteSlotProps,
   PropertySlotProps,
-} from "@jfs/core"
+} from "@jsonforms-studio/core"
 import { useTranslation } from "./i18n"
 
 export type PropertyPaletteProps = PaletteSlotProps & {

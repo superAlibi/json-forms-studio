@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue"
-import type { OptionsSlotProps } from "@jfs/core"
+import type { OptionsSlotProps } from "@jsonforms-studio/core"
 
 const props = defineProps<OptionsSlotProps>()
 

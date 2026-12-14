@@ -2,12 +2,12 @@
 import { computed, nextTick, ref, watch } from "vue"
 import { Generate, type JsonSchema, type UISchemaElement } from "@jsonforms/core"
 import { JsonForms } from "@jsonforms/vue"
-import type { ControlNode, OptionsSlotProps } from "@jfs/core"
-import { nuxtUiRenderers } from "@jfs/jsonforms-nuxt"
+import type { ControlNode, OptionsSlotProps } from "@jsonforms-studio/core"
+import { nuxtUiRenderers } from "@jsonforms-studio/jsonforms-nuxt"
 import {
   readOptionValue,
   type PropsJsonSchema,
-} from "@jfs/props-schema/options"
+} from "@jsonforms-studio/props-schema/options"
 
 /**
  * Generic Advanced options panel: consumes `propsSchema` from the matched

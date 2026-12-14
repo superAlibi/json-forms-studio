@@ -1,7 +1,7 @@
 {
-  "name": "@jfs/jsonforms-nuxt",
+  "name": "@jsonforms-studio/jsonforms-nuxt",
   "version": "0.0.0",
-  "description": "Nuxt UI component library for JSON Forms (controls + testers). Uses @jfs/props-schema Vite plugin; separate from designer packages.",
+  "description": "Nuxt UI component library for JSON Forms (controls + testers). Uses @jsonforms-studio/props-schema Vite plugin; separate from designer packages.",
   "type": "module",
   "exports": {
     ".": {
@@ -30,7 +30,7 @@
     "vue": "^3.5.0"
   },
   "dependencies": {
-    "@jfs/props-schema": "workspace:*",
+    "@jsonforms-studio/props-schema": "workspace:*",
     "clsx": "^2.1.1",
     "tailwind-merge": "^3.0.0"
   },

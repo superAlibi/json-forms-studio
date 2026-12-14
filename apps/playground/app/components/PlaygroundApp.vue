@@ -4,9 +4,9 @@ import {
   exportJsonFormsBundle,
   getActiveStep,
   type DesignerDocument,
-} from "@jfs/core"
-import { DesignerShell } from "@jfs/vue-nuxt"
-import { setJsonFormsNuxtUiLocale } from "@jfs/jsonforms-nuxt"
+} from "@jsonforms-studio/core"
+import { DesignerShell } from "@jsonforms-studio/vue-nuxt"
+import { setJsonFormsNuxtUiLocale } from "@jsonforms-studio/jsonforms-nuxt"
 import { fileRefOptionsRenderer } from "./designer/fileRefOptionsRenderer"
 import { usePlaygroundI18n } from "../i18n/usePlaygroundI18n"
 import JsonFormsNuxtPreview from "./jsonforms/JsonFormsNuxtPreview.vue"

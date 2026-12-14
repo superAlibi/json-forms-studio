@@ -9,14 +9,14 @@ description: 扫描 UI 组件库目录中的 propsToSchema 导出。
 
 ## 我们交付什么
 
-`@jfs/props-schema` 是**主产品**：Vite 插件扫描**组件库目录**中的 `propsToSchema(...)` 导出，并替换为生成的 JSON Schema。
+`@jsonforms-studio/props-schema` 是**主产品**：Vite 插件扫描**组件库目录**中的 `propsToSchema(...)` 导出，并替换为生成的 JSON Schema。
 
 库是**一组 UI 控件**，不是一控件一包。**不要** `export { propsSchema } from "./generated/propsSchema"`。
 
 ## 作者 API
 
 ```ts
-import { propsToSchema } from "@jfs/props-schema"
+import { propsToSchema } from "@jsonforms-studio/props-schema"
 
 export interface FileRefControlProps {
   /**
@@ -35,7 +35,7 @@ export const fileRefProps = propsToSchema<FileRefControlProps>()
 
 ```ts
 import { defineConfig } from "vite"
-import { propsSchemaPlugin } from "@jfs/props-schema/vite"
+import { propsSchemaPlugin } from "@jsonforms-studio/props-schema/vite"
 
 export default defineConfig({
   plugins: [
@@ -55,11 +55,11 @@ export default defineConfig({
 
 ## 流程
 
-1. 在消费方 monorepo 安装 `@jfs/props-schema`。
+1. 在消费方 monorepo 安装 `@jsonforms-studio/props-schema`。
 2. 在 UI 库包上配置插件（面向目录）。
 3. 导出组件 + `propsToSchema` marker。
-4. （可选）仿照 `@jfs/jsonforms-nuxt` 注册 JSON Forms tester。
-5. 设计器 options：把 marker 导出喂给 JSON Forms（`@jfs/jsonforms-nuxt` 渲染器），变更写入 `uiSchema.options`。
+4. （可选）仿照 `@jsonforms-studio/jsonforms-nuxt` 注册 JSON Forms tester。
+5. 设计器 options：把 marker 导出喂给 JSON Forms（`@jsonforms-studio/jsonforms-nuxt` 渲染器），变更写入 `uiSchema.options`。
 
 ## 设计器 options 接线
 
@@ -78,4 +78,4 @@ defineOptionsRender({
 
 ## 仓内演示
 
-`@jfs/jsonforms-nuxt` 托管 file-ref 控件 + `fileRefProps`（无独立 `control-file-ref-*` 包）。Playground options 用通用 JSON Forms 消费 `fileRefProps`（见根 README）。打开 `http://127.0.0.1:4340`。文档 island：[`/demos/vue-designer/custom-options/`](/demos/vue-designer/custom-options/)（示意 propsSchema 面板）。
+`@jsonforms-studio/jsonforms-nuxt` 托管 file-ref 控件 + `fileRefProps`（无独立 `control-file-ref-*` 包）。Playground options 用通用 JSON Forms 消费 `fileRefProps`（见根 README）。打开 `http://127.0.0.1:4340`。文档 island：[`/demos/vue-designer/custom-options/`](/demos/vue-designer/custom-options/)（示意 propsSchema 面板）。

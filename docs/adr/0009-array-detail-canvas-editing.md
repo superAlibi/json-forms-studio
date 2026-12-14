@@ -27,7 +27,7 @@ ADR-0003 的「单层容器」约束针对的是 panel 上的 grouping container
 ## Consequences
 
 - object 与 array-of-object 在画布上均可编辑子字段，语义仍分别映射到 Group `elements` vs Control `options.detail`。
-- `@jfs/core` path / placement / commands 成为 detail 编辑源真相；Vue 画布只做适配。
+- `@jsonforms-studio/core` path / placement / commands 成为 detail 编辑源真相；Vue 画布只做适配。
 - 导出的 JSON Forms ui-schema 保持标准 array `options.detail` 形状，运行时渲染器无需特殊处理。
 
 ## Alternatives considered

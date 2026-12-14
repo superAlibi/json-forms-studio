@@ -2,17 +2,17 @@
   "name": "json-forms-studio",
   "private": true,
   "version": "0.0.0",
-  "description": "JSON Forms UI Schema Designer monorepo (@jfs)",
+  "description": "JSON Forms UI Schema Designer monorepo (@jsonforms-studio)",
   "packageManager": "pnpm@10.33.4",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "dev": "pnpm --filter @jfs/docs dev",
-    "dev:playground": "pnpm --filter @jfs/playground dev",
-    "build": "pnpm --filter @jfs/props-schema build && pnpm --filter @jfs/core build && pnpm --filter @jfs/vue build && pnpm --filter @jfs/vue-nuxt build && pnpm --filter @jfs/vue-shadcn build && pnpm --filter @jfs/jsonforms-nuxt build && pnpm --filter @jfs/react-shadcn build && pnpm --filter @jfs/docs build && pnpm --filter @jfs/playground build",
-    "typecheck": "pnpm -r --filter @jfs/props-schema --filter @jfs/core --filter @jfs/vue --filter @jfs/vue-nuxt --filter @jfs/vue-shadcn --filter @jfs/jsonforms-nuxt --filter @jfs/react-shadcn --filter @jfs/docs --filter @jfs/playground run typecheck",
-    "test": "pnpm --filter @jfs/props-schema test && pnpm --filter @jfs/core test && pnpm --filter @jfs/jsonforms-nuxt test",
+    "dev": "pnpm --filter @jsonforms-studio/docs dev",
+    "dev:playground": "pnpm --filter @jsonforms-studio/playground dev",
+    "build": "pnpm --filter @jsonforms-studio/props-schema build && pnpm --filter @jsonforms-studio/core build && pnpm --filter @jsonforms-studio/vue build && pnpm --filter @jsonforms-studio/vue-nuxt build && pnpm --filter @jsonforms-studio/vue-shadcn build && pnpm --filter @jsonforms-studio/jsonforms-nuxt build && pnpm --filter @jsonforms-studio/react-shadcn build && pnpm --filter @jsonforms-studio/docs build && pnpm --filter @jsonforms-studio/playground build",
+    "typecheck": "pnpm -r --filter @jsonforms-studio/props-schema --filter @jsonforms-studio/core --filter @jsonforms-studio/vue --filter @jsonforms-studio/vue-nuxt --filter @jsonforms-studio/vue-shadcn --filter @jsonforms-studio/jsonforms-nuxt --filter @jsonforms-studio/react-shadcn --filter @jsonforms-studio/docs --filter @jsonforms-studio/playground run typecheck",
+    "test": "pnpm --filter @jsonforms-studio/props-schema test && pnpm --filter @jsonforms-studio/core test && pnpm --filter @jsonforms-studio/jsonforms-nuxt test",
     "changeset": "changeset",
     "version": "changeset version",
     "release": "changeset publish",

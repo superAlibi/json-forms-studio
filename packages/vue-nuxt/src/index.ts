@@ -1,5 +1,5 @@
 /**
- * @jfs/vue-nuxt — Nuxt UI chrome skin over `@jfs/vue` headless core.
+ * @jsonforms-studio/vue-nuxt — Nuxt UI chrome skin over `@jsonforms-studio/vue` headless core.
  * Targets Tailwind CSS; exports `cn` (clsx + tailwind-merge).
  */
 export { default as DesignerShell } from "./components/DesignerShell.vue"
@@ -57,7 +57,7 @@ export {
   registerLocale,
   createTranslator,
   translate,
-} from "@jfs/vue"
+} from "@jsonforms-studio/vue"
 
 export type {
   DesignerNotice,
@@ -73,4 +73,4 @@ export type {
   LocaleCode,
   DesignerDocument,
   DesignerRendererEntry,
-} from "@jfs/vue"
+} from "@jsonforms-studio/vue"

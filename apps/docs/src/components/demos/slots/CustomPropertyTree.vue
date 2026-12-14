@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PropertySlotProps } from "@jfs/core"
+import type { PropertySlotProps } from "@jsonforms-studio/core"
 
 defineProps<PropertySlotProps>()
 </script>

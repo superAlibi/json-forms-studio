@@ -22,7 +22,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: "JSON Forms Studio",
-      description: "ui-schema 设计器文档与可运行演示（@jfs）",
+      description: "ui-schema 设计器文档与可运行演示（@jsonforms-studio）",
       defaultLocale: "root",
       locales: {
         root: {
@@ -139,19 +139,19 @@ export default defineConfig({
     resolve: {
       alias: [
         {
-          find: "@jfs/core",
+          find: "@jsonforms-studio/core",
           replacement: fileURLToPath(
             new URL("../../packages/core/src/index.ts", import.meta.url),
           ),
         },
         {
-          find: "@jfs/vue-nuxt",
+          find: "@jsonforms-studio/vue-nuxt",
           replacement: fileURLToPath(
             new URL("../../packages/vue-nuxt/src/index.ts", import.meta.url),
           ),
         },
         {
-          find: "@jfs/react-shadcn/styles.css",
+          find: "@jsonforms-studio/react-shadcn/styles.css",
           replacement: fileURLToPath(
             new URL(
               "../../packages/react-shadcn/src/styles.css",
@@ -160,7 +160,7 @@ export default defineConfig({
           ),
         },
         {
-          find: "@jfs/react-shadcn",
+          find: "@jsonforms-studio/react-shadcn",
           replacement: fileURLToPath(
             new URL("../../packages/react-shadcn/src/index.ts", import.meta.url),
           ),

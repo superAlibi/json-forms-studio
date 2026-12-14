@@ -1,5 +1,5 @@
 {
-  "name": "@jfs/core",
+  "name": "@jsonforms-studio/core",
   "version": "0.0.0",
   "description": "Framework-agnostic designer document model, commands, and validation for JSON Forms Studio",
   "type": "module",

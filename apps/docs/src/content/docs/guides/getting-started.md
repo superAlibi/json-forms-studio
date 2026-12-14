@@ -11,23 +11,23 @@ description: 按 UI 框架选择最小设计器包并挂上 DesignerShell。
 - 设计器**不含表单预览**。预览请自行安装并接入 [JSON Forms](https://jsonforms.io/)，消费本包产出的 ui-schema。
 - json-schema 可用 [json-schema-editor](https://github.com/superAlibi/json-schema-editor) 编辑，再交给本设计器，形成闭环。
 
-`@jfs/core` 是文档模型与 `defineRender` 契约；一般**不必单独安装**——Vue 皮肤依赖 `@jfs/vue` → `@jfs/core`，React 皮肤直接依赖 `@jfs/core`。需要直接调模型 API（如 `createEmptyDocument`）时，再显式依赖 `@jfs/core`。
+`@jsonforms-studio/core` 是文档模型与 `defineRender` 契约；一般**不必单独安装**——Vue 皮肤依赖 `@jsonforms-studio/vue` → `@jsonforms-studio/core`，React 皮肤直接依赖 `@jsonforms-studio/core`。需要直接调模型 API（如 `createEmptyDocument`）时，再显式依赖 `@jsonforms-studio/core`。
 
 ## 选框架
 
 ### Vue + Nuxt UI（推荐）
 
-最小集：`@jfs/vue-nuxt`（会带上 `@jfs/vue`、`@jfs/core`）+ peer：`vue`、`@nuxt/ui`（及宿主已接好的 Tailwind / Nuxt UI）。
+最小集：`@jsonforms-studio/vue-nuxt`（会带上 `@jsonforms-studio/vue`、`@jsonforms-studio/core`）+ peer：`vue`、`@nuxt/ui`（及宿主已接好的 Tailwind / Nuxt UI）。
 
 ```bash
-pnpm add @jfs/vue-nuxt @jfs/core vue @nuxt/ui
+pnpm add @jsonforms-studio/vue-nuxt @jsonforms-studio/core vue @nuxt/ui
 ```
 
 ```vue
 <script setup lang="ts">
 import { ref } from "vue"
-import { createEmptyDocument, type DesignerDocument } from "@jfs/core"
-import { DesignerShell } from "@jfs/vue-nuxt"
+import { createEmptyDocument, type DesignerDocument } from "@jsonforms-studio/core"
+import { DesignerShell } from "@jsonforms-studio/vue-nuxt"
 
 const doc = ref<DesignerDocument>(createEmptyDocument())
 </script>
@@ -41,17 +41,17 @@ const doc = ref<DesignerDocument>(createEmptyDocument())
 
 ### Vue + shadcn
 
-最小集：`@jfs/vue-shadcn`（依赖 `@jfs/vue`、`@jfs/core`）+ peer：`vue`；皮肤约定 Tailwind，并导出 `cn`。
+最小集：`@jsonforms-studio/vue-shadcn`（依赖 `@jsonforms-studio/vue`、`@jsonforms-studio/core`）+ peer：`vue`；皮肤约定 Tailwind，并导出 `cn`。
 
 ```bash
-pnpm add @jfs/vue-shadcn @jfs/core vue
+pnpm add @jsonforms-studio/vue-shadcn @jsonforms-studio/core vue
 ```
 
 ```vue
 <script setup lang="ts">
 import { ref } from "vue"
-import { createEmptyDocument, type DesignerDocument } from "@jfs/core"
-import { DesignerShell } from "@jfs/vue-shadcn"
+import { createEmptyDocument, type DesignerDocument } from "@jsonforms-studio/core"
+import { DesignerShell } from "@jsonforms-studio/vue-shadcn"
 
 const doc = ref<DesignerDocument>(createEmptyDocument())
 </script>
@@ -61,21 +61,21 @@ const doc = ref<DesignerDocument>(createEmptyDocument())
 </template>
 ```
 
-> **现状：** `@jfs/vue-shadcn` 仍是骨架；完整默认 chrome 请优先用 `@jfs/vue-nuxt`，或基于 `@jfs/vue` headless 自接面板。
+> **现状：** `@jsonforms-studio/vue-shadcn` 仍是骨架；完整默认 chrome 请优先用 `@jsonforms-studio/vue-nuxt`，或基于 `@jsonforms-studio/vue` headless 自接面板。
 
 ### React + shadcn 风格 chrome
 
-最小集：`@jfs/react-shadcn`（依赖 `@jfs/core`）+ peer：`react`、`react-dom`；记得引入样式。
+最小集：`@jsonforms-studio/react-shadcn`（依赖 `@jsonforms-studio/core`）+ peer：`react`、`react-dom`；记得引入样式。
 
 ```bash
-pnpm add @jfs/react-shadcn @jfs/core react react-dom
+pnpm add @jsonforms-studio/react-shadcn @jsonforms-studio/core react react-dom
 ```
 
 ```tsx
 import { useState } from "react"
-import { createEmptyDocument, type DesignerDocument } from "@jfs/core"
-import { DesignerShell } from "@jfs/react-shadcn"
-import "@jfs/react-shadcn/styles.css"
+import { createEmptyDocument, type DesignerDocument } from "@jsonforms-studio/core"
+import { DesignerShell } from "@jsonforms-studio/react-shadcn"
+import "@jsonforms-studio/react-shadcn/styles.css"
 
 export function App() {
   const [doc, setDoc] = useState<DesignerDocument>(createEmptyDocument())
@@ -96,6 +96,6 @@ export function App() {
 
 以下**不是**跑起设计器的必需项：
 
-- `@jfs/props-schema` — 控件库 `propsToSchema` 构建工具（见 [propsSchema Vite 插件](/guides/props-schema-vite-plugin/)）
-- `@jfs/jsonforms-nuxt` — 可选 JSON Forms Nuxt UI companion
+- `@jsonforms-studio/props-schema` — 控件库 `propsToSchema` 构建工具（见 [propsSchema Vite 插件](/guides/props-schema-vite-plugin/)）
+- `@jsonforms-studio/jsonforms-nuxt` — 可选 JSON Forms Nuxt UI companion
 - `apps/playground` — 仓内消费方演示（见仓库根 README）

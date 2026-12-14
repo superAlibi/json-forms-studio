@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { useMemo } from "react"
-import { defineRender, rankWith, isSlot } from "@jfs/react-shadcn"
+import { defineRender, rankWith, isSlot } from "@jsonforms-studio/react-shadcn"
 import ReactDemoHost from "./ReactDemoHost"
 import { CustomLeftPalette } from "./slots/CustomLeftPalette"
 import { CustomRightInspector } from "./slots/CustomRightInspector"

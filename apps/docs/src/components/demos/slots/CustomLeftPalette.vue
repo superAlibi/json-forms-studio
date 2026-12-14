@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PaletteSlotProps } from "@jfs/core"
+import type { PaletteSlotProps } from "@jsonforms-studio/core"
 
 defineProps<PaletteSlotProps>()
 </script>

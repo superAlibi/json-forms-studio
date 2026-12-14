@@ -17,32 +17,32 @@
 
 ## Context
 
-主交付是 **构建 / 编译期工具** `@jfs/props-schema`：消费者在自己的 monorepo 里维护 **UI 组件库**（一组控件，而不是一文件一包），用 Vite 插件扫描 `propsToSchema(...)` 导出并生成 propsSchema。
+主交付是 **构建 / 编译期工具** `@jsonforms-studio/props-schema`：消费者在自己的 monorepo 里维护 **UI 组件库**（一组控件，而不是一文件一包），用 Vite 插件扫描 `propsToSchema(...)` 导出并生成 propsSchema。
 
-本仓 `@jfs/jsonforms-nuxt` 是可选的 JSON Forms **UI 组件库**（目录级控件集合 + tester 注册），不是「每个控件一个 npm 包」。设计器 chrome 在 `@jfs/vue` + `@jfs/vue-nuxt` / `@jfs/vue-shadcn`，以及 `@jfs/react-shadcn`。
+本仓 `@jsonforms-studio/jsonforms-nuxt` 是可选的 JSON Forms **UI 组件库**（目录级控件集合 + tester 注册），不是「每个控件一个 npm 包」。设计器 chrome 在 `@jsonforms-studio/vue` + `@jsonforms-studio/vue-nuxt` / `@jsonforms-studio/vue-shadcn`，以及 `@jsonforms-studio/react-shadcn`。
 
 ## Decision
 
 0. **可序列化配置是硬边界（立项范围）** — 见上文。
 
-1. **主产品 `@jfs/props-schema`**  
+1. **主产品 `@jsonforms-studio/props-schema`**  
    - 作者 API：`export const x = propsToSchema<MyProps>()`（或 `propsToSchema({} as MyProps)`）。  
    - **不要** `export { propsSchema } from "./generated/propsSchema"`。  
    - Vite 插件：`input` / `output` 面向 **目录**（组件库源码树），扫描 `propsToSchema` 导出并 transform。  
    - CLI：`jfs-props-schema scan --input <dir>`。
 
 2. **JSON Forms UI 库是组件集合**  
-   - 例：`@jfs/jsonforms-nuxt` 内含多个 controls + `fileRefProps` 等 marker。  
+   - 例：`@jsonforms-studio/jsonforms-nuxt` 内含多个 controls + `fileRefProps` 等 marker。  
    - **不**单独维护一控件一包。  
    - 库可同时拥有 tester 注册（`nuxtUiRenderers`）。
 
 3. **设计器包独立**  
-   - `@jfs/vue`（headless）+ `@jfs/vue-nuxt` / `@jfs/vue-shadcn`（皮肤）+ `@jfs/react-shadcn`（React）。  
-   - **不**再保留 `@jfs/designer-nuxt-ui` 兼容再导出；宿主直接依赖皮肤包。  
+   - `@jsonforms-studio/vue`（headless）+ `@jsonforms-studio/vue-nuxt` / `@jsonforms-studio/vue-shadcn`（皮肤）+ `@jsonforms-studio/react-shadcn`（React）。  
+   - **不**再保留 `@jsonforms-studio/designer-nuxt-ui` 兼容再导出；宿主直接依赖皮肤包。  
    - 不与 jsonforms UI 库合并。
 
 4. **用法流**  
-   安装 Vite 插件 → 在消费者组件库目录写控件 + `propsToSchema` →（可选）使用/仿照 `@jfs/jsonforms-nuxt` → 设计器 `defineOptionsRender({ tester, renderer, propsSchema })` → shell 注入 `OptionsSlotProps.propsSchema` → JSON Forms 面板写入 `uiSchema.options`（非手写字段表单）。
+   安装 Vite 插件 → 在消费者组件库目录写控件 + `propsToSchema` →（可选）使用/仿照 `@jsonforms-studio/jsonforms-nuxt` → 设计器 `defineOptionsRender({ tester, renderer, propsSchema })` → shell 注入 `OptionsSlotProps.propsSchema` → JSON Forms 面板写入 `uiSchema.options`（非手写字段表单）。
 
 5. **与 defineRender 的关系**  
    - 控件包：**component + propsSchema marker**（无 tester）。  
@@ -53,15 +53,15 @@
 
 | 包 | 角色 | 是否保留 |
 | --- | --- | --- |
-| `@jfs/props-schema` | 主产品：Vite 插件 / CLI | 是 |
-| `@jfs/core` | 设计器文档模型 | 是 |
-| `@jfs/vue` | Headless 设计器 | 是 |
-| `@jfs/vue-nuxt` | Nuxt UI 设计器皮肤 | 是 |
-| `@jfs/vue-shadcn` | shadcn 设计器皮肤骨架 | 是 |
-| `@jfs/react-shadcn` | React 设计器 | 是 |
-| `@jfs/jsonforms-nuxt` | JSON Forms Nuxt UI **组件库** | 是 |
-| ~~`@jfs/designer-nuxt-ui`~~ | 曾为 vue-nuxt 兼容再导出 | **已删除** |
-| ~~`@jfs/control-file-ref-nuxt-ui`~~ | 一控件一包 demo | **已删除**，并入 jsonforms-nuxt |
+| `@jsonforms-studio/props-schema` | 主产品：Vite 插件 / CLI | 是 |
+| `@jsonforms-studio/core` | 设计器文档模型 | 是 |
+| `@jsonforms-studio/vue` | Headless 设计器 | 是 |
+| `@jsonforms-studio/vue-nuxt` | Nuxt UI 设计器皮肤 | 是 |
+| `@jsonforms-studio/vue-shadcn` | shadcn 设计器皮肤骨架 | 是 |
+| `@jsonforms-studio/react-shadcn` | React 设计器 | 是 |
+| `@jsonforms-studio/jsonforms-nuxt` | JSON Forms Nuxt UI **组件库** | 是 |
+| ~~`@jsonforms-studio/designer-nuxt-ui`~~ | 曾为 vue-nuxt 兼容再导出 | **已删除** |
+| ~~`@jsonforms-studio/control-file-ref-nuxt-ui`~~ | 一控件一包 demo | **已删除**，并入 jsonforms-nuxt |
 
 ## Consequences
 

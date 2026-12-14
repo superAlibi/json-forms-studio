@@ -57,7 +57,7 @@ import {
   type SelectionPath,
   type StepPatch,
   type Translation,
-} from "@jfs/core"
+} from "@jsonforms-studio/core"
 import type { Component } from "vue"
 import { provideTranslation } from "./i18n"
 import { useDesignerToast } from "./toast"

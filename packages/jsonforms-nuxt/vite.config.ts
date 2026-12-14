@@ -20,7 +20,7 @@ export default defineConfig({
         "@jsonforms/core",
         "@jsonforms/vue",
         "@nuxt/ui",
-        "@jfs/props-schema",
+        "@jsonforms-studio/props-schema",
         "clsx",
         "tailwind-merge",
       ],

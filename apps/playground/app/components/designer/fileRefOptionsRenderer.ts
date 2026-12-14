@@ -7,8 +7,8 @@ import {
   schemaTypeIs,
   uiSchemaIsControl,
   type DesignerRendererEntry,
-} from "@jfs/vue-nuxt"
-import { fileRefProps } from "@jfs/jsonforms-nuxt"
+} from "@jsonforms-studio/vue-nuxt"
+import { fileRefProps } from "@jsonforms-studio/jsonforms-nuxt"
 import PropsSchemaOptions from "./PropsSchemaOptions.vue"
 
 /**

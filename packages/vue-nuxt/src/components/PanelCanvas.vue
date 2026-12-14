@@ -8,14 +8,14 @@ import {
   type DragPayload,
   type DropTarget,
   type PanelNode,
-} from "@jfs/core"
+} from "@jsonforms-studio/core"
 import {
   getCurrentDragPayload,
   isJfsDrag,
   readDragPayload,
   setDragPayload,
   useTranslation,
-} from "@jfs/vue"
+} from "@jsonforms-studio/vue"
 import PanelCanvasNode from "./PanelCanvasNode.vue"
 import { panelCanvasKey, type PanelCanvasApi } from "./panel-canvas-context"
 

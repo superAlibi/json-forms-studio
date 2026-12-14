@@ -5,9 +5,9 @@ import {
   defineRender,
   isSlot,
   rankWith,
-} from "@jfs/vue-nuxt"
+} from "@jsonforms-studio/vue-nuxt"
 import type { Component } from "vue"
-import type { JsonSchema } from "@jfs/core"
+import type { JsonSchema } from "@jsonforms-studio/core"
 import VueDemoHost from "./VueDemoHost.vue"
 import CustomLeftPalette from "./slots/CustomLeftPalette.vue"
 import CustomRightInspector from "./slots/CustomRightInspector.vue"

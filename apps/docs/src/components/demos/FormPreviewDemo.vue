@@ -6,7 +6,7 @@ import {
   addControl,
   type DesignerDocument,
   type PanelNode,
-} from "@jfs/core"
+} from "@jsonforms-studio/core"
 import MultiFrameworkFormPreview from "../preview/MultiFrameworkFormPreview.vue"
 
 const SAMPLE = {

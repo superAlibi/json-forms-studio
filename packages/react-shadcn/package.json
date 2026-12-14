@@ -1,7 +1,7 @@
 {
-  "name": "@jfs/react-shadcn",
+  "name": "@jsonforms-studio/react-shadcn",
   "version": "0.0.0",
-  "description": "React designer chrome (@jfs/react-shadcn); styled with plain CSS pending fuller shadcn alignment",
+  "description": "React designer chrome (@jsonforms-studio/react-shadcn); styled with plain CSS pending fuller shadcn alignment",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -22,7 +22,7 @@
     "react-dom": "^18.3.0 || ^19.0.0"
   },
   "dependencies": {
-    "@jfs/core": "workspace:*"
+    "@jsonforms-studio/core": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "^18.3.18",
