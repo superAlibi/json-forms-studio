@@ -1,6 +1,6 @@
 {
   "name": "@jsonforms-studio/react-shadcn",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "React designer chrome (@jsonforms-studio/react-shadcn); styled with plain CSS pending fuller shadcn alignment",
   "type": "module",
   "exports": {

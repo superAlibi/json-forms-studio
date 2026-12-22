@@ -1,6 +1,6 @@
 {
   "name": "@jsonforms-studio/vue-nuxt",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Nuxt UI chrome skin for @jsonforms-studio/vue headless designer (@jsonforms-studio/vue-nuxt)",
   "type": "module",
   "exports": {
