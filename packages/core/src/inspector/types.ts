@@ -14,8 +14,14 @@ export type InspectorFieldControl =
   | "text"
   | "textarea"
   | "checkbox"
+  | "select"
   | "readonly-text"
   | "hint"
+
+export type InspectorFieldOption = {
+  value: string
+  label: string
+}
 
 /**
  * Stable field ids consumed by designer hosts.
@@ -33,6 +39,10 @@ export type InspectorFieldId =
   | "options.elementLabelProp"
   | "options.detail"
   | "rule.hide"
+  | "rule.scope"
+  | "rule.operator"
+  | "rule.const"
+  | "rule.effect"
 
 export type InspectorFieldDef = {
   id: InspectorFieldId
@@ -43,6 +53,8 @@ export type InspectorFieldDef = {
   objectKey?: "options" | "rule"
   /** Placeholder / empty hint for text inputs. */
   placeholder?: string
+  /** Choices for `select` controls. */
+  options?: InspectorFieldOption[]
   testId?: string
 }
 

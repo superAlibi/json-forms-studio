@@ -76,7 +76,7 @@ export const en: Translation = {
   groupRuleTitle: "Conditional side effects",
   groupRuleSubtitle: "",
   groupRuleDescription:
-    "When / how side effects apply (e.g. always Hide). Kept separate from basic fields; never writes a hide option flag.",
+    "Condition plus effect: pick a linked JSON Schema field, set its const, then choose the JSON Forms effect.",
   groupDescriptionHelp: "Show description",
 
   fieldScope: "Scope",
@@ -105,4 +105,22 @@ export const en: Translation = {
   fieldRuleHide: "Hide in form",
   fieldRuleHideDescription:
     "Applies the JSON Forms HIDE rule effect (does not write a hide option flag).",
+  fieldRuleScope: "Linked field",
+  fieldRuleScopeDescription:
+    "JSON Schema field whose value drives this condition.",
+  fieldRuleScopeEmpty: "Select a field",
+  fieldRuleOperator: "Operator",
+  fieldRuleOperatorDescription:
+    "Leave empty or choose equal to match the const. Not equal wraps the const in not.",
+  fieldRuleOperatorEmpty: "—",
+  fieldRuleOperatorEqual: "Equal",
+  fieldRuleOperatorNot: "Not equal",
+  fieldRuleConst: "const",
+  fieldRuleConstDescription: "Value compared with the linked field.",
+  fieldRuleConstPlaceholder: "Condition value",
+  fieldRuleConstEmpty: "Select a value",
+  fieldRuleEffect: "effect",
+  fieldRuleEffectDescription:
+    "JSON Forms effect applied when the condition is fulfilled.",
+  fieldRuleEffectEmpty: "Select an effect",
 }

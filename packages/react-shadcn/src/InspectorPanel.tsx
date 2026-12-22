@@ -43,6 +43,27 @@ function FieldEditor(props: {
       </p>
     )
   }
+  if (field.control === "select") {
+    return (
+      <label className="jfs-react-field">
+        <span>{field.label}</span>
+        {field.description ? (
+          <p className="jfs-react-field__help">{field.description}</p>
+        ) : null}
+        <select
+          value={String(value)}
+          data-testid={field.testId}
+          onChange={(e) => onChange(field.id, e.target.value)}
+        >
+          {(field.options ?? []).map((option) => (
+            <option key={`${field.id}:${option.value}`} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
+    )
+  }
   if (field.control === "checkbox") {
     return (
       <div className="jfs-react-field">
@@ -242,7 +263,10 @@ export function InspectorPanel(props: InspectorPanelProps) {
 
   function onFieldChange(fieldId: InspectorFieldId, value: unknown) {
     if (target?.kind !== "control") return
-    const patch = patchFromInspectorField(fieldId, value)
+    const patch = patchFromInspectorField(fieldId, value, {
+      control: target.node,
+      jsonSchema: props.doc.jsonSchema,
+    })
     if (!patch) return
     props.onUpdateControl(target.path, patch)
   }

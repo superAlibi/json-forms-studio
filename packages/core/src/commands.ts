@@ -690,7 +690,10 @@ export function updateControl(
     else delete node.options
   }
 
-  if ("hide" in patch && patch.hide !== undefined) {
+  if ("rule" in patch) {
+    if (patch.rule == null) delete node.rule
+    else node.rule = patch.rule
+  } else if ("hide" in patch && patch.hide !== undefined) {
     applyControlHide(node, patch.hide === true)
   } else if (legacyHide !== undefined) {
     // Migrate leftover options.hide / options.hidden into rule-only hide.

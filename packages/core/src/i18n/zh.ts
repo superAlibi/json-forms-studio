@@ -74,7 +74,7 @@ export const zh: Translation = {
   groupRuleTitle: "条件副作用",
   groupRuleSubtitle: "",
   groupRuleDescription:
-    "何时/如何施加副作用（例如始终 Hide）。与基础字段分开；从不写入 hide 选项标志。",
+    "条件加 effect：先选联动 JSON Schema 字段，再设 const，最后选择 JSON Forms effect。",
   groupDescriptionHelp: "查看说明",
 
   fieldScope: "Scope",
@@ -101,4 +101,20 @@ export const zh: Translation = {
   fieldRuleHide: "在表单中隐藏",
   fieldRuleHideDescription:
     "通过 JSON Forms HIDE 规则施加隐藏（不会写 hide 选项标志）。",
+  fieldRuleScope: "联动字段",
+  fieldRuleScopeDescription: "用该 JSON Schema 字段的值作为条件。",
+  fieldRuleScopeEmpty: "选择字段",
+  fieldRuleOperator: "操作符",
+  fieldRuleOperatorDescription:
+    "不选或选等于时按 const 匹配；不等于时用 not 包裹 const。",
+  fieldRuleOperatorEmpty: "—",
+  fieldRuleOperatorEqual: "等于",
+  fieldRuleOperatorNot: "不等于",
+  fieldRuleConst: "const",
+  fieldRuleConstDescription: "与联动字段比较的值。",
+  fieldRuleConstPlaceholder: "条件值",
+  fieldRuleConstEmpty: "选择值",
+  fieldRuleEffect: "effect",
+  fieldRuleEffectDescription: "条件成立时施加的 JSON Forms effect。",
+  fieldRuleEffectEmpty: "选择 effect",
 }

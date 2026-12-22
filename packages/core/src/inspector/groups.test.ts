@@ -129,8 +129,12 @@ describe("inspector property groups", () => {
     assert.equal(readonly.id, "options.readonly")
     assert.equal(readonly.label, zh.fieldOptionsReadonly)
     assert.equal(
-      groups[2]!.fields.find((f) => f.id === "rule.hide")!.label,
-      zh.fieldRuleHide,
+      groups[2]!.fields.find((f) => f.id === "rule.scope")!.label,
+      zh.fieldRuleScope,
+    )
+    assert.equal(
+      groups[2]!.fields.find((f) => f.id === "rule.effect")!.label,
+      zh.fieldRuleEffect,
     )
   })
 
@@ -214,6 +218,7 @@ describe("inspector property groups", () => {
     assert.deepEqual(patchFromInspectorField("rule.hide", true), {
       hide: true,
     })
+    assert.equal(patchFromInspectorField("rule.scope", "#/properties/name"), null)
     assert.deepEqual(patchFromInspectorField("options.showSortButtons", true), {
       options: { showSortButtons: true },
     })
@@ -241,5 +246,119 @@ describe("inspector property groups", () => {
       readControlInspectorField(control, "root/0", "options.showSortButtons"),
       true,
     )
+  })
+
+  it("builds a condition + effect rule from JSON Schema linked fields", () => {
+    const schema: JsonSchema = {
+      type: "object",
+      properties: {
+        name: { type: "string", title: "Full name" },
+        category: {
+          type: "string",
+          title: "Category",
+          enum: ["contract", "invoice", "other"],
+        },
+      },
+    }
+    let doc = setJsonSchema(createEmptyDocument(), schema).doc
+    doc = addControl(doc, "#/properties/name").doc
+    const control = doc.steps[0]!.panel.elements[0] as ControlNode
+    const groups = buildControlInspectorGroups({
+      control,
+      path: "root/0",
+      jsonSchema: doc.jsonSchema,
+    })
+    const ruleFields = groups.find((g) => g.id === "rule")!.fields
+    assert.deepEqual(
+      ruleFields.map((f) => f.id),
+      ["rule.scope", "rule.effect"],
+    )
+    const scopeOptions = ruleFields.find((f) => f.id === "rule.scope")!.options!
+    assert.ok(scopeOptions.some((o) => o.value === "#/properties/category"))
+    assert.ok(!ruleFields.some((f) => /\b(?:options|rule)\.\w+/.test(f.label)))
+
+    const ctx = { control, jsonSchema: doc.jsonSchema }
+    const scopePatch = patchFromInspectorField(
+      "rule.scope",
+      "#/properties/category",
+      ctx,
+    )!
+    doc = updateControl(doc, "root/0", scopePatch).doc
+    let next = doc.steps[0]!.panel.elements[0] as ControlNode
+    assert.equal(next.rule?.condition.scope, "#/properties/category")
+    assert.equal(next.rule?.effect, "HIDE")
+    assert.equal(next.rule?.condition.schema, undefined)
+
+    const enumGroups = buildControlInspectorGroups({
+      control: next,
+      path: "root/0",
+      jsonSchema: doc.jsonSchema,
+    })
+    const enumIds = enumGroups.find((g) => g.id === "rule")!.fields.map((f) => f.id)
+    assert.deepEqual(enumIds, [
+      "rule.scope",
+      "rule.operator",
+      "rule.const",
+      "rule.effect",
+    ])
+    const operator = enumGroups
+      .find((g) => g.id === "rule")!
+      .fields.find((f) => f.id === "rule.operator")!
+    assert.deepEqual(
+      operator.options?.map((o) => o.value),
+      ["", "eq", "not"],
+    )
+
+    doc = updateControl(
+      doc,
+      "root/0",
+      patchFromInspectorField("rule.const", "invoice", {
+        control: next,
+        jsonSchema: doc.jsonSchema,
+      })!,
+    ).doc
+    next = doc.steps[0]!.panel.elements[0] as ControlNode
+    assert.deepEqual(next.rule, {
+      effect: "HIDE",
+      condition: {
+        scope: "#/properties/category",
+        schema: { const: "invoice" },
+      },
+    })
+
+    doc = updateControl(
+      doc,
+      "root/0",
+      patchFromInspectorField("rule.operator", "not", {
+        control: next,
+        jsonSchema: doc.jsonSchema,
+      })!,
+    ).doc
+    next = doc.steps[0]!.panel.elements[0] as ControlNode
+    assert.deepEqual(next.rule?.condition.schema, {
+      not: { const: "invoice" },
+    })
+
+    doc = updateControl(
+      doc,
+      "root/0",
+      patchFromInspectorField("rule.operator", "", {
+        control: next,
+        jsonSchema: doc.jsonSchema,
+      })!,
+    ).doc
+    next = doc.steps[0]!.panel.elements[0] as ControlNode
+    assert.deepEqual(next.rule?.condition.schema, { const: "invoice" })
+
+    doc = updateControl(
+      doc,
+      "root/0",
+      patchFromInspectorField("rule.effect", "SHOW", {
+        control: next,
+        jsonSchema: doc.jsonSchema,
+      })!,
+    ).doc
+    next = doc.steps[0]!.panel.elements[0] as ControlNode
+    assert.equal(next.rule?.effect, "SHOW")
   })
 })
