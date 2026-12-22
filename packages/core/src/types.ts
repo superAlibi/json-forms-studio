@@ -190,6 +190,8 @@ export type ControlPatch = {
   options?: ControlOptions | null
   /** Designer hide toggle — maps to JSON Forms `rule.effect = HIDE` only. */
   hide?: boolean
+  /** JSON Forms rule; `null` clears the Control rule. */
+  rule?: ControlRule | null
 }
 
 export type ContainerPatch = {

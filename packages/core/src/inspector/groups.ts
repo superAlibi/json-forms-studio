@@ -6,7 +6,6 @@ import {
   classifyPropertySchema,
   resolveSchemaAtPointer,
 } from "../property-mapping.js"
-import { controlIsHidden } from "../visibility.js"
 import type {
   ControlNode,
   ControlOptions,
@@ -14,6 +13,16 @@ import type {
   DesignerDocument,
   JsonSchema,
 } from "../types.js"
+import {
+  applyRuleFormPatch,
+  enumConstOptionValue,
+  findRuleConditionField,
+  isRuleEffect,
+  listRuleConditionFields,
+  readControlRuleForm,
+  RULE_EFFECTS,
+  type ControlRuleForm,
+} from "./rule-form.js"
 import type {
   InspectorFieldDef,
   InspectorFieldId,
@@ -165,7 +174,85 @@ function optionsGroup(
   }
 }
 
-function ruleGroup(m: Translation): InspectorPropertyGroup {
+function ruleGroup(
+  ctx: ControlInspectorContext,
+  m: Translation,
+): InspectorPropertyGroup {
+  const form = readControlRuleForm(ctx.control)
+  const linked = form.scope
+    ? findRuleConditionField(ctx.jsonSchema, form.scope)
+    : undefined
+  const fields: InspectorFieldDef[] = [
+    {
+      id: "rule.scope",
+      label: m.fieldRuleScope,
+      control: "select",
+      objectKey: "rule",
+      description: m.fieldRuleScopeDescription,
+      testId: "rule-scope",
+      options: [
+        { value: "", label: m.fieldRuleScopeEmpty },
+        ...listRuleConditionFields(ctx.jsonSchema).map((field) => ({
+          value: field.scope,
+          label: field.label,
+        })),
+      ],
+    },
+  ]
+
+  if (linked?.enumValues) {
+    fields.push({
+      id: "rule.operator",
+      label: m.fieldRuleOperator,
+      control: "select",
+      objectKey: "rule",
+      description: m.fieldRuleOperatorDescription,
+      testId: "rule-operator",
+      options: [
+        { value: "eq", label: m.fieldRuleOperatorEqual },
+        { value: "not", label: m.fieldRuleOperatorNot },
+      ],
+    })
+    fields.push({
+      id: "rule.const",
+      label: m.fieldRuleConst,
+      control: "select",
+      objectKey: "rule",
+      description: m.fieldRuleConstDescription,
+      testId: "rule-const",
+      options: [
+        { value: "", label: m.fieldRuleConstEmpty },
+        ...linked.enumValues.map((value) => ({
+          value: enumConstOptionValue(value),
+          label: enumConstOptionValue(value),
+        })),
+      ],
+    })
+  } else if (form.scope) {
+    fields.push({
+      id: "rule.const",
+      label: m.fieldRuleConst,
+      control: "text",
+      objectKey: "rule",
+      placeholder: m.fieldRuleConstPlaceholder,
+      description: m.fieldRuleConstDescription,
+      testId: "rule-const",
+    })
+  }
+
+  fields.push({
+    id: "rule.effect",
+    label: m.fieldRuleEffect,
+    control: "select",
+    objectKey: "rule",
+    description: m.fieldRuleEffectDescription,
+    testId: "rule-effect",
+    options: [
+      { value: "", label: m.fieldRuleEffectEmpty },
+      ...RULE_EFFECTS.map((effect) => ({ value: effect, label: effect })),
+    ],
+  })
+
   return {
     id: "rule",
     title: m.groupRuleTitle,
@@ -175,16 +262,7 @@ function ruleGroup(m: Translation): InspectorPropertyGroup {
     description: m.groupRuleDescription,
     collapsible: true,
     defaultCollapsed: true,
-    fields: [
-      {
-        id: "rule.hide",
-        label: m.fieldRuleHide,
-        control: "checkbox",
-        objectKey: "rule",
-        description: m.fieldRuleHideDescription,
-        testId: "control-hide",
-      },
-    ],
+    fields,
   }
 }
 
@@ -198,7 +276,7 @@ export function buildControlInspectorGroups(
   ctx: ControlInspectorContext,
 ): InspectorPropertyGroup[] {
   const m = ctx.messages ?? en
-  return [basicGroup(ctx, m), optionsGroup(ctx, m), ruleGroup(m)]
+  return [basicGroup(ctx, m), optionsGroup(ctx, m), ruleGroup(ctx, m)]
 }
 
 /** Convenience: build groups from a document + selection path. */
@@ -259,8 +337,20 @@ export function readControlInspectorField(
       return optionString(control.options?.elementLabelProp)
     case "options.detail":
       return detailSummary(control)
-    case "rule.hide":
-      return controlIsHidden(control)
+    case "rule.hide": {
+      const form = readControlRuleForm(control)
+      return form.effect === "HIDE" && form.scope === ""
+    }
+    case "rule.scope":
+      return readControlRuleForm(control).scope
+    case "rule.operator": {
+      const operator = readControlRuleForm(control).operator
+      return operator === "not" ? "not" : "eq"
+    }
+    case "rule.const":
+      return readControlRuleForm(control).constValue
+    case "rule.effect":
+      return readControlRuleForm(control).effect
     default: {
       const _exhaustive: never = fieldId
       return _exhaustive
@@ -282,9 +372,25 @@ function clearableOption(
  * Map an Inspector field edit to a {@link ControlPatch}.
  * Returns null for read-only / hint fields.
  */
+export type InspectorPatchContext = {
+  control: ControlNode
+  jsonSchema: JsonSchema
+}
+
+function asText(value: unknown): string {
+  if (typeof value === "string") return value
+  if (value == null) return ""
+  return String(value)
+}
+
+function normalizeOperator(value: unknown): "eq" | "not" {
+  return value === "not" ? "not" : "eq"
+}
+
 export function patchFromInspectorField(
   fieldId: InspectorFieldId,
   value: unknown,
+  ctx?: InspectorPatchContext,
 ): ControlPatch | null {
   switch (fieldId) {
     case "scope":
@@ -325,6 +431,42 @@ export function patchFromInspectorField(
     }
     case "rule.hide":
       return { hide: value === true }
+    case "rule.scope": {
+      if (!ctx) return null
+      return {
+        rule: applyRuleFormPatch(ctx.control, ctx.jsonSchema, {
+          scope: asText(value),
+        }),
+      }
+    }
+    case "rule.operator": {
+      if (!ctx) return null
+      return {
+        rule: applyRuleFormPatch(ctx.control, ctx.jsonSchema, {
+          operator: normalizeOperator(value),
+        }),
+      }
+    }
+    case "rule.const": {
+      if (!ctx) return null
+      return {
+        rule: applyRuleFormPatch(ctx.control, ctx.jsonSchema, {
+          constValue: asText(value),
+        }),
+      }
+    }
+    case "rule.effect": {
+      if (!ctx) return null
+      const effect = asText(value)
+      const nextEffect: ControlRuleForm["effect"] = isRuleEffect(effect)
+        ? effect
+        : ""
+      return {
+        rule: applyRuleFormPatch(ctx.control, ctx.jsonSchema, {
+          effect: nextEffect,
+        }),
+      }
+    }
     default: {
       const _exhaustive: never = fieldId
       return _exhaustive

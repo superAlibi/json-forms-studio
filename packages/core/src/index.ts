@@ -138,17 +138,32 @@ export type {
   InspectorFieldControl,
   InspectorFieldDef,
   InspectorFieldId,
+  InspectorFieldOption,
   InspectorGroupId,
   InspectorGroupKind,
   InspectorPropertyGroup,
   ControlInspectorContext,
+  InspectorPatchContext,
+  ControlRuleForm,
+  RuleConditionField,
+  RuleConditionOperator,
+  RuleEffect,
 } from "./inspector/index.js"
 export {
+  RULE_EFFECTS,
+  applyRuleFormPatch,
   buildControlInspectorGroups,
   buildControlInspectorGroupsFromDoc,
+  buildControlRuleFromForm,
   controlIsArrayControl,
+  enumConstOptionValue,
+  findRuleConditionField,
+  isRuleEffect,
+  listRuleConditionFields,
   patchFromInspectorField,
   readControlInspectorField,
+  readControlRuleForm,
+  schemaEnumValues,
 } from "./inspector/index.js"
 
 export type {

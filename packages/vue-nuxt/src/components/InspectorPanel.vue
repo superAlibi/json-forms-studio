@@ -102,7 +102,10 @@ function fieldValue(field: InspectorFieldDef): string | boolean {
 
 function setField(fieldId: InspectorFieldId, value: unknown) {
   if (target.value?.kind !== "control") return
-  const patch = patchFromInspectorField(fieldId, value)
+  const patch = patchFromInspectorField(fieldId, value, {
+    control: target.value.node,
+    jsonSchema: props.doc.jsonSchema,
+  })
   if (!patch) return
   emit("updateControl", target.value.path, patch)
 }
@@ -382,6 +385,38 @@ const panelTypeItems = computed(() => [
                 >
                   {{ fieldValue(field) }}
                 </p>
+              </UFormField>
+
+              <UFormField
+                v-else-if="field.control === 'select'"
+                :label="field.label"
+                class="w-full"
+              >
+                <p
+                  v-if="field.description"
+                  class="text-[11px] text-muted leading-snug mb-1"
+                >
+                  {{ field.description }}
+                </p>
+                <select
+                  class="w-full rounded-md border border-default bg-default px-2 py-1.5 text-sm"
+                  :value="String(fieldValue(field))"
+                  :data-testid="field.testId"
+                  @change="
+                    setField(
+                      field.id,
+                      ($event.target as HTMLSelectElement).value,
+                    )
+                  "
+                >
+                  <option
+                    v-for="option in field.options ?? []"
+                    :key="`${field.id}:${option.value}`"
+                    :value="option.value"
+                  >
+                    {{ option.label }}
+                  </option>
+                </select>
               </UFormField>
 
               <UFormField

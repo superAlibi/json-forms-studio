@@ -104,4 +104,18 @@ export interface Translation {
   fieldOptionsDetailDescription: string
   fieldRuleHide: string
   fieldRuleHideDescription: string
+  fieldRuleScope: string
+  fieldRuleScopeDescription: string
+  fieldRuleScopeEmpty: string
+  fieldRuleOperator: string
+  fieldRuleOperatorDescription: string
+  fieldRuleOperatorEqual: string
+  fieldRuleOperatorNot: string
+  fieldRuleConst: string
+  fieldRuleConstDescription: string
+  fieldRuleConstPlaceholder: string
+  fieldRuleConstEmpty: string
+  fieldRuleEffect: string
+  fieldRuleEffectDescription: string
+  fieldRuleEffectEmpty: string
 }
