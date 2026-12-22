@@ -109,7 +109,6 @@ export interface Translation {
   fieldRuleScopeEmpty: string
   fieldRuleOperator: string
   fieldRuleOperatorDescription: string
-  fieldRuleOperatorEmpty: string
   fieldRuleOperatorEqual: string
   fieldRuleOperatorNot: string
   fieldRuleConst: string

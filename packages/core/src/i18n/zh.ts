@@ -106,8 +106,7 @@ export const zh: Translation = {
   fieldRuleScopeEmpty: "选择字段",
   fieldRuleOperator: "操作符",
   fieldRuleOperatorDescription:
-    "不选或选等于时按 const 匹配；不等于时用 not 包裹 const。",
-  fieldRuleOperatorEmpty: "—",
+    "等于按 const 匹配；不等于时用 not 包裹 const。",
   fieldRuleOperatorEqual: "等于",
   fieldRuleOperatorNot: "不等于",
   fieldRuleConst: "const",

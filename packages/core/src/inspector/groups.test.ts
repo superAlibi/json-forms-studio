@@ -306,7 +306,11 @@ describe("inspector property groups", () => {
       .fields.find((f) => f.id === "rule.operator")!
     assert.deepEqual(
       operator.options?.map((o) => o.value),
-      ["", "eq", "not"],
+      ["eq", "not"],
+    )
+    assert.equal(
+      readControlInspectorField(next, "root/0", "rule.operator"),
+      "eq",
     )
 
     doc = updateControl(
@@ -342,7 +346,7 @@ describe("inspector property groups", () => {
     doc = updateControl(
       doc,
       "root/0",
-      patchFromInspectorField("rule.operator", "", {
+      patchFromInspectorField("rule.operator", "eq", {
         control: next,
         jsonSchema: doc.jsonSchema,
       })!,

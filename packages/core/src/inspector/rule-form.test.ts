@@ -56,11 +56,11 @@ describe("rule condition form", () => {
     ])
   })
 
-  it("writes const without not when the operator is empty", () => {
+  it("writes const without not when the operator is equal", () => {
     const rule = buildControlRuleFromForm(
       {
         scope: "#/properties/category",
-        operator: "",
+        operator: "eq",
         constValue: "invoice",
         effect: "HIDE",
       },
@@ -111,6 +111,26 @@ describe("rule condition form", () => {
       operator: "not",
       constValue: "other",
       effect: "SHOW",
+    })
+  })
+
+  it("reads a const condition without not as equal", () => {
+    const control: ControlNode = {
+      type: "Control",
+      scope: "#/properties/title",
+      rule: {
+        effect: "HIDE",
+        condition: {
+          scope: "#/properties/category",
+          schema: { const: "invoice" },
+        },
+      },
+    }
+    assert.deepEqual(readControlRuleForm(control), {
+      scope: "#/properties/category",
+      operator: "eq",
+      constValue: "invoice",
+      effect: "HIDE",
     })
   })
 

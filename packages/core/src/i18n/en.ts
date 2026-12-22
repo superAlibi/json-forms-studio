@@ -111,8 +111,7 @@ export const en: Translation = {
   fieldRuleScopeEmpty: "Select a field",
   fieldRuleOperator: "Operator",
   fieldRuleOperatorDescription:
-    "Leave empty or choose equal to match the const. Not equal wraps the const in not.",
-  fieldRuleOperatorEmpty: "—",
+    "Equal matches the const. Not equal wraps the const in not.",
   fieldRuleOperatorEqual: "Equal",
   fieldRuleOperatorNot: "Not equal",
   fieldRuleConst: "const",

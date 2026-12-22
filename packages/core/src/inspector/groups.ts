@@ -209,7 +209,6 @@ function ruleGroup(
       description: m.fieldRuleOperatorDescription,
       testId: "rule-operator",
       options: [
-        { value: "", label: m.fieldRuleOperatorEmpty },
         { value: "eq", label: m.fieldRuleOperatorEqual },
         { value: "not", label: m.fieldRuleOperatorNot },
       ],
@@ -346,7 +345,7 @@ export function readControlInspectorField(
       return readControlRuleForm(control).scope
     case "rule.operator": {
       const operator = readControlRuleForm(control).operator
-      return operator === "not" ? "not" : ""
+      return operator === "not" ? "not" : "eq"
     }
     case "rule.const":
       return readControlRuleForm(control).constValue
@@ -384,8 +383,8 @@ function asText(value: unknown): string {
   return String(value)
 }
 
-function normalizeOperator(value: unknown): "" | "not" {
-  return value === "not" ? "not" : ""
+function normalizeOperator(value: unknown): "eq" | "not" {
+  return value === "not" ? "not" : "eq"
 }
 
 export function patchFromInspectorField(

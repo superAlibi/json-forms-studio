@@ -10,8 +10,8 @@ import type {
 export const RULE_EFFECTS = ["HIDE", "SHOW", "ENABLE", "DISABLE"] as const
 export type RuleEffect = (typeof RULE_EFFECTS)[number]
 
-/** Empty operator writes a const schema; `not` wraps that const. */
-export type RuleConditionOperator = "" | "not"
+/** `eq` writes a const schema; `not` wraps that const. */
+export type RuleConditionOperator = "eq" | "not"
 
 export type RuleConditionField = {
   scope: string
@@ -139,7 +139,7 @@ function readConstSchema(schema: unknown): {
   constValue: string
 } {
   const rec = asRecord(schema)
-  if (!rec) return { operator: "", constValue: "" }
+  if (!rec) return { operator: "eq", constValue: "" }
   if ("not" in rec) {
     const inner = asRecord(rec.not)
     if (inner && "const" in inner) {
@@ -148,16 +148,16 @@ function readConstSchema(schema: unknown): {
     return { operator: "not", constValue: "" }
   }
   if ("const" in rec) {
-    return { operator: "", constValue: constToDisplay(rec.const) }
+    return { operator: "eq", constValue: constToDisplay(rec.const) }
   }
-  return { operator: "", constValue: "" }
+  return { operator: "eq", constValue: "" }
 }
 
 /** Read the inspector condition + effect form from a Control rule. */
 export function readControlRuleForm(control: ControlNode): ControlRuleForm {
   const rule = control.rule
   if (!rule) {
-    return { scope: "", operator: "", constValue: "", effect: "" }
+    return { scope: "", operator: "eq", constValue: "", effect: "" }
   }
   const condition = rule.condition
   const scope =
@@ -205,7 +205,7 @@ export function applyRuleFormPatch(
   const current = readControlRuleForm(control)
   const next: ControlRuleForm = { ...current, ...patch }
   if (patch.scope !== undefined && patch.scope !== current.scope) {
-    next.operator = patch.operator ?? ""
+    next.operator = patch.operator ?? "eq"
     next.constValue = patch.constValue ?? ""
   }
   if (next.scope && !isRuleEffect(next.effect)) {
@@ -215,7 +215,7 @@ export function applyRuleFormPatch(
     ? findRuleConditionField(jsonSchema, next.scope)
     : undefined
   if (!field?.enumValues || next.operator !== "not") {
-    next.operator = ""
+    next.operator = "eq"
   }
   return buildControlRuleFromForm(next, jsonSchema)
 }
