@@ -25,6 +25,8 @@ inspector
 
 详见 [propsSchema Vite 插件](/guides/props-schema-vite-plugin/) 与 ADR-0016。
 
+「高级选项」只放组件自己的设置，不放 `readonly`、`required` 这类由 JSON Schema 或 JSON Forms 处理的属性。理由和属性清单见 [高级选项的边界](/advanced/options-boundary/)。
+
 ## 1. 子槽
 
 ### `general`

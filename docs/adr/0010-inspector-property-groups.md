@@ -18,7 +18,8 @@ Control 的检查器原先把 `label` / `description`、`options.readonly`、Hid
    - 类型：`InspectorPropertyGroup`（含 `collapsible` / `defaultCollapsed` / `subtitle`）、`InspectorFieldDef`、…
 2. **布局规则（固定顺序）**：
    1. **`basic`（`kind: "scalars"`）**：顶层非对象字段 — `scope`、只读 `path`（紧挨 Scope；detail 子字段提示紧随其后）、`label`、`description`。**始终展开**。
-   2. **`options`（`kind: "object"`）**：**Advanced options** — JSON Forms `options`；通用 `readonly` / `showUnfocusedDescription`；**array Control** 额外暴露 `showSortButtons`、`elementLabelProp`，有 `detail` 时只读摘要（字段仍在画布编辑，见 ADR-0009）。**可折叠，默认折叠**。
+   2. **`options`（`kind: "object"`）**：**Advanced options** — 只放组件自己的设置（来自 `propsSchema`，写入 `uiSchema.options`）。JSON Schema 自带的属性与 JSON Forms 处理的属性不在此手工设置，保持隐藏（2026-12-29 修订）。**可折叠，默认折叠**。
+      - **实现差异**：`optionsGroup` 目前仍写死 `readonly` / `showUnfocusedDescription`；array Control 另有 `showSortButtons`、`elementLabelProp` 与只读的 `detail` 摘要。这是修订前的字段，待后续代码变更移除。
    3. **`rule`（`kind: "object"`）**：**Side-effect conditions / 副作用条件** — 说明何时/如何施加 JSON Forms `rule` effect（设计器 Hide → `rule.effect = HIDE`；从不写 `options.hide`）。与 `options` 同级放置、**可折叠，默认折叠**；不与 basic 混排。
 3. **`@jsonforms-studio/vue-nuxt` / `@jsonforms-studio/react-shadcn`** 均消费同一分组 API；UI chrome 可不同，**分组身份、顺序、可折叠语义**不得分叉。复选框等字段的 **UI 标签**使用短名（如 `readonly`），**不得**再拼上 `options.` / `rule.` 前缀；`field.id` 仍为完整路径（如 `options.readonly`）供读写/patch。
 4. **删除按钮**不属于属性分组，仍放在各组之下的操作区。
@@ -26,9 +27,9 @@ Control 的检查器原先把 `label` / `description`、`options.readonly`、Hid
 ## Consequences
 
 - 宿主自定义 inspector 槽位时可复用 core 分组，避免各框架各自硬编码字段顺序与折叠行为。
-- 扩展新的 `options.*` / `rule.*` 字段时，优先改 core 元数据，再由各 designer 自动渲染。
+- 扩展新的 `rule.*` 字段时，优先改 core 元数据，再由各 designer 自动渲染；`options` 的字段来自组件库导出的 `propsSchema`，不在 core 里新增。
 - `options.detail` 结构编辑仍在画布（ADR-0009）；Inspector 只展示摘要，避免双重编辑源。
-- 默认折叠降低「高级」噪声；需要时用户再展开编辑 array options 或副作用条件。
+- 默认折叠降低「高级」噪声；需要时用户再展开编辑组件设置或副作用条件。
 
 ## Alternatives considered
 
@@ -52,3 +53,4 @@ Panel **root** still fills parent height. Vertical panel children keep **content
 - 2026-12-10：UI 字段标签去掉 `options.` / `rule.` 前缀（如显示 `readonly`）；`field.id` 仍保留完整路径供 patch。
 - 2026-12-10：帮助 description / hint 同样禁止 `options.*` / `rule.*` 点分路径（仅保留短名与自然语言说明）。
 - 2026-12-11：`basic` 中只读 `path` 紧挨 `scope`，其后为 `label`、`description`。
+- 2026-12-29：修订 `options` 组范围 — 只放组件自己的设置，JSON Schema / JSON Forms 处理的属性保持隐藏；代码尚未跟进。理由与依据见文档站「高级选项的边界」（`apps/docs/src/content/docs/advanced/options-boundary.md`）。

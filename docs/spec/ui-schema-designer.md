@@ -52,7 +52,7 @@ v1 交付物是 monorepo **`json-forms-studio`** 中的 **`@jsonforms-studio/vue
 
 - **左侧**：Containers + json-schema 属性树（可拖入中栏）。
 - **中栏**：Tabs + 当前步骤 panel；点击节点选中。Panel **根**默认铺满父容器高度；根内子节点默认**内容高度**（不纵向拉伸），但在垂直根上保持**全宽**（勿用 `items-start` 导致左贴窄条）。
-- **右侧**：选中节点的 JSON Forms 选项检查器（无选中时可编辑 panel 根）。Control：**顶层标量字段置顶**；深层对象成组列于下方且默认可折叠——`options` 为 **Advanced options**，`rule` 为 **Side-effect conditions（副作用条件）**（ADR-0010）；array Control 的 `options` 组含 `showSortButtons` / `elementLabelProp` / `detail` 摘要。
+- **右侧**：选中节点的 JSON Forms 选项检查器（无选中时可编辑 panel 根）。Control：**顶层标量字段置顶**；深层对象成组列于下方且默认可折叠——`options` 为 **Advanced options**，`rule` 为 **Side-effect conditions（副作用条件）**（ADR-0010）；`options` 组只放组件自己的设置，JSON Schema / JSON Forms 处理的属性保持隐藏（代码尚未跟进，差异见 ADR-0010）。
 - **非目标**：`@jsonforms-studio/vue-nuxt` 内 Form preview / `@jsonforms-studio/preview-*` 包。playground 本地预览演示允许。
 - 移动端：调色板 / 画布 / 检查器纵向堆叠。
 
@@ -193,3 +193,4 @@ array **items** 下的属性行只读浏览，不可拖入 panel。已放入 pan
 - 2026-12-10：`options`/`rule` 改为默认可折叠高级区（Advanced options / Side-effect conditions · 副作用条件）。
 - 2026-12-10：`defineRender` 选中上下文契约（uiSchema + resolved jsonSchema；options/rule 细粒度槽）见 [define-render-selection-context.md](./define-render-selection-context.md) / ADR-0013。
 - 2026-12-11：允许布局嵌套；深度 4 起警告且不阻止编辑；对象拖入保留嵌套 Group。见 ADR-0003。
+- 2026-12-29：`options` 组只放组件自己的设置；见 ADR-0010 修订与文档站「高级选项的边界」。

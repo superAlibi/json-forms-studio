@@ -16,6 +16,7 @@ const solidInclude = /[/\\]components[/\\]preview[/\\]solid[/\\].*\.[tj]sx?$/
  * Solid preview islands use vite-plugin-solid (not @astrojs/solid-js) to stay on solid-js v1.
  *
  * Sidebar：先「指南」（最简单示例起），再「自定义渲染」（palette / designArea / inspector）。
+ * 「高级说明」放框架规则的理由与依据，不属于上手路径，排在「演示」之后。
  */
 export default defineConfig({
   site: "https://example.com",
@@ -115,6 +116,12 @@ export default defineConfig({
               link: "/demos/react-designer/preview/",
             },
             { label: "React · i18n", link: "/demos/react-designer/i18n/" },
+          ],
+        },
+        {
+          label: "高级说明",
+          items: [
+            { label: "高级选项的边界", slug: "advanced/options-boundary" },
           ],
         },
         {

@@ -15,6 +15,8 @@ UI 控件设计器可配置面 **故意不支持** 函数 props 与运行时内�
 
 排除函数 / slots / events **不是遗漏**，而是产品使用范围。需要函数式行为时：留在宿主运行时（适配层、应用代码）接线，**不要**经设计器 options / propsSchema 传递。
 
+`propsSchema` 只包含组件自己的设置，不重复声明 JSON Schema 自带或 JSON Forms 已处理的属性（ADR-0010、ADR-0016）。
+
 ## 产品定位
 
 | 层级 | 是什么 |
@@ -116,4 +118,5 @@ Open `http://127.0.0.1:4340`。不要把该 preview 嵌进共享 Starlight chrom
 ## Changelog
 
 - 2026-12-14：Accepted；propsToSchema + 目录扫描；立项初衷；defineOptionsRender 接线。  
-- 2026-12-14：包改名对齐；删除 control-file-ref 独立包；缓存默认 `node_modules/.props-schema`。
+- 2026-12-14：包改名对齐；删除 control-file-ref 独立包；缓存默认 `node_modules/.props-schema`。  
+- 2026-12-29：写明 `propsSchema` 只包含组件自己的设置。
