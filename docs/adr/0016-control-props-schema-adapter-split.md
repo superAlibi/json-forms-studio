@@ -29,7 +29,8 @@
    - 作者 API：`export const x = propsToSchema<MyProps>()`（或 `propsToSchema({} as MyProps)`）。  
    - **不要** `export { propsSchema } from "./generated/propsSchema"`。  
    - Vite 插件：`input` / `output` 面向 **目录**（组件库源码树），扫描 `propsToSchema` 导出并 transform。  
-   - CLI：`jfs-props-schema scan --input <dir>`。
+   - CLI：`jfs-props-schema scan --input <dir>`。  
+   - `propsSchema` **只包含组件自己的设置**：不重复声明 JSON Schema 自带或 JSON Forms 已处理的属性（如 `label`、`required`、`readonly`）。生成器不会自动过滤，由组件库作者负责；见 [ADR-0010](./0010-inspector-property-groups.md) 与文档站「高级选项的边界」。
 
 2. **JSON Forms UI 库是组件集合**  
    - 例：`@jsonforms-studio/jsonforms-nuxt` 内含多个 controls + `fileRefProps` 等 marker。  
@@ -72,4 +73,5 @@
 ## Changelog
 
 - 2026-12-14：Accepted；propsToSchema + 目录扫描；删除 control-file-ref 包；立项初衷写明。  
-- 2026-12-14：包改名 — 删除 `designer-nuxt-ui`；`vue-nuxt-ui`→`vue-nuxt`；`jsonforms-nuxt-ui`→`jsonforms-nuxt`；`designer-react-css`→`react-shadcn`。
+- 2026-12-14：包改名 — 删除 `designer-nuxt-ui`；`vue-nuxt-ui`→`vue-nuxt`；`jsonforms-nuxt-ui`→`jsonforms-nuxt`；`designer-react-css`→`react-shadcn`。  
+- 2026-12-29：写明 `propsSchema` 只包含组件自己的设置，不含 JSON Schema / JSON Forms 已处理的属性。

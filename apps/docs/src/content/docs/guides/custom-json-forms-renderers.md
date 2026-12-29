@@ -56,7 +56,7 @@ export function Form({ schema, uischema, data, onChange }) {
 
 **主产品**是 `@jsonforms-studio/props-schema`（Vite 插件）。在**你的** monorepo 安装它，用 `propsToSchema(...)` 编写 **UI 组件库**（控件目录），再可选使用或仿照 `@jsonforms-studio/jsonforms-nuxt`。
 
-**立项范围：** 仅经 `propsSchema` / `uiSchema.options` 的可序列化 props。函数 props 故意不支持。见 [propsSchema Vite 插件](/guides/props-schema-vite-plugin/) 与 ADR-0016。
+**立项范围：** 仅经 `propsSchema` / `uiSchema.options` 的可序列化 props。函数 props 故意不支持。见 [propsSchema Vite 插件](/guides/props-schema-vite-plugin/) 与 ADR-0016。`propsSchema` 只包含组件自己的设置，见 [高级选项的边界](/advanced/options-boundary/)。
 
 仓内演示：file-ref 住在 `@jsonforms-studio/jsonforms-nuxt` 内（无独立 `control-file-ref-*` 包）。Playground options 消费 `fileRefProps`（见根 README）。打开 `http://127.0.0.1:4340`。参见 ADR-0015、ADR-0016，以及 `docs/spec/control-props-schema-adapter.md`。
 

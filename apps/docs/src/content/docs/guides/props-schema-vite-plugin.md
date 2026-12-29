@@ -31,6 +31,8 @@ export interface FileRefControlProps {
 export const fileRefProps = propsToSchema<FileRefControlProps>()
 ```
 
+类型里只写组件自己的设置，不要重复声明 `label`、`required`、`readonly` 等由 JSON Schema 或 JSON Forms 处理的属性；插件不会自动去掉它们。完整清单和正误示例见 [高级选项的边界](/advanced/options-boundary/)。
+
 ## Vite 配置（目录级 `input` / `output`）
 
 ```ts
