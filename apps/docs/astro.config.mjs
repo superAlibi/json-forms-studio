@@ -36,7 +36,7 @@ export default defineConfig({
         {
           icon: "github",
           label: "GitHub",
-          href: "https://github.com/matrix2026/json-forms-studio",
+          href: "https://github.com/superAlibi/json-forms-studio",
         },
       ],
       sidebar: [

@@ -23,4 +23,4 @@ description: npm scope @jsonforms-studio 包地图。
 
 已删除：`@jsonforms-studio/designer-nuxt-ui`（兼容再导出）、`@jsonforms-studio/control-file-ref-nuxt-ui`。Vue + Nuxt UI 设计器 chrome 请直接用 `@jsonforms-studio/vue-nuxt`。
 
-见 [ADR-0016](https://github.com/matrix2026/json-forms-studio/blob/main/docs/adr/0016-control-props-schema-adapter-split.md) 与 [propsSchema Vite 插件](/guides/props-schema-vite-plugin/)。
+见 [ADR-0016](https://github.com/superAlibi/json-forms-studio/blob/main/docs/adr/0016-control-props-schema-adapter-split.md) 与 [propsSchema Vite 插件](/guides/props-schema-vite-plugin/)。
